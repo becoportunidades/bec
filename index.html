@@ -1669,18 +1669,17 @@ html[data-theme=dark] .fab{background:#0b1324;color:#ecf0f9;border-color:#1c2e58
 @media(min-width:900px){#fabMsg{display:none}}
 </style>
 <style id="fab-more-css">
-/* Menú "Más" (⋮): Favoritos, Carrito, Agendados y Publicar */
-#fabs .fmenu{pointer-events:auto;min-width:210px;padding:6px;border-radius:16px;display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border:1px solid rgba(255,255,255,.6);box-shadow:0 12px 32px rgba(14,24,46,.22);transform-origin:bottom right;animation:fmIn .16s ease-out}
+/* Botón ⋮ y burbujas redondas translúcidas (sin nombres), como el menú de abajo */
+html #fabs #fabMore,html #fabs .fmi{background:rgba(255,255,255,.42);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 24px rgba(14,24,46,.14);color:var(--nv)}
+html[data-theme=dark] #fabs #fabMore,html[data-theme=dark] #fabs .fmi{background:rgba(42,42,42,.42);border-color:rgba(255,255,255,.10);color:#ecf0f9}
+#fabs .fmenu{pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:10px;background:none;border:0;padding:0;box-shadow:none}
 #fabs .fmenu[hidden]{display:none}
-@keyframes fmIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
-.fmi{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:12px;background:transparent;color:var(--nv);font:600 15px/1.2 system-ui,sans-serif;text-align:left;cursor:pointer;outline:0}
-.fmi:hover,.fmi:active{background:rgba(14,24,46,.07)}
-.fmi svg.i{width:22px;height:22px;flex:none}
-.fmi .fbd{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#e11d48;color:#fff;font:700 11px/20px system-ui,sans-serif;font-style:normal;text-align:center}
+.fmi{pointer-events:auto;position:relative;width:52px;height:52px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;outline:0;animation:fmIn .18s ease-out both}
+.fmi:nth-last-child(2){animation-delay:.04s}.fmi:nth-last-child(3){animation-delay:.08s}.fmi:nth-last-child(4){animation-delay:.12s}
+@keyframes fmIn{from{opacity:0;transform:translateY(10px) scale(.8)}to{opacity:1;transform:none}}
+.fmi svg.i{width:24px;height:24px}
+.fmi .fbd{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#e11d48;color:#fff;font:700 11px/20px system-ui,sans-serif;font-style:normal;text-align:center}
 #fabMore{outline:0}
-html[data-theme=dark] #fabs .fmenu{background:rgba(18,30,58,.88);border-color:rgba(255,255,255,.10)}
-html[data-theme=dark] .fmi{color:#ecf0f9}
-html[data-theme=dark] .fmi:hover,html[data-theme=dark] .fmi:active{background:rgba(255,255,255,.09)}
 </style>
 <div id="fabs" aria-label="Accesos rápidos"><div class="fmenu" id="fabMenu" role="menu" aria-label="Más opciones" hidden></div><button class="fab" id="fabMore" type="button" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false" hidden onclick="toggleFabMenu(event)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" style="fill:currentColor;stroke:none"/><circle cx="12" cy="12" r="2" style="fill:currentColor;stroke:none"/><circle cx="12" cy="19" r="2" style="fill:currentColor;stroke:none"/></svg><i class="bd" id="cbd" hidden></i></button></div>
 <script id="fab-js">
@@ -1690,7 +1689,7 @@ var CART='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 var PLUS='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
 function usr(){var u=null;try{u=me()}catch(e){}return u}
 function cnt(u){return u&&(u.activo=='personal'||u.activo=='emp')?Object.keys(u.cart||{}).length:0}
-function item(i,t,fn,n){return'<button class="fmi" type="button" role="menuitem" onclick="closeFabMenu();'+fn+'">'+i+'<span>'+t+'</span>'+(n?'<i class="fbd">'+(n>9?'9+':n)+'</i>':'')+'</button>'}
+function item(i,t,fn,n){return'<button class="fmi" type="button" role="menuitem" aria-label="'+t+'" title="'+t+'" onclick="closeFabMenu();'+fn+'">'+i+(n?'<i class="fbd">'+(n>9?'9+':n)+'</i>':'')+'</button>'}
 function closeM(){if(menu.hidden)return;menu.hidden=true;more.setAttribute('aria-expanded','false')}
 function openM(){var u=usr();if(!u)return;var a=u.activo,h='';
  h+=item('<svg class="i"><use href="#bkm"/></svg>','Favoritos','myFav()');
