@@ -134,6 +134,92 @@ html body .msgb{display:none!important}
 .dnav a{position:relative}
 .dnav .dbd{display:inline-grid;place-items:center;min-width:16px;height:16px;margin-left:6px;padding:0 4px;border-radius:8px;background:#25d366;color:#fff;font-style:normal;font-size:10px;font-weight:800;vertical-align:2px}
 .dnav .dbd[hidden]{display:none}
+/* Fix móvil: el chip de tipo de cuenta no va en el inicio de sesión y va junto al avatar (Mi cuenta), no debajo */
+body.lgin .acl,body.lgin #acl,body.lgin .chipb,body.lgin .chip[data-acct]{display:none!important}
+@media(max-width:899px){
+html body .acl,html body #acl{display:none!important}
+html body header #au.auth.ok2{display:flex!important;align-items:center;gap:8px;min-width:0;margin-left:auto!important}
+html body header #au.auth.ok2 .chipb{display:inline-flex!important;min-height:36px;padding:0 10px!important;font-size:12px!important;max-width:150px;flex:0 1 auto;min-width:0}
+html body header #au.auth.ok2 .chipb .chn{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body header #au.auth.ok2 .chipb svg{width:15px!important;height:15px!important;flex:none}
+}
+/* Fix: al ocultar la barra inferior al deslizar, que no quede ningún resto visible (móvil y escritorio) */
+html body #bar.hide,html[data-theme] body #bar.hide,html:not([data-theme=dark]) body #bar.hide,html[data-theme=dark] body #bar.hide{transform:translateX(-50%) translateY(calc(100% + 60px))!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;box-shadow:none!important;border-color:transparent!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s ease,visibility 0s linear .45s!important}
+html body #bar.hide *,html body #bar.hide *::before,html body #bar.hide *::after{visibility:hidden!important;opacity:0!important;box-shadow:none!important}
+/* Fix estela blanca: sin desenfoque de fondo ni sombra grande en la barra (se redibujan con retraso al deslizar) */
+html body #bar,html[data-theme] body #bar,html:not([data-theme=dark]) body #bar,html[data-theme=dark] body #bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 2px 10px rgba(18,29,56,.18)!important;transform:translate3d(-50%,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden;contain:none!important}
+html:not([data-theme=dark]) body #bar{background:#fff!important}
+html[data-theme=dark] body #bar{background:#142241!important}
+html body #bar{transition:transform .35s cubic-bezier(.32,.72,0,1),opacity .2s ease!important}
+html body #bar.hide{transform:translate3d(-50%,calc(100% + 60px),0)!important;transition:transform .35s cubic-bezier(.32,.72,0,1),opacity .2s ease,visibility 0s linear .35s!important}
+/* Recorte del espacio sobrante al final de la página (debajo de Términos) */
+html body:not(.lgin) footer{padding:16px 0 12px!important;margin:0!important}
+html[data-theme] body:not(.lgin),html body:not(.lgin){padding-bottom:0!important}
+@media(max-width:899px){html[data-theme] body:not(.lgin),html body:not(.lgin){padding-bottom:calc(70px + var(--sa-b,0px))!important}}
+/* Fix estela blanca al mantener el dedo: el fondo fijo cubre también cuando la pantalla se redimensiona */
+html[data-theme] body::before{inset:0 0 -60vh 0!important;min-height:calc(100vh + 60vh);transform:translateZ(0)}
+html[data-theme]{background:var(--t-bg,#0a1020)!important;background-attachment:fixed}
+html[data-theme=light]{background:var(--t-bg,#f3f6ff)!important}
+html,body{overscroll-behavior-y:none}
+/* Color del botón de tipo de cuenta: personal = azul, emprendedor = verde, empresa = morado (borde y letras) */
+html body .chipb[data-acct=personal],html[data-theme] body .auth .chipb[data-acct=personal],html[data-theme] body .acl .chipb[data-acct=personal]{border-color:#2f78ff!important;color:#2f78ff!important;background:rgba(47,120,255,.10)!important}
+html body .chipb[data-acct=emp],html[data-theme] body .auth .chipb[data-acct=emp],html[data-theme] body .acl .chipb[data-acct=emp]{border-color:#16a34a!important;color:#16a34a!important;background:rgba(22,163,74,.10)!important}
+html body .chipb[data-acct=co],html[data-theme] body .auth .chipb[data-acct=co],html[data-theme] body .acl .chipb[data-acct=co]{border-color:#8b5cf6!important;color:#8b5cf6!important;background:rgba(139,92,246,.10)!important}
+html[data-theme=dark] body .chipb[data-acct=personal]{border-color:#60a5fa!important;color:#60a5fa!important}
+html[data-theme=dark] body .chipb[data-acct=emp]{border-color:#4ade80!important;color:#4ade80!important}
+html[data-theme=dark] body .chipb[data-acct=co]{border-color:#a78bfa!important;color:#a78bfa!important}
+html body .chipb .chn,html body .chipb svg{color:inherit!important;stroke:currentColor}
+/* Detalle de empleo / servicio / producto: en computadora, ventana ancha con foto a la izquierda e información a la derecha */
+@media(min-width:900px){
+html body .ov .sheet.det-sheet{max-width:none;width:min(940px,92vw);max-height:88vh;padding:32px;border-radius:24px}
+html body .ov .sheet.det-sheet:not(.det-noimg){display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);column-gap:32px;align-content:start}
+html body .ov .sheet.det-sheet:not(.det-noimg)>*{grid-column:2}
+html body .ov .sheet.det-sheet:not(.det-noimg)>img:first-of-type{grid-column:1;grid-row:1/span 60;align-self:start;position:sticky;top:0;width:100%!important;height:auto;max-height:none!important;aspect-ratio:4/5;object-fit:cover;margin:0!important;border-radius:20px!important}
+html body .ov .sheet.det-sheet:not(.det-noimg)>.x{grid-column:auto}
+html body .ov .sheet.det-sheet.det-noimg{width:min(680px,92vw)}
+html body .ov .sheet.det-sheet h3{font-size:28px;line-height:1.2;margin:0 0 6px}
+html body .ov .sheet.det-sheet .sub{font-size:15px}
+html body .ov .sheet.det-sheet p{font-size:15.5px}
+html body .ov .sheet.det-sheet .btn{margin-top:12px}
+html body .ov .sheet.det-sheet>.x{right:16px;top:16px}
+}
+/* Botón de compartir por WhatsApp en verde */
+html body .sheet .btn.bwa,html[data-theme] body .sheet .btn.bwa{background:#25d366!important;border-color:#25d366!important;color:#fff!important;font-weight:700}
+html body .sheet .btn.bwa:hover{background:#1ebe5a!important;border-color:#1ebe5a!important}
+/* Configuración / Cuenta en computadora: panel ancho con tarjeta de perfil arriba y secciones en dos columnas */
+@media(min-width:900px){
+html body .acp{max-width:1040px;width:100%;margin:0 auto;padding:12px 0 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:8px;align-items:start}
+html body .acp>.acid{grid-column:1/-1;padding:24px 28px;gap:24px;border:1px solid var(--bd,rgba(120,130,160,.25));border-radius:20px;background:rgba(95,114,158,.1);margin-bottom:8px}
+html[data-theme=dark] body .acp>.acid{background:#172648;border-color:#203462}
+html body .acp>.acid .av{width:88px;height:88px;font-size:34px;flex:none}
+html body .acp>.acid b{font-size:22px}
+html body .acp>.acid small{font-size:14px}
+html body .acp>.acbt{grid-column:1/-1;display:flex;gap:12px;max-width:420px}
+html body .acp>.acbt .btn{flex:1;width:auto}
+html body .acp>.acs{min-width:0}
+html body .acp>.acs .mt2{font-size:13px;letter-spacing:.06em;margin:14px 4px 8px}
+html body .acp>.mgap{display:none}
+html body .acp .mrow{padding-top:15px;padding-bottom:15px;cursor:pointer;transition:background .15s ease}
+html body .acp .mrow:hover{background:rgba(120,130,160,.12)}
+html body .acp .mrow:focus-visible{outline:2px solid #3b82f6;outline-offset:-2px}
+}
+/* Formulario de publicar (empleo / servicio / producto) en computadora: ventana ancha en dos columnas */
+@media(min-width:900px){
+html body .ov .sheet.pub-sheet{max-width:none;width:min(820px,92vw);max-height:90vh;padding:32px 36px}
+html body .ov .sheet.pub-sheet h3{font-size:26px;margin:0 0 4px}
+html body .ov .sheet.pub-sheet .sub{font-size:15px;margin:0 0 18px}
+html body .ov .sheet.pub-sheet form.pub-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:6px;align-items:start}
+html body .ov .sheet.pub-sheet .pf-f{min-width:0;display:flex;flex-direction:column}
+html body .ov .sheet.pub-sheet .pf-pt{grid-column:1/-1;order:1}
+html body .ov .sheet.pub-sheet .pf-pc{order:2}
+html body .ov .sheet.pub-sheet .pf-pl{order:3}
+html body .ov .sheet.pub-sheet .pf-pp{order:4}
+html body .ov .sheet.pub-sheet .pf-pi{order:5}
+html body .ov .sheet.pub-sheet .pf-pd{grid-column:1/-1;order:6}
+html body .ov .sheet.pub-sheet .pf-pd textarea{min-height:120px}
+html body .ov .sheet.pub-sheet form.pub-form>.er{grid-column:1/-1;order:7;margin:4px 0 0}
+html body .ov .sheet.pub-sheet form.pub-form>button[type=submit]{grid-column:1/-1;order:8;justify-self:end;width:auto;min-width:240px;margin-top:8px;padding-left:32px;padding-right:32px}
+}
 </style>
 <style id="forms-orden">
 /* Formularios ordenados: etiqueta arriba, campo debajo, mismo tamaño y espaciado en todo el sitio.
@@ -267,9 +353,9 @@ render();
 /* ===== Empleos, Servicios y Tienda ===== */
 var CATS={j:['Administración','Ventas','Tecnología','Construcción','Hostelería','Otro'],s:['Hogar','Belleza','Tecnología','Transporte','Educación','Otro'],p:['Comida','Artesanía','Ropa','Hogar','Belleza','Otro']},
 LOC=['Azua','Bahoruco','Barahona','Dajabón','Distrito Nacional','Duarte','El Seibo','Elías Piña','Espaillat','Hato Mayor','Hermanas Mirabal','Independencia','La Altagracia','La Romana','La Vega','María Trinidad Sánchez','Monseñor Nouel','Monte Cristi','Monte Plata','Pedernales','Peravia','Puerto Plata','Samaná','San Cristóbal','San José de Ocoa','San Juan','San Pedro de Macorís','Sánchez Ramírez','Santiago','Santiago Rodríguez','Santo Domingo','Valverde','Otra'],
-META={j:{t:'Empleos',g:'g1',th:'t1',ic:'job',bt:'Postularme',dn:'Postulado ✓',pub:'Publicar vacante',pr:'Salario (opcional)',ok:'Postulación enviada'},
-s:{t:'Servicios',g:'g2',th:'t2',ic:'tool',bt:'Agendar',dn:'Agendado ✓',pub:'Publicar servicio',pr:'Precio (opcional)',ok:'Servicio agendado'},
-p:{t:'Tienda',g:'g3',th:'t3',ic:'bag',bt:'Comprar',dn:'Pedido hecho ✓',pub:'Publicar producto',pr:'Precio',ok:'Pedido enviado'}},
+META={j:{t:'Empleos',g:'g1',th:'t1',ic:'job',bt:'Postularme',dn:'Postulado ✓',pub:'Publicar vacante',pr:'Sueldo o pago *',ok:'Postulación enviada'},
+s:{t:'Servicios',g:'g2',th:'t2',ic:'tool',bt:'Agendar',dn:'Agendado ✓',pub:'Publicar servicio',pr:'Precio *',ok:'Servicio agendado'},
+p:{t:'Tienda',g:'g3',th:'t3',ic:'bag',bt:'Comprar',dn:'Pedido hecho ✓',pub:'Publicar producto',pr:'Precio *',ok:'Pedido enviado'}},
 SEED=[['e1','j','Asistente administrativo','Grupo Caribe','Santo Domingo','Administración','RD$ 28,000'],['e2','j','Vendedor/a de tienda','Boutique Sol','Santiago','Ventas','RD$ 22,000'],['e3','j','Soporte técnico junior','TecnoRD','Santo Domingo','Tecnología','RD$ 35,000'],['e4','j','Recepcionista de hotel','Hotel Brisa','La Altagracia','Hostelería','RD$ 30,000'],
 ['s1','s','Servicio técnico residencial','Juan Pérez','Santiago','Hogar','Desde RD$ 1,500'],['s2','s','Peluquería a domicilio','Marta Díaz','Santo Domingo','Belleza','Desde RD$ 800'],['s3','s','Reparación de computadoras','Luis Gómez','La Romana','Tecnología','Desde RD$ 1,000'],['s4','s','Clases de inglés','Ana Reyes','Santo Domingo','Educación','RD$ 600/hora'],
 ['p1','p','Productos de emprendedores','Tienda Local','Santo Domingo','Artesanía','Varios'],['p2','p','Café dominicano 1 lb','Finca Verde','Puerto Plata','Comida','RD$ 450'],['p3','p','Cestas de palma','Artesanas RD','San Cristóbal','Artesanía','RD$ 700'],['p4','p','Jabones artesanales','Natura RD','Santiago','Belleza','RD$ 250']].map(function(a){return{id:a[0],k:a[1],t:a[2],w:a[3],l:a[4],c:a[5],p:a[6]}}),vf={k:'j',c:'',q:''},vw=document.getElementById('vw');
@@ -313,8 +399,8 @@ function del(id){var l=L().filter(function(x){return x.id!=id});try{LS.setItem('
 function pub(k){var u=me();if(!u)return openAuth('reg');
 if(k=='j'&&u.co!=1){if(u.co=='p')return soon2('Tu empresa está en verificación.');return actCo()}
 if(k!='j'&&!u.emp)return open_('<h3>Activa tu perfil Emprendedor</h3><p class="sub">Para publicar servicios y productos necesitas el perfil Emprendedor. Es gratis y se activa al instante.</p><button class="btn" onclick="actEmp();pub(\''+k+'\')">Activar y continuar</button>');
-var m=META[k];open_('<h3>'+m.pub+'</h3><p class="sub">Se mostrará en '+m.t+'.</p><form onsubmit="event.preventDefault();savePub(\''+k+'\')"><label class="fl" for="pt">Título</label><input class="in" id="pt" maxlength="80" required><label class="fl" for="pc">Categoría</label><select class="in" id="pc">'+CATS[k].map(function(c){return'<option>'+c+'</option>'}).join('')+'</select><label class="fl" for="pl">Localidad</label><select class="in" id="pl">'+LOC.map(function(c){return'<option>'+c+'</option>'}).join('')+'</select><label class="fl" for="pp">'+m.pr+'</label><input class="in" id="pp" maxlength="40"><label class="fl" for="pd">Descripción</label><textarea class="in" id="pd" maxlength="400"></textarea><label class="fl" for="pi">Foto (opcional)</label><input class="in" id="pi" type="file" accept="image/*"><p class="er" id="er" role="alert"></p><button class="btn" type="submit">Publicar</button></form>')}
-function savePub(k){var f=document.getElementById('pi').files[0];if(!f)return savePub0(k,'');if(!/^image\//.test(f.type))return err('Sube una imagen.');var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var z=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);savePub0(k,c.toDataURL('image/jpeg',.7))};im.onerror=function(){err('No se pudo leer la imagen.')};im.src=r.result};r.readAsDataURL(f)}
+var m=META[k];open_('<h3>'+m.pub+'</h3><p class="sub">Se mostrará en '+m.t+'.</p><form onsubmit="event.preventDefault();savePub(\''+k+'\')"><label class="fl" for="pt">Título</label><input class="in" id="pt" maxlength="80" required><label class="fl" for="pc">Categoría</label><select class="in" id="pc">'+CATS[k].map(function(c){return'<option>'+c+'</option>'}).join('')+'</select><label class="fl" for="pl">Localidad</label><select class="in" id="pl">'+LOC.map(function(c){return'<option>'+c+'</option>'}).join('')+'</select><label class="fl" for="pp">'+m.pr+'</label><input class="in" id="pp" maxlength="40" required inputmode="text" placeholder="'+(k=='j'?'Ej.: RD$ 25,000 al mes':k=='s'?'Ej.: RD$ 1,500':'Ej.: RD$ 850')+'"><label class="fl" for="pd">Descripción</label><textarea class="in" id="pd" maxlength="400"></textarea><label class="fl" for="pi">'+(k=='p'?'Foto de referencia *':'Foto (opcional)')+'</label><input class="in" id="pi" type="file" accept="image/*"'+(k=='p'?' required':'')+'><p class="er" id="er" role="alert"></p><button class="btn" type="submit">Publicar</button></form>')}
+function savePub(k){var f=document.getElementById('pi').files[0];var pr0=v('pp').trim(),pn=parseFloat(pr0.replace(/[^\d.]/g,''));if(!pr0)return err(k=='j'?'Escribe cuánto es el sueldo o pago.':'Escribe el precio.');if(!/\d/.test(pr0)||!(pn>0))return err(k=='j'?'Escribe el sueldo con números (por ejemplo, RD$ 25,000 al mes).':'Escribe el precio exacto con números (por ejemplo, RD$ 850).');if(k=='p'&&!f)return err('Sube una foto de referencia del producto.');if(!f)return savePub0(k,'');if(!/^image\//.test(f.type))return err('Sube una imagen.');var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var z=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);savePub0(k,c.toDataURL('image/jpeg',.7))};im.onerror=function(){err('No se pudo leer la imagen.')};im.src=r.result};r.readAsDataURL(f)}
 function savePub0(k,img){var u=me(),t=v('pt').trim();if(t.length<3)return err('Escribe un título.');var l=L();l.unshift({id:'u'+Date.now(),k:k,t:t,w:k=='j'&&u.coData?u.coData.nombre:u.nombre,l:v('pl'),c:v('pc'),p:v('pp').trim(),d:v('pd').trim(),own:u.email,img:img||'',ver:(k=='j'&&u.co==1)?1:0});try{LS.setItem('bec_l',JSON.stringify(l))}catch(e){return err('No se pudo guardar.')}cl();soon2('Publicado');drawL()}
 window.becDemoVerificar=function(){if(!me())return'Inicia sesión primero';mod(function(u){u.co=1});return'Empresa marcada como verificada (solo demostración)'};
 
@@ -373,7 +459,7 @@ function delI(s,i){pdRead();PD[s].splice(i,1);drawP()}
 function rows(s,fn,add,max){var h=PD[s].map(function(x,i){return'<div class="it">'+fn(x,i)+(max==3||(max==1&&PD[s].length==1)?'':'<button class="btn o" style="padding:8px 14px;font-size:13px;margin-top:10px" onclick="delI(\''+s+'\','+i+')">Quitar</button>')+'</div>'}).join('');return h+((max&&PD[s].length>=max)?'':'<button class="btn o" style="margin-top:12px" onclick="addI(\''+s+'\')">+ '+add+'</button>')}
 function drawP(){var u=me();if(!u)return;if(!PD)PD=getP(u);var p=PD;['edu','exp','idi','ref'].forEach(function(s){if(!p[s].length&&(s=='edu'||(s=='exp'&&!p.sinExp)))p[s].push(JSON.parse(JSON.stringify(M[s])));if(s=='ref')while(p.ref.length<3)p.ref.push(JSON.parse(JSON.stringify(M.ref)))});
 var c=CV(u.email),n=pct(u),fl=falta(u),G=function(x){return'<div class="g2c">'+x+'</div>'},T=function(t,d,b){return'<section class="pc"><h3>'+t+'</h3>'+(d?'<p class="note">'+d+'</p>':'')+b+'</section>'},ci=['Selecciona…'].concat(LOC);
-vw.innerHTML='<div class="vh"><h2>Mi perfil</h2><div class="fpb"><a class="btn o" onclick="acct()">Mi cuenta</a><a class="btn o" onclick="location.hash=\'#/empleos\'">Ver empleos</a></div></div><p class="note">Los campos con * son obligatorios para postularte. Tu perfil y tus currículums se guardan en este navegador hasta conectar la base de datos.</p>'+(PEND?'<p class="pcb">Completa tu perfil para enviar tu postulación.</p>':'')+
+vw.innerHTML='<div class="vh"><h2>Mi perfil</h2></div><p class="note">Los campos con * son obligatorios para postularte. Tu perfil y tus currículums se guardan en este navegador hasta conectar la base de datos.</p>'+(PEND?'<p class="pcb">Completa tu perfil para enviar tu postulación.</p>':'')+
 '<section class="pc"><div class="fpr"><span class="fpv" id="fpv">'+avh(u)+'</span><div><b>Foto de perfil</b><p class="note" style="margin:2px 0 8px">Se ve en el botón de arriba a la derecha.</p><div class="fpb"><button type="button" class="btn o" id="fpu" onclick="document.getElementById(\'fpi\').click()">'+(u.foto?'Cambiar foto':'Subir foto')+'</button><button type="button" class="btn o" id="fpq" onclick="quitaFoto()"'+(u.foto?'':' hidden')+'>Quitar</button></div><input type="file" id="fpi" accept="image/*" hidden onchange="setFoto(this)"></div></div></section><section class="pc"><b>Perfil completo al '+n+'%</b><div class="pbar"><i style="width:'+n+'%"></i></div><p class="note" style="margin:10px 0 0">'+(fl.length?'Para postularte falta: '+fl.map(function(x){return esc(x[0])}).join(', ')+'.':'Tu perfil está listo para postularte.')+'</p></section>'+
 T('Datos personales','',G(F('Nombres *','nombres',p.nombres,{max:50})+F('Apellidos *','apellidos',p.apellidos,{max:50})+F('Nacimiento *','nac',p.nac,{t:'date'})+F('Nacionalidad','nacion',p.nacion,{max:40})+F('Cédula','cedula',p.cedula,{mk:'ced',im:'numeric',ph:'000-0000000-0',max:13})+F('Teléfono *','tel',p.tel,{t:'tel',mk:'tel',ph:'(809) 000-0000',max:14})+'<div><label class="fl">Correo electrónico</label><input class="in" value="'+esc(u.email)+'" readonly></div>'+F('Ciudad *','ciudad',p.ciudad,{sel:ci})+F('Sector o dirección','dir',p.dir,{max:120})))+
 T('Resumen profesional','Dos o tres líneas sobre quién eres y qué sabes hacer.',F('Resumen','resumen',p.resumen,{area:1,max:500,ph:'Ej.: Asistente administrativa con 3 años de experiencia en atención al cliente y manejo de Excel.'}))+
@@ -426,7 +512,7 @@ var route0=route;route=function(){var mv=location.hash.match(/^#\/ver\/(.+)$/);i
 
 /* ===== Agendar servicios y comprar (formulario con dirección) ===== */
 var PAGO=['Efectivo','Transferencia bancaria'];
-function okRole(){var u=me();if(!u){openAuth('login');return 0}if(u.activo!='personal'){soon2('Usa tu perfil Personal para agendar o comprar.');return 0}return u}
+function okRole(prod){var u=me();if(!u){openAuth('login');return 0}if(u.activo!='personal'&&!(prod&&(u.activo=='emp'||u.activo=='co'))){soon2(prod?'Cambia a un perfil con carrito para comprar.':'Usa tu perfil Personal para agendar o comprar.');return 0}return u}
 function dom0(u){var p=u.perfil||{},d=u.dom||{};return{n:d.n||u.nombre||'',tel:d.tel||p.tel||'',prov:d.prov||p.ciudad||'',sec:d.sec||p.dir||'',calle:d.calle||'',ref:d.ref||''}}
 function domF(d){return'<label class="fl" for="bn">Nombre de quien recibe *</label><input class="in" id="bn" maxlength="60" value="'+esc(d.n)+'"><label class="fl" for="bt">Teléfono *</label><input class="in" id="bt" type="tel" inputmode="numeric" maxlength="14" placeholder="(809) 000-0000" oninput="this.value=mk_(this.value,\'tel\')" value="'+esc(d.tel)+'"><div id="ad"><label class="fl" for="bp">Provincia *</label><select class="in" id="bp">'+['Selecciona…'].concat(LOC).map(function(x){return'<option'+(x==d.prov?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select><label class="fl" for="bs">Sector o municipio *</label><input class="in" id="bs" maxlength="80" value="'+esc(d.sec)+'"><label class="fl" for="bc">Calle y número *</label><input class="in" id="bc" maxlength="100" value="'+esc(d.calle)+'" placeholder="Calle, número, edificio o apto."><label class="fl" for="br">Punto de referencia</label><input class="in" id="br" maxlength="100" value="'+esc(d.ref)+'" placeholder="Ej.: frente al colmado, cerca del parque"></div><label class="ck"><input type="checkbox" id="bg" checked>Guardar estos datos en mi cuenta para la próxima vez.</label>'}
 function readDom(addr){var d={n:v('bn').trim(),tel:v('bt'),prov:v('bp'),sec:v('bs').trim(),calle:v('bc').trim(),ref:v('br').trim()};
@@ -434,16 +520,16 @@ if(d.n.length<3){err('Escribe el nombre de quien recibe.');return null}
 if(d.tel.replace(/\D/g,'').length!=10){err('El teléfono debe tener 10 dígitos.');return null}
 if(addr&&(d.prov=='Selecciona…'||d.sec.length<2||d.calle.length<3)){err('Completa provincia, sector y calle y número.');return null}return d}
 function payF(){return'<label class="fl" for="by">Forma de pago</label><select class="in" id="by">'+PAGO.map(function(x){return'<option>'+x+'</option>'}).join('')+'</select>'}
-function book(id){var u=okRole();if(!u)return;var j=jobBy(id);if(!j)return;if((u.sv||{})[id])return ordInfo('sv',id);var t=new Date(Date.now()+864e5).toISOString().slice(0,10);
+function book(id,again){var u=okRole();if(!u)return;var j=jobBy(id);if(!j)return;if((u.sv||{})[id]&&!again)return ordInfo('sv',id);var t=new Date(Date.now()+864e5).toISOString().slice(0,10);
 open_('<h3>Agendar servicio</h3><p class="sub">'+esc(j.t)+' · '+esc(j.w)+'</p><form onsubmit="event.preventDefault();sendBook(\''+id+'\')"><label class="fl" for="bf">Fecha *</label><input class="in" id="bf" type="date" min="'+t+'" required><label class="fl" for="bh">Horario *</label><select class="in" id="bh"><option>Mañana (8:00 a 12:00)</option><option>Tarde (12:00 a 17:00)</option><option>Noche (17:00 a 20:00)</option></select><p class="note" style="margin:16px 0 0"><b>¿Dónde se hará el servicio?</b></p>'+domF(dom0(u))+'<label class="fl" for="bd">Describe lo que necesitas *</label><textarea class="in" id="bd" maxlength="400" placeholder="Cuéntale al prestador qué necesitas y cualquier detalle útil."></textarea>'+payF()+'<p class="er" id="er" role="alert"></p><button class="btn" type="submit">Confirmar solicitud</button></form>')}
 function sendBook(id){var j=jobBy(id),d=readDom(1);if(!d)return;var f=v('bf'),ds=v('bd').trim();if(!f)return err('Elige una fecha.');if(ds.length<10)return err('Describe lo que necesitas (mínimo 10 caracteres).');var g=document.getElementById('bg').checked,h=v('bh'),y=v('by');
-mod(function(u){if(g)u.dom=d;u.sv=u.sv||{};u.acts=u.acts||{};u.acts[id]=1;u.sv[id]={t:j.t,w:j.w,fecha:f,hora:h,dom:d,desc:ds,pago:y,estado:'Pendiente',creado:new Date().toISOString().slice(0,10)}});cl();soon2('Servicio agendado. El prestador te contactará.');drawL()}
-function buy(id){var u=okRole();if(!u)return;var j=jobBy(id);if(!j)return;if((u.pe||{})[id])return ordInfo('pe',id);
+mod(function(u){if(g)u.dom=d;u.sv=u.sv||{};u.acts=u.acts||{};if(u.sv[id]){u.svh=u.svh||{};(u.svh[id]=u.svh[id]||[]).push(u.sv[id])}u.acts[id]=1;u.sv[id]={t:j.t,w:j.w,fecha:f,hora:h,dom:d,desc:ds,pago:y,estado:'Pendiente',creado:new Date().toISOString().slice(0,10)}});cl();soon2('Servicio agendado. El prestador te contactará.');drawL()}
+function buy(id){var u=okRole(1);if(!u)return;var j=jobBy(id);if(!j)return;if((u.pe||{})[id])return ordInfo('pe',id);
 open_('<h3>Comprar</h3><p class="sub">'+esc(j.t)+' · '+esc(j.w)+(j.p?' · '+esc(j.p):'')+'</p><form onsubmit="event.preventDefault();sendBuy(\''+id+'\')"><label class="fl" for="bq">Cantidad *</label><input class="in" id="bq" type="number" min="1" max="20" value="1" required><label class="fl" for="be">Entrega</label><select class="in" id="be" onchange="document.getElementById(\'ad\').style.display=this.value==\'Envío a domicilio\'?\'\':\'none\'"><option>Envío a domicilio</option><option>Retiro con el vendedor</option></select>'+domF(dom0(u))+'<label class="fl" for="bd">Notas para el vendedor</label><textarea class="in" id="bd" maxlength="300" placeholder="Opcional: color, talla, hora preferida…"></textarea>'+payF()+'<p class="er" id="er" role="alert"></p><button class="btn" type="submit">Confirmar pedido</button></form>')}
 function sendBuy(id){var j=jobBy(id),ent=v('be'),d=readDom(ent=='Envío a domicilio');if(!d)return;var q=parseInt(v('bq'),10);if(!(q>=1&&q<=20))return err('La cantidad debe estar entre 1 y 20.');
 var m=(j.p||'').match(/^RD\$\s*([\d,]+)$/),tot=m?'RD$ '+(parseInt(m[1].replace(/,/g,''),10)*q).toLocaleString('en-US'):'',g=document.getElementById('bg').checked,nt=v('bd').trim(),y=v('by');
 mod(function(u){if(g)u.dom=d;if(u.cart)delete u.cart[id];u.pe=u.pe||{};u.acts=u.acts||{};u.acts[id]=1;u.pe[id]={t:j.t,w:j.w,q:q,ent:ent,dom:d,nota:nt,pago:y,total:tot,estado:'Pendiente',creado:new Date().toISOString().slice(0,10)}});cl();soon2('Pedido enviado. El vendedor te contactará.');drawL()}
-function ordInfo(k,id){var o=((me()||{})[k]||{})[id];if(!o)return;var sv=k=='sv';open_('<h3>'+(sv?'Servicio agendado':'Pedido realizado')+'</h3><p class="sub">'+esc(o.t)+' · '+esc(o.w)+'</p><p class="note">'+(sv?esc(o.fecha)+' · '+esc(o.hora):'Cantidad: '+o.q+(o.total?' · Total estimado '+esc(o.total)+' (sin envío)':'')+' · '+esc(o.ent))+'<br>'+(o.ent=='Retiro con el vendedor'?'':esc(o.dom.calle)+', '+esc(o.dom.sec)+', '+esc(o.dom.prov)+'<br>')+'Pago: '+esc(o.pago)+' · Estado: '+esc(o.estado)+'</p><button class="btn o" onclick="cancelO(\''+k+'\',\''+id+'\')">'+(sv?'Cancelar servicio':'Cancelar pedido')+'</button>')}
+function ordInfo(k,id){var o=((me()||{})[k]||{})[id];if(!o)return;var sv=k=='sv';open_('<h3>'+(sv?'Servicio agendado':'Pedido realizado')+'</h3><p class="sub">'+esc(o.t)+' · '+esc(o.w)+'</p><p class="note">'+(sv?esc(o.fecha)+' · '+esc(o.hora):'Cantidad: '+o.q+(o.total?' · Total estimado '+esc(o.total)+' (sin envío)':'')+' · '+esc(o.ent))+'<br>'+(o.ent=='Retiro con el vendedor'?'':esc(o.dom.calle)+', '+esc(o.dom.sec)+', '+esc(o.dom.prov)+'<br>')+'Pago: '+esc(o.pago)+' · Estado: '+esc(o.estado)+'</p>'+(sv?'<button class="btn" onclick="cl();book(\''+id+'\',true)">Agendar nuevamente</button>':'')+'<button class="btn o" onclick="cancelO(\''+k+'\',\''+id+'\')">'+(sv?'Cancelar servicio':'Cancelar pedido')+'</button>')}
 function cancelO(k,id){mod(function(u){if(u[k])delete u[k][id];if(u.acts)delete u.acts[id]});cl();soon2('Cancelado');if(location.hash=='#/servicios'||location.hash=='#/tienda')drawL()}
 function myOrd(t){var u=me(),it=[],A=u.apps||{},ak=Object.keys(A);['sv','pe'].forEach(function(k){var o=u[k]||{};Object.keys(o).forEach(function(id){it.push([k,id,o[id]])})});var C={p:ak.length,a:it.length};if(t!='p'&&t!='a')t=C.a?'a':(C.p?'p':'a');window.AGT=t;var tabs='<div class="fvt" role="tablist">'+[['p','Postulaciones'],['a','Agendas']].map(function(z){return'<button type="button" role="tab" aria-selected="'+(z[0]==t)+'" class="fvb'+(z[0]==t?' on':'')+'" onclick="myOrd(\''+z[0]+'\')">'+z[1]+' <span>'+C[z[0]]+'</span></button>'}).join('')+'</div>';var tot=C.p+C.a;var body=t=='p'?(ak.length?ak.map(function(id){var a=A[id];return'<div class="pf"><div><b>'+esc(a.t)+'</b><small>'+esc(a.w)+' · '+esc(a.l)+'<br>'+esc(a.fecha)+' · '+esc(a.cv)+'</small><br><span class="st-p ok">'+esc(a.estado)+'</span></div><button class="btn o" onclick="retire(\''+id+'\');myOrd(\'p\')">Retirar</button></div>'}).join(''):'<p class="em">Aún no te has postulado a ningún empleo.</p>'):(it.length?'<div class="crl">'+it.map(function(x){var k=x[0],id=x[1],o=x[2],j=jobBy(id)||{},sv=k=='sv',ds=sv?(o.desc||''):(o.nota||'');return'<div class="cri"><div class="crim" style="cursor:pointer" onclick="ordInfo(\''+k+'\',\''+id+'\')">'+crImg(j)+'</div><div class="crb"><div class="crtop"><b class="crt">'+esc(o.t)+'</b></div><small class="crs">'+esc(o.w)+' · '+(sv?'Servicio':'Pedido')+'</small>'+(ds?'<p class="crd">'+esc(ds)+'</p>':'')+'<small class="crs">'+(sv?'<b>'+esc(o.fecha)+' · '+esc(o.hora)+'</b>':'Cantidad: <b>'+o.q+'</b>')+'</small><div class="crf"><span class="crp">'+esc(sv?(j.p||'Precio a consultar'):(o.total||j.p||'Precio a consultar'))+'</span><span class="st-p'+(o.estado=='Completado'?' ok':'')+'">'+esc(o.estado)+'</span></div><div class="cra"><button class="btn o" onclick="ordInfo(\''+k+'\',\''+id+'\')">Detalles</button>'+(o.estado=='Completado'?(o.op?'<span class="st-p ok">Opinión enviada</span>':'<button class="btn" onclick="opinar(\''+k+'\',\''+id+'\')">Dar opinión</button>'):'<button class="btn o" onclick="cancelO(\''+k+'\',\''+id+'\');myOrd(window.AGT)">Cancelar</button>')+'</div></div></div>'}).join('')+'</div>':'<p class="em">Aún no tienes servicios agendados ni pedidos.</p>');open_('<h3>Agendados'+(tot?' <span class="crn">('+tot+')</span>':'')+'</h3><p class="sub">'+(t=='p'?'Los empleos a los que te postulaste.':'Lo que has agendado o comprado.')+'</p>'+tabs+body)}
 
@@ -596,7 +682,7 @@ window.addEventListener('hashchange',function(){route()});route();
 
 <script id="carrito-bec">
 /* ===== Carrito de la cuenta personal: productos, comida y ropa guardados para comprar después ===== */
-function cartOk(){var u=me();if(!u){openAuth('login');return 0}if(u.activo!='personal'&&u.activo!='emp'){soon2('El carrito es para cuentas Personal y Emprendimiento.');return 0}return u}
+function cartOk(){var u=me();if(!u){openAuth('login');return 0}if(u.activo!='personal'&&u.activo!='emp'&&u.activo!='co'){soon2('El carrito no está disponible para este tipo de cuenta.');return 0}return u}
 function cartAdd(id){var u=cartOk();if(!u)return;var j=jobBy(id);if(!j)return;if(j.k!='p'){soon2('Solo los productos se pueden agregar al carrito');return}if((u.cart||{})[id]){soon2('Ya está en tu carrito');return}
 mod(function(x){x.cart=x.cart||{};x.cart[id]={t:j.t,w:j.w,p:j.p||'',c:j.c||'',q:1,creado:new Date().toISOString().slice(0,10)}});soon2('Agregado al carrito');}
 function cartDel(id){mod(function(x){if(x.cart)delete x.cart[id]});myCart()}
@@ -608,7 +694,7 @@ return'<div class="cri"><div class="crim">'+(im?'<img decoding="async" loading="
 var units=ids.reduce(function(n,i){return n+(c[i].q||1)},0);
 open_('<h3>Mi carrito'+(ids.length?' <span class="crn">('+units+')</span>':'')+'</h3><p class="sub">Guarda lo que quieres comprar y decide después.</p>'+(ids.length?'<div class="crl">'+rows+'</div><div class="crsum"><span>Total aproximado</span><b>'+(tot||'A consultar')+'</b></div>':'<p class="em">Tu carrito está vacío. Agrega productos, comida o ropa desde la tienda.</p>')+'<button class="btn o" style="margin-top:12px" onclick="cl();location.hash=\'#/tienda\'">Ir a la tienda</button>')}
 /* Botón "Al carrito" en la ficha de cada producto de la tienda */
-(function(){var det0=det;det=function(id){det0(id);var x=jobBy(id),u=me();if(!x||x.k!='p'||!u||(u.activo!='personal'&&u.activo!='emp'))return;var b=document.createElement('button');b.className='btn o';b.style.marginTop='8px';b.textContent=(u.cart||{})[id]?'En tu carrito ✓':'Agregar al carrito';b.onclick=function(){cartAdd(id);b.textContent='En tu carrito ✓'};sh.appendChild(b)}})();
+(function(){var det0=det;det=function(id){det0(id);var x=jobBy(id),u=me();if(!x||x.k!='p'||!u||(u.activo!='personal'&&u.activo!='emp'&&u.activo!='co'))return;var b=document.createElement('button');b.className='btn o';b.style.marginTop='8px';b.textContent=(u.cart||{})[id]?'En tu carrito ✓':'Agregar al carrito';b.onclick=function(){cartAdd(id);b.textContent='En tu carrito ✓'};sh.appendChild(b)}})();
 </script>
 <script id="cuentas-menu-js">
 /* ===== Cambiar de cuenta (chip), cerrar sesión en el menú y animación de la barra ===== */
@@ -731,7 +817,7 @@ drawMenu=function(){var mm=document.getElementById('mm');if(!mm)return;var u=me(
 var h=seg()+'<p class="mt2">Ajustes</p>'
 +sw(I.sym('msg'),'Notificaciones','Avisos de mensajes nuevos',notifOn(),'tgNotif()')
 +sw(I.rm,'Reducir animaciones','Menos movimiento en la página',rmOn(),'tgRm()')
-+(u&&u.activo!='emp'?sw(I.eye,'Perfil visible para empresas','Las empresas pueden encontrarte',!u.oculto,'tgVis()'):'');
++(u&&u.activo!='co'?sw(I.eye,'Perfil visible para empresas','Las empresas pueden encontrarte',!u.oculto,'tgVis()'):'');
 if(u)h+='<div class="msep"></div><p class="mt2">Cuenta</p>'
 +row(I.key,'Cambiar contraseña','',"closeMenu();chPw()")
 +row(I.out,'Cerrar sesión','',"salir()",'dg');
@@ -768,7 +854,7 @@ function blocked(k){if(!isEmp())return false;soon2('Con la cuenta de emprendimie
 var det1=det;
 det=function(id){det1(id);var x=jobBy(id);if(!x||x.k=='j'||!isEmp())return;
 var b=sh.querySelector('button[onclick*="cl();act("]');if(b)b.outerHTML='<p class="note">Con tu cuenta de emprendimiento puedes ver las publicaciones y publicar las tuyas. Para '+(x.k=='s'?'agendar':'comprar')+', cambia a tu cuenta personal.</p>'};
-var book1=book;book=function(id){if(blocked('s'))return;return book1(id)};
+var book1=book;book=function(id,a){if(blocked('s'))return;return book1(id,a)};
 var buy1=buy;buy=function(id){if(blocked('p'))return;return buy1(id)};
 })();
 </script>
@@ -846,7 +932,7 @@ function nOn(){try{return typeof notifOn=='function'&&!!notifOn()}catch(e){retur
 function row(p,t,o){var r='';if(o.val)r+='<span class="mval">'+o.val+'</span>';if(o.go)r+='<span class="mch" aria-hidden="true">'+ic(P.chev)+'</span>';
 return'<button class="mrow'+(o.cls?' '+o.cls:'')+'" onclick="'+o.fn+'">'+ic(P[p])+'<div>'+t+(o.sub?'<small>'+o.sub+'</small>':'')+'</div>'+r+'</button>'}
 function tg(p,t,on,fn){return'<button class="mrow" role="switch" aria-checked="'+on+'" onclick="'+fn+'">'+ic(P[p])+'<div>'+t+'</div><span class="sw2'+(on?' on':'')+'"></span></button>'}
-function grp(t,h){return(t?'<p class="mt2">'+t+'</p>':'')+'<div class="mgrp" role="group"'+(t?' aria-label="'+t+'"':'')+'>'+h+'</div>'}
+function grp(t,h){return'<section class="acs">'+(t?'<p class="mt2">'+t+'</p>':'')+'<div class="mgrp" role="group"'+(t?' aria-label="'+t+'"':'')+'>'+h+'</div></section>'}
 
 window.apSheet=function(){var t=tp(),sub={light:'Fondo claro',dark:'Fondo oscuro',auto:'Sigue la configuración de tu dispositivo'};
 open_('<h3>Apariencia</h3><p class="sub">Elige cómo se ve BEC.</p><div class="mgrp pl" role="radiogroup" aria-label="Apariencia" style="margin:12px 0 0">'
@@ -857,8 +943,10 @@ window.drawAccount=function(){var v=document.getElementById('vw');if(!v)return;v
 if(u){var p=pct(u);
  h+='<div class="acid"><span class="av">'+avh(u)+'</span><div><b>'+esc(u.nombre||'')+'</b><small>'+esc(u.email||'')+'</small><span class="chip">'+(PNL[u.activo]||'Cuenta personal')+'</span></div></div>';
  h+=grp('Mi actividad',
-  row('job','Perfil laboral',{go:1,val:p+'%',sub:p<100?'Completa tu perfil y tu currículum':'Tu perfil está completo',fn:"location.hash='#/perfil'"})
- +row('apps','Mis postulaciones',{go:1,fn:'myApps()'})
+  (u.activo!='co'?row('job','Perfil laboral',{go:1,val:p+'%',sub:p<100?'Completa tu perfil y tu currículum':'Tu perfil está completo',fn:"location.hash='#/perfil'"}):'')
+ +(u.activo!='co'?row('apps','Mis postulaciones',{go:1,fn:'myApps()'}):'')
+ +(u.activo=='co'?row('job','Mis empleos publicados',{go:1,sub:'Las vacantes que has publicado',fn:'myJobs()'}):'')
+ +(u.activo=='emp'?row('bag','Mis publicaciones',{go:1,sub:'Servicios y productos que has publicado',fn:'myPubs()'}):'')
  );
  h+=grp('Cuenta',
   row('swap','Cambiar de cuenta',{go:1,val:PN[u.activo]||'Personal',fn:'pickAcct()'})
@@ -871,7 +959,7 @@ if(u){var p=pct(u);
 var pf=row('moon','Apariencia',{val:TN[tp()]||'Oscuro',go:1,fn:'apSheet()'})
 +tg('bell','Notificaciones',nOn(),'tgNotif()')
 +tg('motion','Reducir animaciones',rmo(),'tgRm()');
-if(u&&u.activo!='emp')pf+=tg('eye','Perfil visible para empresas',!u.oculto,'tgVis()');
+if(u&&u.activo!='co')pf+=tg('eye','Perfil visible para empresas',!u.oculto,'tgVis()');
 h+=grp('Preferencias',pf);
 h+=grp('Soporte',
  row('help','Ayuda',{go:1,fn:"doc_('a')"})
@@ -974,12 +1062,12 @@ var box=document.getElementById('fabs'),more=document.getElementById('fabMore'),
 var CART='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.7l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.6-1.2l1.5-7.3H6.1"/></svg>';
 var PLUS='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
 function usr(){var u=null;try{u=me()}catch(e){}return u}
-function cnt(u){return u&&(u.activo=='personal'||u.activo=='emp')?Object.keys(u.cart||{}).length:0}
+function cnt(u){return u&&(u.activo=='personal'||u.activo=='emp'||u.activo=='co')?Object.keys(u.cart||{}).length:0}
 function item(i,t,fn,n){return'<button class="fmi" type="button" role="menuitem" aria-label="'+t+'" title="'+t+'" onclick="closeFabMenu();'+fn+'">'+i+(n?'<i class="fbd">'+(n>9?'9+':n)+'</i>':'')+'</button>'}
 function closeM(){if(menu.hidden)return;menu.hidden=true;more.setAttribute('aria-expanded','false')}
 function openM(){var u=usr();if(!u)return;var a=u.activo,h='';
  h+=item('<svg class="i"><use href="#bkm"/></svg>','Favoritos','myFav()');
- if(a!='co')h+=item(CART,'Carrito','myCart()',cnt(u));
+ h+=item(CART,'Carrito','myCart()',cnt(u));
  h+=item('<svg class="i"><use href="#cal"/></svg>','Agendados','openAgendados()');
  if(a=='emp'||a=='co')h+=item(PLUS,'Publicar','fabPublish()');
  menu.innerHTML=h;menu.hidden=false;more.setAttribute('aria-expanded','true')}
@@ -1055,7 +1143,7 @@ var det0=det;det=function(id){det0(id);
   b.insertAdjacentElement('afterend',hint('<b>Al tocar '+NEXT[x.k][0]+' →</b> '+NEXT[x.k][1]))}catch(e){}};
 /* 2) Qué pasa al confirmar, y por qué el total es estimado */
 function sub(t){var b=sh.querySelector('form button[type=submit]');if(b&&!sh.querySelector('form .nxt'))b.insertAdjacentElement('beforebegin',hint(t))}
-var book0=book;book=function(id){var r=book0(id);try{sub('<b>Al confirmar →</b> el prestador recibe tu solicitud y te contacta. Puedes cancelarla en Agendados (botón ⋮).')}catch(e){}return r};
+var book0=book;book=function(id,a){var r=book0(id,a);try{sub('<b>Al confirmar →</b> el prestador recibe tu solicitud y te contacta. Puedes cancelarla en Agendados (botón ⋮).')}catch(e){}return r};
 var buy0=buy;buy=function(id){var r=buy0(id);try{sub('<b>Por qué “estimado”:</b> el total no incluye envío; el vendedor lo confirma al contactarte. Puedes cancelar en Agendados (botón ⋮).')}catch(e){}return r};
 /* 3) Estado "Confirmando…" y publicación que ya no existe */
 ['sendBook','sendBuy'].forEach(function(n){var f0=window[n];if(!f0)return;
@@ -1774,7 +1862,7 @@ window.addEventListener('hashchange',function(){
   var ids;
   if(h==='#/login')ids=['lgp'];
   else if(h==='#/mensajes')ids=['mv'];
-  else if(/^#\/(empleos|servicios|tienda|buscar|cuenta|perfil|ver|panel)/.test(h))ids=['vw'];
+  else if(/^#\/(empleos|candidatos|servicios|tienda|buscar|cuenta|perfil|ver|panel)/.test(h))ids=['vw'];
   else ids=['top','hom'];
   ids.forEach(function(id){on(D.getElementById(id),MS.nav)});
 });
@@ -1822,8 +1910,8 @@ var t=K[x.k]+' en BEC: '+x.t+' · '+x.w+' · '+x.l+(x.p?' · '+x.p:'')+'\n'+u;
 window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
 var d0=det;det=function(id){d0(id);var x=jobBy(id),sh=document.querySelector('.ov .sheet');
 if(!x||!sh||sh.querySelector('.bshare'))return;
-var b=document.createElement('button');b.type='button';b.className='btn o bshare';b.style.marginTop='10px';
-b.textContent='Compartir por WhatsApp';b.onclick=function(){becShare(id)};sh.appendChild(b);
+var b=document.createElement('button');b.type='button';b.className='btn o bshare bwa';b.style.marginTop='10px';
+b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2z"/><path d="M9 8c0 3.5 3.5 7 7 7l1-2-2.5-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1L10 7z" fill="currentColor" stroke="none"/></svg>Compartir por WhatsApp';b.onclick=function(){becShare(id)};sh.appendChild(b);
 var u=me();if(u&&x.own==u.email)return;
 var r=document.createElement('button');r.type='button';r.className='btn o bshare';r.style.marginTop='10px';r.textContent='Reportar esta publicación';
 r.onclick=function(){open_('<h3>Reportar publicación</h3><p class="sub">Si te parece una estafa, falsa o inapropiada, avísanos. Un administrador la revisará.</p><form onsubmit="event.preventDefault();doRep()"><label class="fl" for="rp_k">Motivo</label><select class="in" id="rp_k"><option>Posible estafa</option><option>Contenido inapropiado</option><option>Información falsa</option><option>Otro</option></select><label class="fl" for="rp_t">Detalles</label><textarea class="in" id="rp_t" rows="4" maxlength="600" required></textarea><p class="er" id="er" role="alert"></p><button class="btn" type="submit">Enviar reporte</button></form>');
@@ -1893,4 +1981,116 @@ var n=0,t=setInterval(function(){n++;var b=window.BECSB;
   var q=window.__becDeep;if(q&&!document.querySelector('.ov.on')){try{if(jobBy(q))det(q)}catch(e){}}
  },function(){})},500);
 }catch(e){console.warn('pub',e)}})();</script>
+<script id="det-desktop">(function(){try{
+var o0=window.open_;if(typeof o0==='function'){window.open_=function(){var sh=document.getElementById('sht');if(sh)sh.classList.remove('det-sheet','det-noimg');return o0.apply(this,arguments)}}
+var d0=window.det;if(typeof d0==='function'){window.det=function(id){var r=d0.apply(this,arguments);var sh=document.getElementById('sht');if(sh&&document.querySelector('.ov.on')){sh.classList.add('det-sheet');var f=sh.querySelector(':scope>img');var first=null;for(var i=0;i<sh.children.length;i++){if(!sh.children[i].classList.contains('x')){first=sh.children[i];break}}sh.classList.toggle('det-noimg',!(first&&first.tagName==='IMG'))}return r}}
+}catch(e){console.warn('det-desktop',e)}})();</script>
+<script id="agendar-otra-vez">(function(){try{
+var d0=window.det;if(typeof d0!=='function')return;
+window.det=function(id){var r=d0.apply(this,arguments);try{var x=jobBy(id),u=me(),sh=document.getElementById('sht');
+if(x&&x.k=='s'&&u&&x.own!=u.email&&(u.sv||{})[id]&&sh&&!sh.querySelector('.bagain')){
+var main=sh.querySelector('.btn:not(.bshare)');var b=document.createElement('button');b.type='button';b.className='btn bagain';b.textContent='Agendar nuevamente';b.onclick=function(){cl();book(id,true)};
+if(main&&main.parentNode===sh)main.insertAdjacentElement('afterend',b);else sh.appendChild(b)}}catch(e){}return r}
+}catch(e){console.warn('agendar-otra-vez',e)}})();</script>
+<script id="pub-desktop">(function(){try{
+var o0=window.open_;if(typeof o0!=='function')return;
+window.open_=function(){var r=o0.apply(this,arguments);
+try{var sh=document.getElementById('sht'),f=sh&&sh.querySelector('form'),ok=!!(f&&f.querySelector('#pt')&&f.querySelector('#pp'));
+if(sh)sh.classList.toggle('pub-sheet',ok);
+if(ok&&!f.dataset.pf){f.dataset.pf='1';f.classList.add('pub-form');
+var ch=[].slice.call(f.children),i=0;
+while(i<ch.length){var c=ch[i];
+if(c.tagName==='LABEL'){var d=document.createElement('div');d.className='pf-f';f.insertBefore(d,c);d.appendChild(c);
+var n=ch[i+1];while(n&&n.tagName!=='LABEL'&&!(n.classList&&n.classList.contains('er'))&&n.tagName!=='BUTTON'){d.appendChild(n);i++;n=ch[i+1]}
+var ctl=d.querySelector('input,select,textarea');if(ctl&&ctl.id)d.classList.add('pf-'+ctl.id)}
+i++}}}catch(e){}
+return r};
+}catch(e){console.warn('pub-desktop',e)}})();</script>
+<script id="mis-empleos">(function(){try{
+window.myJobs=function(){var u=me();if(!u)return openAuth('login');
+var l=mineL('j'),A=[];try{A=inbound('apps')}catch(e){}
+open_('<h3>Mis empleos publicados</h3><p class="sub">Las vacantes que has publicado en BEC.</p>'
++(l.length?l.map(function(x){var n=A.filter(function(r){return r.id==x.id}).length;
+return'<div class="pf"><div><b>'+esc(x.t)+'</b><small>'+esc(x.l||'')+' · '+esc(x.p||PF[x.k])+'</small><br><span class="st-p ok">'+n+(n==1?' postulación':' postulaciones')+'</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o" onclick="det(\''+x.id+'\')">Ver</button><button class="btn o" onclick="if(confirm(\'¿Eliminar este empleo?\'))jobDel(\''+x.id+'\')">Eliminar</button></div></div>'}).join('')
+:'<p class="em">Aún no has publicado empleos.</p>')
++'<button class="btn" onclick="cl();pub(\'j\')">Publicar nuevo empleo</button>')};
+window.jobDel=function(id){var l=L().filter(function(x){return x.id!=id});try{LS.setItem('bec_l',JSON.stringify(l))}catch(e){}try{drawL()}catch(e){}soon2('Empleo eliminado');myJobs()};
+}catch(e){console.warn('mis-empleos',e)}})();</script>
+<script id="mis-publicaciones">(function(){try{
+var TABS={s:'Servicios',p:'Productos'};
+window.myPubs=function(k){var u=me();if(!u)return openAuth('login');k=(k=='p')?'p':'s';
+var ls=mineL('s'),lp=mineL('p'),l=k=='s'?ls:lp;
+var tabs='<div class="fvt" role="tablist" aria-label="Mis publicaciones">'
++[['s','Servicios',ls.length],['p','Productos',lp.length]].map(function(t){return'<button type="button" role="tab" aria-selected="'+(t[0]==k)+'" class="fvb'+(t[0]==k?' on':'')+'" onclick="myPubs(\''+t[0]+'\')">'+t[1]+' <span>('+t[2]+')</span></button>'}).join('')+'</div>';
+open_('<h3>Mis publicaciones</h3><p class="sub">Lo que has publicado en BEC.</p>'+tabs
++(l.length?l.map(function(x){return'<div class="pf"><div><b>'+esc(x.t)+'</b><small>'+esc(x.l||'')+' · '+esc(x.p||PF[x.k])+'</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o" onclick="det(\''+x.id+'\')">Ver</button><button class="btn o" onclick="if(confirm(\'¿Eliminar esta publicación?\'))pubDel(\''+x.id+'\',\''+k+'\')">Eliminar</button></div></div>'}).join('')
+:'<p class="em">'+(k=='s'?'Aún no has publicado servicios.':'Aún no has publicado productos.')+'</p>')
++'<button class="btn" onclick="cl();pub(\''+k+'\')">'+(k=='s'?'Publicar servicio':'Publicar producto')+'</button>')};
+window.pubDel=function(id,k){var l=L().filter(function(x){return x.id!=id});try{LS.setItem('bec_l',JSON.stringify(l))}catch(e){}try{drawL()}catch(e){}soon2('Publicación eliminada');myPubs(k)};
+}catch(e){console.warn('mis-publicaciones',e)}})();</script>
+<script id="empresa-candidatos-js">
+/* Cuenta de empresa: la pestaña Empleos se sustituye por Candidatos (perfiles laborales completos y visibles de cuentas personal y de emprendimiento) */
+(function(){
+var CL=[];
+function isCo(){var u=null;try{u=me()}catch(e){}return !!(u&&u.activo=='co')}
+function relabel(){var co=isCo(),want=co?'#/candidatos':'#/empleos';if(!co&&location.hash=='#/candidatos')location.replace('#/');
+var d=document.querySelector('.dnav a[href="#/empleos"],.dnav a[href="#/candidatos"]');
+if(d&&d.getAttribute('href')!=want){d.setAttribute('href',want);d.textContent=co?'Candidatos':'Empleos'}
+var b=document.querySelector('#bar a[href="#/empleos"],#bar a[href="#/candidatos"]');
+if(b&&b.getAttribute('href')!=want){b.setAttribute('href',want);b.setAttribute('aria-label',co?'Candidatos':'Empleos');var u=b.querySelector('use'),s=b.querySelector('span:not(.ind):not(.tip)');if(u)u.setAttribute('href',co?'#grp':'#job');if(s)s.textContent=co?'Candidatos':'Empleos'}}
+function lista(){var us=U(),my=me()?me().email:'',r=[];
+Object.keys(us).forEach(function(e){var c=us[e];if(e==my||!c||c.oculto||!c.perfil)return;var o=Object.assign({},c);if(!o.email)o.email=e;try{if(falta(o).length)return}catch(x){return}r.push(o)});
+r.sort(function(a,b){return pct(b)-pct(a)});return r}
+function cardH(c,i){var p=getP(c),sub=[p.puesto,p.ciudad].filter(Boolean).join(' · ')||'Perfil laboral';
+return'<div class="prw"><div class="cdh"><span class="av">'+avh(c)+'</span><div><b>'+esc(fn1(c.nombre))+'</b><small>'+esc(sub)+'</small></div></div>'
++'<small>'+esc([p.jornada,p.modal,p.disp&&'Disponibilidad: '+p.disp].filter(Boolean).join(' · '))+'</small>'
++(p.resumen?'<p class="ld">'+esc(String(p.resumen).slice(0,160))+'</p>':'')
++(p.hab?'<small>Habilidades: '+esc(String(p.hab).slice(0,120))+'</small>':'')
++'<div class="pc2"><button class="btn o" onclick="verCand('+i+')">Ver perfil laboral</button>'+(CV(c.email).length?'<button class="btn o" onclick="verCandCV('+i+')">Ver currículum</button>':'')+'</div></div>'}
+function nz(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+window.candList=function(q){var el=document.getElementById('cdl');if(!el)return;q=nz(q);CL=lista().filter(function(c){var p=getP(c);return!q||nz([p.puesto,p.ciudad,p.resumen,p.hab,c.nombre].join(' ')).indexOf(q)>=0});
+var all=lista().length;var n=document.getElementById('cdc');if(n)n.textContent=all?(CL.length+(CL.length==1?' candidato':' candidatos')):'';
+el.innerHTML=CL.length?CL.map(cardH).join(''):'<p class="em">'+(all?'Ningún candidato coincide con tu búsqueda.':'Aún no hay candidatos. Aquí aparecen las personas de cuentas personales y de emprendimiento que completan su perfil laboral con su currículum y lo mantienen visible.')+'</p>'};
+window.drawCands=function(){var v=document.getElementById('vw');if(!v)return;
+v.innerHTML='<div class="vh"><h2>Candidatos</h2></div><p class="note">Perfiles laborales de personas que ya completaron su perfil y su currículum. El contacto se habilita cuando preseleccionas su postulación.</p><input class="in" id="cdq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar por puesto, ciudad o habilidad…" aria-label="Buscar candidatos" oninput="candList(this.value)"><p class="note" id="cdc"></p><div id="cdl"></div>';candList('')};
+window.verCand=function(i){var c=CL[i];if(!c)return;var p=getP(c);
+function sec(t,h){return h?'<p class="mt2" style="margin:14px 0 4px"><b>'+t+'</b></p>'+h:''}
+function ln(t){return'<div style="margin:2px 0;font-size:14px">'+t+'</div>'}
+var edu=(p.edu||[]).filter(function(e){return e.titulo}).map(function(e){return ln(esc(e.titulo)+(e.inst?' · '+esc(e.inst):'')+(e.anio?' · '+esc(e.anio):'')+(e.estado?' · '+esc(e.estado):''))}).join('');
+var exp=p.sinExp?ln('Sin experiencia laboral: busca su primera oportunidad'):(p.exp||[]).filter(function(e){return e.cargo}).map(function(e){return ln('<b>'+esc(e.cargo)+'</b>'+(e.empresa?' · '+esc(e.empresa):'')+((e.desde||e.actual)?' · '+esc(e.desde||'')+' – '+(e.actual?'Actual':esc(e.hasta||'')):'')+(e.func?'<br><span style="opacity:.8">'+esc(e.func)+'</span>':''))}).join('');
+var idi=(p.idi||[]).filter(function(e){return e.idioma}).map(function(e){return ln(esc(e.idioma)+' · '+esc(e.nivel))}).join('');
+var ex=[p.lic?'Licencia de conducir':'',p.veh?'Vehículo propio':''].filter(Boolean).join(' · ');
+open_('<h3>'+esc(fn1(c.nombre))+'</h3><p class="sub">'+esc([p.puesto,p.ciudad].filter(Boolean).join(' · '))+'</p>'
++ln(esc([p.jornada,p.modal,p.disp&&'Disponibilidad: '+p.disp].filter(Boolean).join(' · ')))+(ex?ln(esc(ex)):'')
++sec('Resumen',p.resumen?ln(esc(p.resumen)):'')+sec('Formación',edu)+sec('Experiencia',exp)+sec('Habilidades',p.hab?ln(esc(p.hab)):'')+sec('Idiomas',idi)
++'<p class="note" style="margin-top:14px">Sus datos de contacto se habilitan cuando preseleccionas su postulación.</p>'
++(CV(c.email).length?'<button class="btn" onclick="verCandCV('+i+')">Ver currículum</button>':'')+'<button class="btn o" style="margin-top:8px" onclick="cl()">Cerrar</button>')};
+window.verCandCV=function(i){var c=CL[i];if(!c)return;var l=CV(c.email);viewData(l.filter(function(x){return x.main})[0]||l[0])};
+var st=document.createElement('style');st.textContent='.cdh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.cdh .av{width:44px;height:44px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center}.cdh .av img{width:100%;height:100%;object-fit:cover}';document.head.appendChild(st);
+var route4=route;route=function(){var h=location.hash;if(h=='#/empleos'&&isCo())history.replaceState(null,'','#/candidatos');if(location.hash=='#/candidatos'&&!isCo())history.replaceState(null,'','#/');relabel();route4();relabel();
+if(location.hash=='#/candidatos'&&isCo()){var hm=document.getElementById('hom'),tp=document.getElementById('top'),v=document.getElementById('vw'),t=document.getElementById('ht');
+if(hm)hm.hidden=true;if(tp)tp.hidden=true;if(v)v.hidden=false;drawCands();window.scrollTo(0,0);if(t){t.hidden=false;t.textContent='Candidatos'}document.body.classList.add('tabt');document.querySelectorAll('.dnav a,.bar a[href]').forEach(function(a){if(a.getAttribute('href')=='#/')a.classList.remove('on')})}};
+var mod0=mod;mod=function(){var r=mod0.apply(this,arguments);relabel();return r};
+var render0=render;render=function(){var r=render0.apply(this,arguments);relabel();return r};
+var drawHome2=drawHome;drawHome=function(){drawHome2.apply(this,arguments);var co=isCo(),t=document.querySelector('#hom .sec h2'),l=document.querySelector('#hom .sec a'),h=document.getElementById('hf');if(!t||!h)return;
+if(co){t.textContent='Candidatos destacados';t.setAttribute('data-co','1');if(l)l.setAttribute('onclick',"location.hash='#/candidatos'");CL=lista().slice(0,6);h.className='cdg';h.innerHTML=CL.length?CL.map(cardH).join(''):'<p class="em">Aún no hay candidatos. Aquí aparecen las personas que completan su perfil laboral con su currículum.</p>';
+var sp=document.getElementById('hsp');if(!sp){sp=document.createElement('div');sp.id='hsp';h.insertAdjacentElement('afterend',sp)}
+var A2=SEED.concat(L()).filter(function(x){return x.k!='j'}).sort(function(a,b){return(b.promo?1:0)-(a.promo?1:0)}),S2=A2.filter(function(x){return x.k=='s'}),P2=A2.filter(function(x){return x.k=='p'}),o2=[],i2=0;
+while(o2.length<4&&(i2<S2.length||i2<P2.length)){if(S2[i2])o2.push(S2[i2]);if(P2[i2]&&o2.length<4)o2.push(P2[i2]);i2++}
+sp.innerHTML='<div class="sec"><h2>Servicios y productos destacados</h2></div><div class="feat pg">'+o2.map(function(x){try{return pcard(x)}catch(e1){try{return hcard(x)}catch(e2){return''}}}).join('')+'</div>'}
+else{var sp0=document.getElementById('hsp');if(sp0)sp0.remove()}
+if(!co&&t.getAttribute('data-co')){t.removeAttribute('data-co');t.textContent='Oportunidades destacadas';if(l)l.setAttribute('onclick',"location.hash='#/empleos'")}};
+var st2=document.createElement('style');st2.textContent='.cdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.cdg .prw,#vl .prw{margin:0}';document.head.appendChild(st2);
+var drawG0=drawG;drawG=function(){drawG0.apply(this,arguments);if(!isCo())return;var vl=document.getElementById('vl');if(!vl)return;
+vl.querySelectorAll('article').forEach(function(a){var m=(a.getAttribute('onclick')||'').match(/det\('([^']+)'\)/),x=m&&jobBy(m[1]);if(x&&x.k=='j')a.remove()});
+var ws=nz(GQ).split(/\s+/).filter(Boolean);CL=lista().filter(function(c){var p=getP(c),t=nz([p.puesto,p.ciudad,p.resumen,p.hab,c.nombre].join(' '));return ws.every(function(w){return t.indexOf(w)>-1})}).slice(0,12);
+var n=vl.querySelectorAll('article').length+CL.length,note=vl.previousElementSibling;
+if(note)note.innerHTML=n+(n==1?' resultado':' resultados')+(GQ?' para “'+esc(GQ)+'”':'')+' en todo el país: candidatos, servicios y productos.';
+var em=vl.querySelector('p.em');if(em&&n)em.remove();
+vl.insertAdjacentHTML('afterbegin',CL.map(cardH).join(''))};
+setInterval(relabel,1500);relabel();try{drawHome()}catch(e){}
+try{if('serviceWorker' in navigator){var had=!!navigator.serviceWorker.controller,rl=0;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had||rl)return;rl=1;location.reload()});navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})}).catch(function(){})}}catch(e){}
+if(location.hash=='#/candidatos')route();
+})();
+</script>
 </body></html>
