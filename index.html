@@ -1543,6 +1543,98 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&SB.
 })();
 
 </script>
+<script id="push-bec">
+(function(){
+'use strict';
+/* ===== BEC · notificaciones push =====
+   Pega aquí tu llave PÚBLICA VAPID (la misma de VAPID_PUBLIC_KEY en Supabase).
+   La llave PRIVADA nunca va en el sitio. */
+var VAPID_PUBLIC_KEY='PEGA_AQUI_TU_LLAVE_PUBLICA_VAPID';
+var ST=null;
+
+function say(m){try{soon2(m)}catch(e){}}
+function b64(s){var p='='.repeat((4-s.length%4)%4),r=(s+p).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(r),o=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)o[i]=raw.charCodeAt(i);return o}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function soportado(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function sbc(){var s=window.BECSB;return s&&s.ok&&s.c?s.c:null}
+async function reg(){return await navigator.serviceWorker.ready}
+async function actual(){try{if(!soportado())return null;var r=await reg();return await r.pushManager.getSubscription()}catch(e){return null}}
+
+async function guardar(sub){
+  var c=sbc();if(!c)throw new Error('Sin conexión con Supabase');
+  var j=sub.toJSON(),k=j.keys||{};
+  var r=await c.rpc('guardar_suscripcion',{p_endpoint:j.endpoint,p_p256dh:k.p256dh,p_auth_key:k.auth,p_ua:navigator.userAgent.slice(0,200)});
+  if(r.error)throw r.error;
+}
+
+async function activar(){
+  if(isIOS()&&!standalone()){say('En iPhone: abre BEC desde el ícono de tu pantalla de inicio');return}
+  if(!soportado()){say('Tu navegador no admite notificaciones push');return}
+  if(/^PEGA_/.test(VAPID_PUBLIC_KEY)){say('Falta la llave pública VAPID en el sitio');return}
+  if(!sbc()||!window.BECSB.uid){say('Inicia sesión para activar las notificaciones');return}
+  /* el permiso se pide primero, directo del toque, para que iPhone lo acepte */
+  var p=Notification.permission;
+  if(p==='denied'){say('Están bloqueadas. Actívalas en los ajustes del navegador.');return}
+  if(p!=='granted')p=await Notification.requestPermission();
+  if(p!=='granted'){say('No diste permiso para las notificaciones');return}
+  var r=await reg(),key=b64(VAPID_PUBLIC_KEY),sub;
+  try{sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}
+  catch(e){
+    if(e&&e.name==='InvalidStateError'){var old=await r.pushManager.getSubscription();if(old)await old.unsubscribe();sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}
+    else throw e;
+  }
+  await guardar(sub);
+  ST=true;say('Notificaciones activadas');
+}
+
+async function desactivar(){
+  var sub=await actual();
+  if(sub){
+    var c=sbc();
+    try{if(c)await c.rpc('borrar_suscripcion',{p_endpoint:sub.endpoint})}catch(e){}
+    await sub.unsubscribe();
+  }
+  ST=false;say('Notificaciones desactivadas');
+}
+
+window.becPushToggle=async function(){
+  try{if(ST===true)await desactivar();else await activar()}
+  catch(e){console.warn('BEC push:',e);say('No se pudo completar. Intenta de nuevo.')}
+  try{window.drawMenu()}catch(e){}
+};
+
+/* ----- Botón dentro del menú de Ajustes ----- */
+function fila(){
+  var sub=!soportado()?(isIOS()&&!standalone()?'En iPhone, instala BEC en tu pantalla de inicio':'No disponible en este navegador')
+    :ST===true?'Activadas en este dispositivo':'Recibe avisos de BEC en este dispositivo';
+  return swRow('Activar notificaciones',sub,ST===true,'becPushToggle()','msg');
+}
+function refrescar(){
+  if(!soportado())return;
+  actual().then(function(sub){
+    var n=!!sub&&Notification.permission==='granted';
+    if(n!==ST){ST=n;var mm=document.getElementById('mm');if(mm&&mm.classList.contains('on'))window.drawMenu()}
+  });
+}
+var d0=window.drawMenu;
+if(typeof d0==='function'&&typeof window.swRow==='function'){
+  window.drawMenu=function(){
+    d0();
+    var mm=document.getElementById('mm');if(!mm)return;
+    var sp=mm.querySelector('.msep'),h=fila();
+    if(sp)sp.insertAdjacentHTML('beforebegin',h);else mm.insertAdjacentHTML('beforeend',h);
+    refrescar();
+  };
+}
+
+/* ----- Si ya aceptó antes, vincula este dispositivo a la cuenta que inicie sesión ----- */
+function resync(){actual().then(function(sub){if(sub&&Notification.permission==='granted')guardar(sub).catch(function(){})})}
+window.addEventListener('load',function(){setTimeout(resync,4000)});
+var c0=sbc();
+if(c0)c0.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_IN')setTimeout(resync,2500)});
+})();
+</script>
 <script id="adm-link">
 /* El panel de administración tiene su propia página (admin.html), sin botón en la app.
    Cuando tengas dominio propio, cambia esta dirección por https://admin.tudominio.com */
