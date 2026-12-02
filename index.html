@@ -88,8 +88,8 @@ html[data-theme=dark] .tp .tpi.on{background:var(--tn);border-color:var(--ac);bo
 <meta name="twitter:description" content="Encuentra empleo, contrata servicios o haz crecer tu negocio en un solo lugar.">
 <meta name="theme-color" content="#080b12">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BEC">
@@ -2126,4 +2126,72 @@ document.addEventListener('change',function(ev){
 })();
 </script>
 
+<style id="instalar-css">
+#ib{position:fixed;left:12px;right:12px;top:calc(var(--sa-t,0px) + 10px);z-index:9999;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#1b5cff,#0a2fbf);color:#fff;box-shadow:0 10px 30px #0006;max-width:520px;margin:0 auto;font:600 14px/1.3 inherit}
+#ib img{width:42px;height:42px;border-radius:11px;flex:none}
+#ib div{flex:1;min-width:0}#ib b{display:block;font-size:15px}#ib small{opacity:.9;font-weight:500}
+#ib .go{border:0;border-radius:999px;background:#fff;color:#0a2fbf;padding:10px 16px;font-weight:800;cursor:pointer}
+#ib .x{border:0;background:transparent;color:#fff;font-size:22px;line-height:1;padding:4px 8px;border-radius:999px;cursor:pointer}
+#iv{position:fixed;inset:0;z-index:10000;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#iv .cd{width:100%;max-width:460px;border-radius:22px;padding:22px 22px 18px;background:#121a2b;color:#fff;box-shadow:0 20px 50px #0008}
+[data-theme="light"] #iv .cd{background:#fff;color:#101b34}
+#iv h3{margin:0 0 6px;font-size:20px}#iv ol{margin:12px 0 16px;padding-left:22px;line-height:1.55}#iv li{margin:6px 0}
+#iv p{margin:0;opacity:.8;font-size:14px}
+#iv button{width:100%;border:0;border-radius:999px;padding:13px;font-weight:800;font-size:15px;background:#1b5cff;color:#fff;cursor:pointer}
+</style>
+<script id="instalar-js">
+/* Instalar BEC como aplicación: botón en Cuenta + aviso en el celular.
+   Android y computadora: instala con un toque. iPhone y iPad: muestra los pasos (Apple no permite el toque único). */
+(function(){
+var LS=window.localStorage,dp=null,shown=0,UA=navigator.userAgent||'';
+function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+var iOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var inApp=/FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|MicroMessenger|; wv\)/i.test(UA);
+function mobile(){return (window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<900}
+function tk(k,v){try{if(v===undefined)return LS.getItem(k);LS.setItem(k,v)}catch(e){return null}}
+function tell(t){try{soon2(t)}catch(e){}}
+function recent(){var t=parseInt(tk('bec_inst_x')||'0',10);return !!t&&Date.now()-t<14*864e5}
+function ok(){return !standalone()&&mobile()&&!/^#\/login/.test(location.hash)&&!recent()}
+function kill(){var b=document.getElementById('ib');if(b)b.remove()}
+function later(){if(!shown)setTimeout(banner,6000)}
+function banner(){
+  if(shown||!ok()||(!dp&&!iOS))return;
+  shown=1;
+  var d=document.createElement('div');d.id='ib';d.setAttribute('role','region');d.setAttribute('aria-label','Instalar BEC');
+  d.innerHTML='<img src="icon-192.png" alt=""><div><b>Instala BEC</b><small>Ábrela desde tu pantalla de inicio, más rápido y a pantalla completa.</small></div><button class="go" type="button">'+(dp?'Instalar':'Cómo')+'</button><button class="x" type="button" aria-label="Cerrar">&times;</button>';
+  d.querySelector('.go').onclick=function(){becInstall()};
+  d.querySelector('.x').onclick=function(){tk('bec_inst_x',String(Date.now()));kill()};
+  document.body.appendChild(d);
+}
+function guide(){
+  var h;
+  if(inApp)h='<h3>Ábrelo en tu navegador</h3><p>Ahora estás dentro de otra aplicación y desde aquí no se puede instalar.</p><ol><li>Toca el menú (tres puntos o el icono de compartir).</li><li>Elige <b>Abrir en el navegador</b> (Chrome o Safari).</li><li>Ya allí, toca <b>Instalar BEC</b>.</li></ol>';
+  else if(iOS)h='<h3>Instala BEC en tu iPhone</h3><p>En Safari se hace en 3 toques.</p><ol><li>Toca el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li><li>Baja y toca <b>Agregar a pantalla de inicio</b>.</li><li>Toca <b>Agregar</b>.</li></ol>';
+  else h='<h3>Instala BEC en tu celular</h3><p>Desde Chrome o tu navegador:</p><ol><li>Toca el menú <b>&#8942;</b> (tres puntos).</li><li>Toca <b>Instalar aplicación</b> o <b>Agregar a pantalla de inicio</b>.</li><li>Confirma con <b>Instalar</b>.</li></ol>';
+  var o=document.createElement('div');o.id='iv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML='<div class="cd">'+h+'<button type="button">Entendido</button></div>';
+  o.onclick=function(e){if(e.target===o||e.target.tagName=='BUTTON')o.remove()};
+  document.body.appendChild(o);
+}
+window.becInstall=function(){
+  if(standalone()){tell('BEC ya está instalada');return}
+  if(dp){var p=dp;dp=null;kill();try{p.prompt();if(p.userChoice)p.userChoice.then(function(){},function(){})}catch(e){}return}
+  guide();
+};
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;later()});
+window.addEventListener('appinstalled',function(){dp=null;kill();tell('BEC instalada')});
+if(iOS)later();
+
+/* Fila "Instalar BEC" en la pantalla de Cuenta */
+function addRow(){
+  if(standalone())return;
+  var acp=document.querySelector('#vw .acp');if(!acp||acp.querySelector('#irow'))return;
+  var h='<section class="acs" id="irow"><p class="mt2">Aplicación</p><div class="mgrp" role="group" aria-label="Aplicación"><button class="mrow" type="button" onclick="becInstall()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><div>Instalar BEC<small>Úsala desde tu pantalla de inicio, como una app</small></div></button></div></section>';
+  var t=[].filter.call(acp.querySelectorAll('.mt2'),function(p){return p.textContent=='Preferencias'})[0];
+  if(t&&t.parentNode)t.parentNode.insertAdjacentHTML('beforebegin',h);else acp.insertAdjacentHTML('beforeend',h);
+}
+var da0=window.drawAccount;
+if(typeof da0==='function')window.drawAccount=function(){var r=da0.apply(this,arguments);try{addRow()}catch(e){}return r};
+})();
+</script>
 </body></html>
