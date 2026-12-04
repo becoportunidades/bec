@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://jnlxlmoimemrdgsflwgt.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>BEC · Administración</title>
+<style>
+:root{--bg:#f4f7fb;--cd:#fff;--tx:#0b1220;--mu:#5b6b82;--ln:#e1e7f0;--ac:#1d4ed8;--at:#e8f0ff;--ok:#15803d;--wr:#b45309;--er:#b91c1c;--sh:rgba(255,255,255,.65)}
+@media(prefers-color-scheme:dark){:root{--bg:#070b14;--cd:#0e1524;--tx:#e6ecf7;--mu:#8a9ab3;--ln:#1b2740;--ac:#4f8cff;--at:#12203d;--ok:#4ade80;--wr:#fbbf24;--er:#f87171;--sh:rgba(255,255,255,.06)}}
+*{box-sizing:border-box}html{color-scheme:light dark}*:focus{outline:none}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--ln);background:var(--cd);border-radius:10px;padding:8px 14px;cursor:pointer;display:inline-block}
+.btn:focus-visible{background:var(--at)}.btn:disabled{opacity:.5}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.d{color:var(--er)}.btn.d2{background:var(--er);border-color:var(--er);color:#fff}
+.in{width:100%;padding:11px 13px;border:1px solid var(--ln);border-radius:10px;background:var(--cd)}.in:focus{border-color:var(--ac)}
+textarea.in{resize:none;min-height:90px}
+.cd{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:18px}
+.mu{color:var(--mu);font-size:13px}.er{color:var(--er);min-height:20px;font-size:14px}
+.lm{width:36px;height:36px;border-radius:10px;background:var(--ac);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center;position:relative}
+.lm:after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#e0b341}
+label{display:block;margin:14px 0 6px;font-size:13px;color:var(--mu)}
+#lg{min-height:100vh;display:grid;place-items:center;padding:20px}
+#lg .cd{width:100%;max-width:390px;padding:28px}#lg .lm{margin-bottom:14px}#lg h1{margin:0;font-size:22px}
+#lg .btn{width:100%;margin-top:18px;padding:12px}
+#qr{width:170px;height:170px;display:block;margin:10px auto;background:#fff;border-radius:10px}#sc{overflow-wrap:anywhere;text-align:center;font:12px ui-monospace,monospace}
+#app{display:flex;min-height:100vh}
+aside{width:240px;flex:none;background:var(--cd);border-right:1px solid var(--ln);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+aside .br{display:flex;gap:10px;align-items:center;margin:0 6px 16px}aside .br b{display:block;line-height:1.1}
+aside nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--mu)}
+aside nav button.on{background:var(--at);color:var(--ac);font-weight:600}
+aside .ft{margin-top:auto;padding:6px}#who{overflow-wrap:anywhere;display:block;margin-bottom:8px}
+main{flex:1;min-width:0}
+.tp{display:none;align-items:center;gap:12px;padding:12px 16px;background:var(--cd);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+#v{padding:24px;max-width:1080px;margin:auto}#v h2{margin:0 0 16px;font-size:20px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.n{font-size:28px;font-weight:700;line-height:1.1}.g .cd{padding:14px}.g .cd.hl{border-color:var(--wr)}
+.tb{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.tb .in{flex:1;min-width:180px}.tb select.in{width:auto;flex:none}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--ln)}
+.row:last-child{border:0}.row>div:first-child{flex:1;min-width:220px;overflow-wrap:anywhere}
+.bs{display:flex;gap:6px;flex-wrap:wrap}
+.ch{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--at);font-size:12px;margin:4px 4px 0 0}
+.ch.ok{color:var(--ok)}.ch.wr{color:var(--wr)}.ch.er{color:var(--er)}
+.lg2{display:flex;gap:16px;margin:8px 0;font-size:13px}.lg2 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.ov{position:fixed;inset:0;background:rgba(5,9,18,.6);display:grid;place-items:center;padding:20px;z-index:20}
+.ov .cd{max-width:460px;width:100%;max-height:85vh;overflow:auto}
+.sk{height:62px;border-radius:12px;background:var(--ln);position:relative;overflow:hidden;margin-bottom:10px}
+.sk:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--sh),transparent);transform:translateX(-100%);animation:sh 1.1s linear infinite}
+@keyframes sh{to{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){.sk:after{animation:none}}
+#ts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}#ts.on{opacity:1}
+@media(max-width:860px){aside{position:fixed;left:0;top:0;z-index:15;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none}.tp{display:flex}#v{padding:16px}#app{display:block}}
+</style>
+</head>
+<body>
+
+<div id="lg" hidden>
+  <div class="cd">
+    <div class="lm">B</div><h1>Administración</h1><p class="mu">Acceso restringido. Toda la actividad se registra.</p>
+    <form id="f" autocomplete="on">
+      <label for="e">Correo</label><input class="in" id="e" type="email" autocomplete="username" required>
+      <label for="p">Contraseña</label><input class="in" id="p" type="password" autocomplete="current-password" required>
+      <button class="btn p" type="submit">Continuar</button>
+    </form>
+    <form id="f2" hidden>
+      <p class="mu" id="t2"></p>
+      <div id="en" hidden><img id="qr" alt="Código QR para tu app de autenticación"><p class="mu" style="text-align:center;margin:0">¿No puedes escanear? Clave manual:</p><p id="sc"></p></div>
+      <label for="cd">Código de 6 dígitos</label><input class="in" id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+      <button class="btn p" type="submit">Verificar y entrar</button>
+      <button class="btn" type="button" id="bk" style="margin-top:8px">Volver</button>
+    </form>
+    <p class="er" id="m" role="alert" style="margin:12px 0 0"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <aside id="sd">
+    <div class="br"><div class="lm">B</div><div><b>BEC</b><span class="mu">Administración</span></div></div>
+    <nav id="tabs">
+      <button data-t="res">Resumen</button><button data-t="acc">Cuentas</button><button data-t="lst">Publicaciones</button>
+      <button data-t="rep">Reportes</button><button data-t="avi">Avisos</button><button data-t="aud">Auditoría</button>
+    </nav>
+    <div class="ft"><span class="mu" id="who"></span><button class="btn" id="out" style="width:100%">Cerrar sesión</button></div>
+  </aside>
+  <main>
+    <div class="tp"><button class="btn" id="mn" aria-label="Menú">☰</button><b id="tt">BEC</b></div>
+    <section id="v"></section>
+  </main>
+</div>
+
+<div class="ov" id="md" hidden><div class="cd"><div id="mb"></div><p><button class="btn" id="mx">Cerrar</button></p></div></div>
+<div class="ov" id="cf" hidden><div class="cd">
+  <b>Confirmar acción</b><p id="ct"></p>
+  <div id="cc"><label for="cx">Código de tu app de autenticación</label><input class="in" id="cx" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
+  <p class="er" id="cm" role="alert"></p>
+  <div class="bs"><button class="btn" id="cn">Cancelar</button><button class="btn p" id="cy">Confirmar</button></div>
+</div></div>
+<div id="ts" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+/* La seguridad real está en Supabase (admin_seguridad.sql): rol admin + segundo factor, validados en el servidor. */
+var SBU='https://jnlxlmoimemrdgsflwgt.supabase.co',KEY='sb_publishable_jjUIQJHCRdbmUGmaU8aZVQ_3SiCfrwV';
+function $(i){return document.getElementById(i)}
+if(!window.supabase){document.body.innerHTML='<p style="padding:24px">No se pudo cargar el panel. Revisa tu conexión y recarga.</p>';return}
+/* La sesión vive solo en esta pestaña: al cerrarla, se acaba. */
+var c=supabase.createClient(SBU,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.sessionStorage,storageKey:'bec-admin-auth'}});
+var D={acc:[],lst:[],rep:[]},T='res',S={fid:null,ok:0,idle:null,li:0,fails:0,until:0};
+var TT={res:'Resumen',acc:'Cuentas',lst:'Publicaciones',rep:'Reportes',avi:'Avisos',aud:'Auditoría'};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+function fd(d){return new Date(d).toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'})}
+function ft(d){return fd(d)+' '+new Date(d).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'})}
+function dk(d){d=new Date(d);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function btn(a,i,t,k){return'<button class="btn '+(k||'')+'" data-a="'+a+'" data-i="'+esc(i)+'">'+t+'</button>'}
+function toast(t){var x=$('ts');x.textContent=t;x.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove('on')},2200)}
+function fail(r){$('v').innerHTML='<p class="er">No se pudo cargar: '+esc(r.error.message)+'</p>'}
+function sk(){return'<div class="sk"></div><div class="sk"></div><div class="sk"></div>'}
+function show(w){$('lg').hidden=w!=='lg';$('app').hidden=w!=='app'}
+function msg(t){$('m').textContent=t||''}
+function step(n){$('f').hidden=n!==1;$('f2').hidden=n!==2}
+function log(a,d){c.rpc('admin_log_evento',{p_accion:a,p_detalle:d||{}}).then(function(){},function(){})}
+
+/* ---------- Acceso ---------- */
+async function out(t){clearTimeout(S.idle);S.fid=null;S.ok=0;await c.auth.signOut();show('lg');step(1);msg(t)}
+async function deny(t){await out(t||'No tienes acceso al panel de administración.')}
+$('f').onsubmit=async function(e){
+  e.preventDefault();msg('');
+  var w=S.until-Date.now();if(w>0)return msg('Demasiados intentos. Espera '+Math.ceil(w/1000)+' s.');
+  var b=$('f').querySelector('button');b.disabled=true;
+  var r=await c.auth.signInWithPassword({email:$('e').value.trim().toLowerCase(),password:$('p').value});
+  b.disabled=false;
+  if(r.error){S.fails++;if(S.fails>=3)S.until=Date.now()+Math.min(300,5*Math.pow(2,S.fails-3))*1000;return msg('Correo o contraseña incorrectos.')}
+  S.fails=0;$('p').value='';gate();
+};
+async function gate(){
+  var g=await c.auth.getSession(),s=g.data&&g.data.session;
+  if(!s){show('lg');step(1);return}
+  var p=await c.from('profiles').select('role,susp').eq('id',s.user.id).single();
+  if(p.error||!p.data||p.data.role!=='admin'||p.data.susp)return deny();
+  var a=await c.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(a.data&&a.data.currentLevel==='aal2')return enter();
+  mfa();
+}
+async function mfa(){
+  show('lg');step(2);msg('');
+  var l=await c.auth.mfa.listFactors();if(l.error)return deny('No se pudo iniciar la verificación. Intenta de nuevo.');
+  var v=(l.data.totp||[])[0];
+  if(v){S.fid=v.id;$('en').hidden=true;$('t2').textContent='Escribe el código de 6 dígitos de tu app de autenticación.';return}
+  var old=(l.data.all||[]).filter(function(x){return x.status==='unverified'});
+  for(var i=0;i<old.length;i++)await c.auth.mfa.unenroll({factorId:old[i].id});
+  var n=await c.auth.mfa.enroll({factorType:'totp',friendlyName:'BEC Admin'});
+  if(n.error)return deny('No se pudo activar la verificación en dos pasos. Revisa que MFA (TOTP) esté activado en Supabase.');
+  S.fid=n.data.id;$('qr').src=n.data.totp.qr_code;$('sc').textContent=n.data.totp.secret;$('en').hidden=false;
+  $('t2').textContent='Primera vez: escanea el QR con Google Authenticator, Authy o similar y escribe el código de 6 dígitos.';
+}
+$('f2').onsubmit=async function(e){
+  e.preventDefault();msg('');
+  var r=await c.auth.mfa.challengeAndVerify({factorId:S.fid,code:$('cd').value.trim()});
+  if(r.error)return msg('Código incorrecto o vencido.');
+  $('cd').value='';$('qr').removeAttribute('src');$('sc').textContent='';S.ok=Date.now();enter();
+};
+$('bk').onclick=function(){out('')};
+async function enter(){
+  var r=await c.rpc('es_admin');
+  if(r.error)return deny('Falta instalar la seguridad del servidor (admin_seguridad.sql).');
+  if(!r.data)return deny();
+  var g=await c.auth.getSession();$('who').textContent=g.data.session.user.email;
+  show('app');idle();log('inicio_sesion');go(T);
+}
+$('out').onclick=function(){out('')};
+c.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'){show('lg');step(1)}});
+/* Cierre automático a los 15 minutos sin actividad */
+function idle(){
+  var r=function(){clearTimeout(S.idle);S.idle=setTimeout(function(){out('Sesión cerrada por inactividad.')},9e5)};
+  if(!S.li){S.li=1;['click','keydown','touchstart','mousemove'].forEach(function(n){document.addEventListener(n,r,{passive:true})})}
+  r();
+}
+/* Confirmación: pide el código del segundo factor si pasaron más de 5 minutos desde el último */
+async function fid(){if(!S.fid){var l=await c.auth.mfa.listFactors(),t=((l.data||{}).totp||[])[0];S.fid=t&&t.id}return S.fid}
+function ask(t,dg){return new Promise(function(res){
+  var need=Date.now()-S.ok>3e5;
+  $('ct').textContent=t;$('cc').hidden=!need;$('cm').textContent='';$('cx').value='';
+  $('cy').className='btn '+(dg?'d2':'p');$('cf').hidden=false;if(need)$('cx').focus();
+  function end(v){$('cf').hidden=true;res(v)}
+  $('cn').onclick=function(){end(false)};
+  $('cy').onclick=async function(){
+    if(need){var r=await c.auth.mfa.challengeAndVerify({factorId:await fid(),code:$('cx').value.trim()});
+      if(r.error){$('cm').textContent='Código incorrecto o vencido.';return}S.ok=Date.now()}
+    end(true);
+  };
+})}
+
+/* ---------- Navegación ---------- */
+function go(t){
+  T=t;$('sd').classList.remove('open');$('tt').textContent=TT[t];
+  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===t)});
+  $('v').innerHTML='<h2>'+TT[t]+'</h2>'+sk();
+  ({res:vRes,acc:vAcc,lst:vLst,rep:vRep,avi:vAvi,aud:vAud})[t]().catch(function(x){$('v').innerHTML='<p class="er">Error: '+esc(x.message)+'</p>'});
+}
+function hd(){return'<h2>'+TT[T]+'</h2>'}
+$('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
+$('mn').onclick=function(){$('sd').classList.toggle('open')};
+
+/* ---------- Resumen ---------- */
+async function vRes(){
+  var d14=new Date(Date.now()-14*864e5).toISOString();
+  var q=await Promise.all([
+    c.from('profiles').select('tipo,co,created_at').limit(5000),
+    c.from('listings').select('k,hidden').limit(5000),
+    c.from('reports').select('id',{count:'exact',head:true}).eq('estado','nuevo'),
+    c.from('activity').select('created_at').eq('tipo','login').gte('created_at',d14).limit(5000),
+    c.from('metricas').select('created_at').eq('evento','visita').gte('created_at',d14).limit(5000)
+  ]);
+  for(var i=0;i<q.length;i++)if(q[i].error)return fail(q[i]);
+  var P=q[0].data,Li=q[1].data,days=[],lg=[],nw=[],k,i2,ml={},mn={};
+  function cnt(t){return P.filter(function(u){return u.tipo===t}).length}
+  function cl(k2){return Li.filter(function(x){return x.k===k2}).length}
+  for(i=13;i>=0;i--)days.push(new Date(Date.now()-i*864e5));
+  q[3].data.forEach(function(x){k=dk(x.created_at);ml[k]=(ml[k]||0)+1});
+  P.forEach(function(x){k=dk(x.created_at);mn[k]=(mn[k]||0)+1});
+  days.forEach(function(d){lg.push(ml[dk(d)]||0);nw.push(mn[dk(d)]||0)});
+  var pv=P.filter(function(u){return u.co==='p'}).length,rn=q[2].count||0;
+  function st(n,t,h){return'<div class="cd'+(h&&n?' hl':'')+'"><div class="n">'+n+'</div><div class="mu">'+t+'</div></div>'}
+  var W=560,H=140,s=W/14,m=Math.max(1,Math.max.apply(0,lg.concat(nw))),o='';
+  for(i2=0;i2<14;i2++){
+    var ha=lg[i2]/m*(H-10),hb=nw[i2]/m*(H-10);
+    o+='<rect x="'+(i2*s+6)+'" y="'+(H-ha)+'" width="'+(s/2-7)+'" height="'+ha+'" rx="3" fill="var(--ac)"/>'
+      +'<rect x="'+(i2*s+s/2)+'" y="'+(H-hb)+'" width="'+(s/2-7)+'" height="'+hb+'" rx="3" fill="var(--ok)"/>'
+      +'<text x="'+(i2*s+s/2)+'" y="'+(H+14)+'" text-anchor="middle" font-size="10" fill="var(--mu)">'+days[i2].getDate()+'</text>';
+  }
+  $('v').innerHTML=hd()+'<div class="g">'+st(pv,'Verificaciones pendientes',1)+st(rn,'Reportes nuevos',1)+st(P.length,'Cuentas')+st(Li.length,'Publicaciones')+'</div>'
+    +'<div class="g">'+st(cnt('personal'),'Personales')+st(cnt('empresa'),'Empresas')+st(cnt('emprendimiento'),'Emprendimientos')
+    +st(cl('j'),'Empleos')+st(cl('s'),'Servicios')+st(cl('p'),'Productos')+st(q[4].data.length,'Visitas (14 días)')+'</div>'
+    +'<div class="cd"><b>Últimos 14 días</b><div class="lg2"><span><i style="background:var(--ac)"></i>Inicios de sesión</span><span><i style="background:var(--ok)"></i>Cuentas nuevas</span></div>'
+    +'<svg viewBox="0 0 '+W+' '+(H+20)+'" width="100%" role="img" aria-label="Inicios de sesión y cuentas nuevas de los últimos 14 días">'+o+'</svg></div>';
+}
+
+/* ---------- Cuentas ---------- */
+var TN={personal:'Personal',empresa:'Empresa',emprendimiento:'Emprendimiento'};
+async function vAcc(){
+  var r=await c.from('profiles').select('id,email,nombre,tipo,co,susp,role,created_at').order('created_at',{ascending:false}).limit(1000);
+  if(r.error)return fail(r);
+  D.acc=r.data;
+  $('v').innerHTML=hd()+'<div class="tb"><input class="in" id="q" placeholder="Buscar por nombre o correo"><select class="in" id="af"><option value="all">Todas</option><option value="p">Por verificar</option><option value="s">Suspendidas</option></select></div><div class="cd" id="ls"></div>';
+  $('q').oninput=$('af').onchange=drawAcc;drawAcc();
+}
+function drawAcc(){
+  var q=$('q').value.trim().toLowerCase(),f=$('af').value;
+  var A=D.acc.filter(function(u){return(!q||(u.nombre+' '+u.email).toLowerCase().indexOf(q)>-1)&&(f==='all'||(f==='p'&&u.co==='p')||(f==='s'&&u.susp))});
+  $('ls').innerHTML=A.length?A.map(function(u){
+    var s='<span class="ch">'+esc(TN[u.tipo]||u.tipo)+'</span>',b='';
+    if(u.role==='admin')s+='<span class="ch">Administrador</span>';
+    if(u.co==='1')s+='<span class="ch ok">Verificada</span>';
+    if(u.co==='p')s+='<span class="ch wr">Por verificar</span>';
+    if(u.susp)s+='<span class="ch er">Suspendida</span>';
+    if(u.co==='p')b+=btn('docs',u.id,'Ver documentos')+btn('ok',u.id,'Aprobar','p')+btn('no',u.id,'Rechazar');
+    else if(u.co==='1')b+=btn('no',u.id,'Quitar verificación');
+    if(u.role!=='admin')b+=btn('sus',u.id,u.susp?'Reactivar':'Suspender',u.susp?'':'d');
+    return'<div class="row"><div><b>'+esc(u.nombre||'Sin nombre')+'</b><br><span class="mu">'+esc(u.email)+' · '+fd(u.created_at)+'</span><br>'+s+'</div><div class="bs">'+b+'</div></div>';
+  }).join(''):'<p class="mu">No hay cuentas que mostrar.</p>';
+}
+async function docs(id){
+  var r=await c.from('profiles').select('nombre,email,data').eq('id',id).single();
+  if(r.error)throw r.error;
+  log('ver_documentos',{cuenta:r.data.email});
+  var cd=(r.data.data||{}).coData||{},fl=cd.files||[],h='<h3>'+esc(r.data.nombre)+'</h3><p class="mu">'+esc(r.data.email)+'</p>';
+  Object.keys(cd).forEach(function(k){var v=cd[k];if(k!=='files'&&(typeof v==='string'||typeof v==='number'))h+='<p><span class="mu">'+esc(k)+':</span> '+esc(v)+'</p>'});
+  if(!fl.length)h+='<p class="mu">Esta cuenta no subió documentos.</p>';
+  for(var i=0;i<fl.length;i++){
+    var s=await c.storage.from('verificaciones').createSignedUrl(fl[i].path,120);
+    h+=s.data?'<p><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(s.data.signedUrl)+'">'+esc(fl[i].tag)+' · '+esc(fl[i].name)+'</a></p>':'<p class="mu">No se pudo abrir '+esc(fl[i].name)+'</p>';
+  }
+  $('mb').innerHTML=h;$('md').hidden=false;
+}
+$('mx').onclick=function(){$('md').hidden=true};
+$('md').onclick=function(e){if(e.target===this)this.hidden=true};
+
+/* ---------- Publicaciones ---------- */
+var KN={j:'Empleo',s:'Servicio',p:'Producto'};
+async function vLst(){
+  var r=await c.from('listings').select('id,k,hidden,created_at,t:data->>t,w:data->>w').order('created_at',{ascending:false}).limit(300);
+  if(r.error)return fail(r);
+  D.lst=r.data;
+  $('v').innerHTML=hd()+'<div class="tb"><select class="in" id="kf"><option value="">Todas</option><option value="j">Empleos</option><option value="s">Servicios</option><option value="p">Productos</option></select></div><div class="cd" id="ls"></div>';
+  $('kf').onchange=drawLst;drawLst();
+}
+function drawLst(){
+  var k=$('kf').value,A=D.lst.filter(function(x){return!k||x.k===k});
+  $('ls').innerHTML=A.length?A.map(function(x){
+    return'<div class="row"><div><b>'+esc(x.t||'Sin título')+'</b><br><span class="mu">'+esc(x.w||'')+' · '+fd(x.created_at)+'</span><br><span class="ch">'+esc(KN[x.k]||x.k)+'</span>'+(x.hidden?'<span class="ch er">Oculta</span>':'')+'</div>'
+      +'<div class="bs">'+btn('hide',x.id,x.hidden?'Mostrar':'Ocultar')+btn('del',x.id,'Eliminar','d')+'</div></div>';
+  }).join(''):'<p class="mu">Todavía no hay publicaciones.</p>';
+}
+
+/* ---------- Reportes ---------- */
+async function vRep(){
+  var r=await c.from('reports').select('*').order('created_at',{ascending:false}).limit(200);
+  if(r.error)return fail(r);
+  D.rep=r.data;$('v').innerHTML=hd()+'<div class="cd" id="ls"></div>';drawRep();
+}
+function drawRep(){
+  $('ls').innerHTML=D.rep.length?D.rep.map(function(x){
+    return'<div class="row"><div><b>'+esc(x.tipo||'Reporte')+'</b> '+(x.estado==='nuevo'?'<span class="ch wr">Nuevo</span>':'<span class="ch ok">Resuelto</span>')
+      +'<p style="margin:6px 0">'+esc(x.msg)+'</p><span class="mu">'+esc(x.email||'Sin cuenta')+' · '+esc(x.pagina||'')+' · '+fd(x.created_at)+'</span></div>'
+      +'<div class="bs">'+(x.estado==='nuevo'?btn('done',x.id,'Marcar resuelto','p'):'')+btn('rdel',x.id,'Eliminar','d')+'</div></div>';
+  }).join(''):'<p class="mu">No hay reportes.</p>';
+}
+
+/* ---------- Avisos ---------- */
+var DN={todos:'Todos',personal:'Personal',empresa:'Empresa',emprendimiento:'Emprendimiento'};
+async function vAvi(){
+  var r=await c.from('avisos').select('id,titulo,cuerpo,destino,enviados,fallidos,created_at').order('created_at',{ascending:false}).limit(20);
+  if(r.error)return fail(r);
+  var h=r.data.length?r.data.map(function(x){
+    return'<div class="row"><div><b>'+esc(x.titulo)+'</b><br><span class="mu">'+esc(x.cuerpo)+'</span><br><span class="mu">'+fd(x.created_at)+' · '+esc(DN[x.destino]||x.destino)+' · '+esc(x.enviados)+' enviadas'+(x.fallidos?' · '+esc(x.fallidos)+' fallidas':'')+'</span></div></div>';
+  }).join(''):'<p class="mu">Todavía no has enviado avisos.</p>';
+  $('v').innerHTML=hd()+'<div class="cd"><b>Enviar notificación</b>'
+    +'<p class="mu">Le llega al teléfono o computadora de quienes activaron las notificaciones.</p>'
+    +'<label for="nt">Título</label><input class="in" id="nt" maxlength="60" placeholder="Ej.: Nuevas ofertas de empleo">'
+    +'<label for="nb">Mensaje</label><textarea class="in" id="nb" maxlength="180" placeholder="Máximo 180 letras"></textarea>'
+    +'<label for="nu">Al tocarla, abrir</label><select class="in" id="nu"><option value="./">Inicio</option><option value="./#/empleos">Empleos</option><option value="./#/servicios">Servicios</option><option value="./#/tienda">Tienda</option></select>'
+    +'<label for="nd">Enviar a</label><select class="in" id="nd"><option value="todos">Todos</option><option value="personal">Cuentas personales</option><option value="empresa">Empresas</option><option value="emprendimiento">Emprendimientos</option></select>'
+    +'<p class="er" id="nm" role="alert"></p><button class="btn p" id="ns" type="button">Enviar notificación</button></div>'
+    +'<div class="cd" style="margin-top:16px"><b>Últimos avisos</b>'+h+'</div>';
+  $('ns').onclick=async function(){
+    var t=$('nt').value.trim(),b=$('nb').value.trim(),u=$('nu').value,d=$('nd').value,m=$('nm');m.textContent='';
+    if(!b){m.textContent='Escribe el mensaje.';return}
+    if(!await ask('¿Enviar este aviso a: '+DN[d].toLowerCase()+'?'))return;
+    var bt=$('ns');bt.disabled=true;bt.textContent='Enviando…';
+    try{
+      var body={titulo:t||'BEC',cuerpo:b,url:u};if(d!=='todos')body.tipo=d;
+      var r2=await c.functions.invoke('enviar-notificacion',{body:body});
+      if(r2.error){var em='No se pudo enviar. Intenta de nuevo.';try{var j=await r2.error.context.json();if(j&&j.error)em=j.error}catch(x){}m.textContent=em}
+      else{toast('Enviadas: '+(r2.data.enviadas||0)+' · Fallidas: '+(r2.data.fallidas||0));log('aviso',{destino:d});if(T==='avi')vAvi();return}
+    }catch(x){m.textContent='No se pudo enviar: '+x.message}
+    bt.disabled=false;bt.textContent='Enviar notificación';
+  };
+}
+
+/* ---------- Auditoría ---------- */
+var AN={inicio_sesion:'Inicio de sesión',ver_documentos:'Vio documentos',aviso:'Envió aviso',verificacion:'Cambió verificación',suspension:'Cambió suspensión',ocultar_publicacion:'Ocultó/mostró publicación',eliminar_publicacion:'Eliminó publicación',reporte:'Actualizó reporte',eliminar_reporte:'Eliminó reporte'};
+function sm(d){d=d||{};return Object.keys(d).map(function(k){return k+': '+d[k]}).join(' · ')}
+async function vAud(){
+  var r=await c.from('admin_audit').select('*').order('created_at',{ascending:false}).limit(150);
+  if(r.error)return fail(r);
+  $('v').innerHTML=hd()+'<div class="cd">'+(r.data.length?r.data.map(function(x){
+    return'<div class="row"><div><b>'+esc(AN[x.accion]||x.accion)+'</b><br><span class="mu">'+esc(x.admin_email||'')+' · '+ft(x.created_at)+'</span></div><div class="mu">'+esc(sm(x.detalle))+'</div></div>';
+  }).join(''):'<p class="mu">Aún no hay acciones registradas.</p>')+'</div>';
+}
+
+/* ---------- Acciones (el servidor las registra solo en admin_audit) ---------- */
+async function upd(t,id,v,arr,draw){
+  var r=await c.from(t).update(v).eq('id',id);
+  if(r.error)return toast('No se pudo guardar');
+  var x=arr.filter(function(y){return String(y.id)===String(id)})[0];if(x)Object.assign(x,v);
+  draw();toast('Listo');
+}
+async function rem(t,id,arr,draw){
+  var r=await c.from(t).delete().eq('id',id);
+  if(r.error)return toast('No se pudo eliminar');
+  for(var i=0;i<arr.length;i++)if(String(arr[i].id)===String(id)){arr.splice(i,1);break}
+  draw();toast('Eliminado');
+}
+function one(arr,id){return arr.filter(function(y){return String(y.id)===String(id)})[0]||{}}
+var ACT={
+  docs:docs,
+  ok:async function(i){if(await ask('¿Aprobar la verificación de esta cuenta?'))return upd('profiles',i,{co:'1'},D.acc,drawAcc)},
+  no:async function(i){if(await ask('¿Rechazar o quitar la verificación de esta cuenta?',1))return upd('profiles',i,{co:'0'},D.acc,drawAcc)},
+  sus:async function(i){var u=one(D.acc,i);if(!await ask(u.susp?'¿Reactivar esta cuenta?':'¿Suspender esta cuenta? No podrá entrar a BEC.',!u.susp))return;return upd('profiles',i,{susp:!u.susp},D.acc,drawAcc)},
+  hide:function(i){return upd('listings',i,{hidden:!one(D.lst,i).hidden},D.lst,drawLst)},
+  del:async function(i){if(await ask('¿Eliminar esta publicación para siempre?',1))return rem('listings',i,D.lst,drawLst)},
+  done:function(i){return upd('reports',i,{estado:'resuelto'},D.rep,drawRep)},
+  rdel:async function(i){if(await ask('¿Eliminar este reporte?',1))return rem('reports',i,D.rep,drawRep)}
+};
+document.addEventListener('click',async function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  b.disabled=true;
+  try{await ACT[b.dataset.a](b.dataset.i)}catch(x){toast('Error: '+x.message)}
+  b.disabled=false;
+});
+
+gate();
+})();
+</script>
+</body>
+</html>
