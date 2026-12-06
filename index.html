@@ -452,8 +452,8 @@ var ex=function(h,d,t){return '<a href="'+h+'">'+ic(d,24)+'<span>'+t+'</span></a
 document.getElementById('lgp').innerHTML='<div class="lg"><div class="lgw"><div class="lgh"><div class="lgl"><a class="logo" aria-label="BEC"><span class="bmark" role="img" aria-label="BEC"></span><span class="bname">BE<span class="bc">C</span></span></a><div class="lgn"><small><span class="ti">B</span>uscar, <span class="ti">E</span>mprender, <span class="ti">C</span>ontratar</small></div></div><span class="lgpill">'+ic('<path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',20)+'Tu cuenta, en un solo lugar</span></div>'
 +'<div class="lgm"><aside class="lgb"><h2 class="lgh1">Bienvenido a <em>BEC</em><span class="lgtag">Tu aliado en el crecimiento</span></h2><svg class="swo" viewBox="0 0 300 18" aria-hidden="true"><path d="M2 15Q150 -3 298 3" fill="none" stroke="#667b9d" stroke-width="3" stroke-linecap="round"/></svg><p class="lgsub">Encuentra empleos, ofrece tus servicios, compra y vende productos, y mucho más en un solo lugar.</p>'+ill+'</aside>'
 +'<section class="lgf"><div class="lgc"><h1>'+(r?'Crea tu cuenta':'Inicia sesión')+'</h1><p class="sub">'+(r?'Empieza gratis en menos de un minuto.':'Busca empleo, contrata servicios, compra productos y haz crecer tu negocio, todo en un solo lugar.')+'</p>'+form+'</div></section></div>'
-+'<div class="lgo"><a class="bk" href="#/">Explorar sin iniciar sesión</a><div class="lgq">'+ex('#/empleos','<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>','Buscar empleos')+ex('#/servicios','<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>','Ofrecer servicios')+ex('#/tienda','<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a2.500 2.500 0 0 0 4 0 2.500 2.500 0 0 0 4 0 2.500 2.500 0 0 0 4 0 2.500 2.500 0 0 0 4 0M9 20v-6h6v6"/>','Ver productos')+'</div>'
-+'<div class="lgbt"><span></span><p>BEC <i>•</i> Tu aliado en el crecimiento</p><span></span></div><p class="lgl2"><a onclick="doc_(\'t\')">Términos</a><span>·</span><a onclick="doc_(\'p\')">Privacidad</a><span>·</span><a onclick="doc_(\'a\')">Ayuda</a></p></div></div></div>'}
++'<div class="lgo"><div class="lgq">'+ex('#/empleos','<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>','Buscar empleos')+ex('#/servicios','<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>','Ofrecer servicios')+ex('#/tienda','<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a2.500 2.500 0 0 0 4 0 2.500 2.500 0 0 0 4 0 2.500 2.500 0 0 0 4 0 2.500 2.500 0 0 0 4 0M9 20v-6h6v6"/>','Ver productos')+'</div>'
++'<div class="lgbt"><span></span><p>BEC <i>•</i> Tu aliado en el crecimiento</p><span></span></div></div></div></div>'}
 
 /* ===== Perfil profesional, currículums y postulaciones ===== */
 var PD=null,PEND=null,NIV=['Primaria','Bachiller / Secundaria','Técnico','Grado universitario','Posgrado / Maestría','Curso o certificación'],MODA=['Presencial','Remoto','Híbrido'],JOR=['Tiempo completo','Medio tiempo','Por horas / temporal'],DISP=['Inmediata','En 15 días','En 1 mes'],IDI=['Básico','Intermedio','Avanzado','Nativo'],
@@ -507,7 +507,7 @@ var d=new Date(p.nac);if(p.nac&&(isNaN(d)||d>new Date()||new Date().getFullYear(
 if(p.cedula&&p.cedula.replace(/\D/g,'').length!=11)return soon2('La cédula debe tener 11 dígitos');
 if(p.tel&&p.tel.replace(/\D/g,'').length!=10)return soon2('El teléfono debe tener 10 dígitos');
 mod(function(u){u.perfil=JSON.parse(JSON.stringify(p));var nm=(t(p.nombres)+' '+t(p.apellidos)).trim();if(nm)u.nombre=nm});
-PD=null;var u=me();if(PEND&&!falta(u).length){var id=PEND;PEND=null;soon2('Perfil guardado');location.hash='#/empleos';setTimeout(function(){apply(id)},200)}else{soon2('Perfil guardado');drawP()}}
+PD=null;var u=me();if(PEND&&!falta(u).length){var id=PEND;PEND=null;soon2('Perfil guardado');location.hash='#/empleos';setTimeout(function(){apply(id)},200)}else{location.hash='#/cuenta';try{window.scrollTo(0,0)}catch(e){}setTimeout(function(){soon2('Perfil guardado con éxito')},150)}}
 function jobBy(id){return SEED.concat(L()).filter(function(x){return x.id==id})[0]}
 function apply(id){var u=me();if(!u)return openAuth('login');var j=jobBy(id);if(!j)return;if((u.apps||{})[id]||(u.acts||{})[id])return appInfo(id);var f=falta(u);
 if(f.length){PEND=id;return open_('<h3>Primero crea tu perfil</h3><p class="sub">Para postularte a <b>'+esc(j.t)+'</b> necesitas un perfil con tus datos y tu currículum. Lo llenas una vez y lo usas en todas tus postulaciones.</p><div class="ch" style="gap:6px">'+f.map(function(x){return'<span class="chip" style="border-radius:12px">Falta: '+esc(x[0])+'</span>'}).join('')+'</div><button class="btn" onclick="cl();location.hash=\'#/perfil\'">Completar mi perfil</button>')}
@@ -1157,11 +1157,11 @@ document.addEventListener('click',function(e){
  var t=e.target;if(!t||!t.closest)return;
  var b=t.closest(SEL);if(!b||b.disabled||b.hasAttribute('data-noload'))return;
  if(b.classList.contains('bec-ld')||b.classList.contains('ld')){e.preventDefault();e.stopImmediatePropagation();return}
- var cs=getComputedStyle(b),pos=b.style.position;
+ var cs=getComputedStyle(b),pos=b.style.position,mw=b.style.minWidth,mh=b.style.minHeight;b.style.minWidth=b.offsetWidth+'px';b.style.minHeight=b.offsetHeight+'px';
  b.style.setProperty('--ldc',cs.color);
  if(cs.position==='static')b.style.position='relative';
  b.classList.add('bec-ld');b.setAttribute('aria-busy','true');
- setTimeout(function(){b.classList.remove('bec-ld');if(!b.classList.contains('ld'))b.removeAttribute('aria-busy');b.style.position=pos;b.style.removeProperty('--ldc')},LOCK)
+ setTimeout(function(){b.classList.remove('bec-ld');if(!b.classList.contains('ld'))b.removeAttribute('aria-busy');b.style.position=pos;b.style.removeProperty('--ldc');(function r(){if(b.classList.contains('ld')){setTimeout(r,200);return}b.style.minWidth=mw;b.style.minHeight=mh})()},LOCK)
 },true);
 })();
 </script>
@@ -1296,7 +1296,7 @@ function wrap(name,txt){
  window[name]=async function(){
   if(busy)return;busy=true;
   var b=btnOf(),html=null,f=b&&b.form;
-  if(b){html=b.innerHTML;b.disabled=true;b.classList.add('ld');b.setAttribute('aria-busy','true');if(f)f.setAttribute('aria-busy','true');
+  if(b){html=b.innerHTML;b.style.minWidth=b.offsetWidth+'px';b.style.minHeight=b.offsetHeight+'px';b.disabled=true;b.classList.add('ld');b.setAttribute('aria-busy','true');if(f)f.setAttribute('aria-busy','true');
    b.innerHTML='<span class="bsp" aria-hidden="true"></span><span>'+txt+'</span>'}
   try{
    var pause=new Promise(function(r){setTimeout(r,550)});
@@ -1304,7 +1304,7 @@ function wrap(name,txt){
    return res[0];
   }finally{
    busy=false;
-   if(b){b.disabled=false;b.classList.remove('ld');b.removeAttribute('aria-busy');if(f)f.removeAttribute('aria-busy');if(html!==null)b.innerHTML=html}
+   if(b){b.disabled=false;b.classList.remove('ld');b.style.minWidth='';b.style.minHeight='';b.removeAttribute('aria-busy');if(f)f.removeAttribute('aria-busy');if(html!==null)b.innerHTML=html}
   }
  };
 }
@@ -1995,6 +1995,33 @@ window.pubDel=function(id,k){var l=L().filter(function(x){return x.id!=id});try{
 /* Cuenta de empresa: la pestaña Empleos se sustituye por Candidatos (perfiles laborales completos y visibles de cuentas personal y de emprendimiento) */
 (function(){
 var CL=[];
+/* ===== Candidatos de ejemplo (solo para ver cómo se ve la pantalla; no se guardan). Para quitarlos: DEMO_CANDS=false ===== */
+var DEMO_CANDS=true;
+var DEMO=[
+{n:'María Fernández',e:'demo.maria@ejemplo.demo',p:{puesto:'Asistente administrativa',ciudad:'Santo Domingo',jornada:'Tiempo completo',modal:'Presencial',disp:'Inmediata',lic:true,veh:false,resumen:'Asistente administrativa con 4 años de experiencia en atención al cliente, facturación y manejo de Excel. Ordenada, puntual y con ganas de crecer en una empresa estable.',hab:'Excel, Atención al cliente, Facturación, Word, Archivo',exp:[{cargo:'Asistente administrativa',empresa:'Grupo Ozama',desde:'2021-03',hasta:'',actual:true,func:'Facturación, control de inventario y atención a clientes.'},{cargo:'Recepcionista',empresa:'Clínica Santa Ana',desde:'2019-02',hasta:'2021-02',actual:false,func:'Recepción de pacientes y manejo de agenda.'}],edu:[{nivel:'Técnico',titulo:'Técnico en Administración',inst:'INFOTEP',anio:'2019',estado:'Completado'}],idi:[{idioma:'Español',nivel:'Nativo'},{idioma:'Inglés',nivel:'Intermedio'}]}},
+{n:'Carlos Peña',e:'demo.carlos@ejemplo.demo',p:{puesto:'Desarrollador web',ciudad:'Santiago',jornada:'Tiempo completo',modal:'Remoto',disp:'En 15 días',lic:false,veh:false,resumen:'Desarrollador web junior con proyectos propios en HTML, CSS y JavaScript. Busco mi primera oportunidad en un equipo donde pueda aprender y aportar.',hab:'HTML, CSS, JavaScript, React, Git',exp:[{cargo:'Desarrollador freelance',empresa:'Proyectos independientes',desde:'2023-01',hasta:'',actual:true,func:'Sitios web para negocios locales.'}],edu:[{nivel:'Grado universitario',titulo:'Ingeniería en Sistemas',inst:'PUCMM',anio:'2024',estado:'Completado'}],idi:[{idioma:'Español',nivel:'Nativo'},{idioma:'Inglés',nivel:'Avanzado'}]}},
+{n:'Yesenia Rosario',e:'demo.yesenia@ejemplo.demo',p:{puesto:'Cajera y vendedora',ciudad:'Santo Domingo Este',jornada:'Tiempo completo',modal:'Presencial',disp:'Inmediata',lic:false,veh:false,resumen:'Vendedora con 3 años en tiendas de ropa y supermercado. Buen trato con el cliente, manejo de caja y cuadre diario.',hab:'Ventas, Caja, Atención al cliente, Inventario',exp:[{cargo:'Cajera',empresa:'Supermercado La Económica',desde:'2022-05',hasta:'2024-09',actual:false,func:'Cobros, cuadre de caja y reposición.'},{cargo:'Vendedora',empresa:'Tienda Moda Express',desde:'2021-01',hasta:'2022-04',actual:false,func:'Atención en piso y cierre de ventas.'}],edu:[{nivel:'Bachiller / Secundaria',titulo:'Bachiller en Humanidades',inst:'Liceo Juan Pablo Duarte',anio:'2020',estado:'Completado'}],idi:[{idioma:'Español',nivel:'Nativo'}]}},
+{n:'Luis Alberto Martínez',e:'demo.luis@ejemplo.demo',p:{puesto:'Chofer repartidor',ciudad:'La Vega',jornada:'Tiempo completo',modal:'Presencial',disp:'Inmediata',lic:true,veh:true,resumen:'Chofer con 6 años de experiencia en reparto y rutas locales. Conozco bien la zona del Cibao, licencia vigente y vehículo propio.',hab:'Manejo, Rutas, Entregas, Mecánica básica',exp:[{cargo:'Chofer repartidor',empresa:'Distribuidora del Cibao',desde:'2018-06',hasta:'',actual:true,func:'Reparto diario a colmados y supermercados.'}],edu:[{nivel:'Bachiller / Secundaria',titulo:'Bachiller',inst:'Liceo Rafael María Moscoso',anio:'2016',estado:'Completado'}],idi:[{idioma:'Español',nivel:'Nativo'}]}},
+{n:'Ana Belkis Díaz',e:'demo.ana@ejemplo.demo',p:{puesto:'Contadora',ciudad:'Higüey',jornada:'Medio tiempo',modal:'Híbrido',disp:'En 1 mes',lic:true,veh:true,resumen:'Contadora con experiencia en contabilidad general, nómina e impuestos (DGII). Busco medio tiempo para complementar mi trabajo independiente.',hab:'Contabilidad, DGII, Nómina, Excel, QuickBooks',exp:[{cargo:'Contadora',empresa:'Servicios Contables Punta Cana',desde:'2017-08',hasta:'',actual:true,func:'Declaraciones de impuestos y estados financieros.'}],edu:[{nivel:'Grado universitario',titulo:'Licenciatura en Contabilidad',inst:'UASD',anio:'2017',estado:'Completado'}],idi:[{idioma:'Español',nivel:'Nativo'},{idioma:'Inglés',nivel:'Básico'}]}},
+{n:'Jonathan Castillo',e:'demo.jonathan@ejemplo.demo',p:{puesto:'Técnico en refrigeración',ciudad:'San Cristóbal',jornada:'Tiempo completo',modal:'Presencial',disp:'En 15 días',lic:true,veh:false,resumen:'Técnico en aires acondicionados y refrigeración comercial. Instalación, mantenimiento y reparación, con herramientas propias.',hab:'Aires acondicionados, Refrigeración, Instalación, Electricidad',exp:[{cargo:'Técnico de refrigeración',empresa:'Frío Express',desde:'2020-02',hasta:'',actual:true,func:'Mantenimiento de neveras industriales y aires.'}],edu:[{nivel:'Técnico',titulo:'Técnico en Refrigeración',inst:'INFOTEP',anio:'2019',estado:'Completado'}],idi:[{idioma:'Español',nivel:'Nativo'}]}},
+{n:'Rosa Amelia Núñez',e:'demo.rosa@ejemplo.demo',p:{puesto:'Auxiliar de cocina',ciudad:'Puerto Plata',jornada:'Por horas / temporal',modal:'Presencial',disp:'Inmediata',lic:false,veh:false,resumen:'Auxiliar de cocina con experiencia en hoteles y restaurantes. Rápida, limpia y acostumbrada a trabajar bajo presión.',hab:'Cocina, Higiene, Preparación de alimentos, Trabajo en equipo',exp:[{cargo:'Auxiliar de cocina',empresa:'Hotel Costa Dorada',desde:'2022-01',hasta:'2024-11',actual:false,func:'Preparación de ingredientes y apoyo al chef.'}],edu:[{nivel:'Curso o certificación',titulo:'Curso de Cocina Básica',inst:'INFOTEP',anio:'2021',estado:'Completado'}],idi:[{idioma:'Español',nivel:'Nativo'},{idioma:'Francés',nivel:'Básico'}]}},
+{n:'Miguel Ángel Reyes',e:'demo.miguel@ejemplo.demo',p:{puesto:'Soporte técnico',ciudad:'Santiago',jornada:'Tiempo completo',modal:'Híbrido',disp:'Inmediata',lic:false,veh:false,sinExp:true,resumen:'Recién graduado con ganas de aprender. Reparo computadoras y configuro redes en mi tiempo libre. Busco mi primera oportunidad laboral.',hab:'Windows, Redes, Reparación de PC, Atención al cliente',exp:[],edu:[{nivel:'Técnico',titulo:'Técnico en Informática',inst:'ITLA',anio:'2025',estado:'Completado'}],idi:[{idioma:'Español',nivel:'Nativo'},{idioma:'Inglés',nivel:'Intermedio'}]}}
+];
+function demoCands(){if(!DEMO_CANDS)return[];return DEMO.map(function(d){var p=Object.assign({nac:'',nacion:'Dominicana',cedula:'',tel:'',dir:'',sal:'',ref:[]},d.p);return{nombre:d.n,email:d.e,perfil:p,demo:true}})}
+function isDemo(e){return /@ejemplo\.demo$/.test(String(e||''))}
+function wrapT(t,n){var w=String(t||'').split(' '),r=[],l='';w.forEach(function(x){if((l+' '+x).trim().length>n){r.push(l);l=x}else l=(l+' '+x).trim()});if(l)r.push(l);return r}
+function demoCvSvg(e){var c=demoCands().filter(function(x){return x.email==e})[0];if(!c)return'';var p=c.perfil,y=70,o='';
+function T(txt,sz,w,f,dx){o+='<text x="'+(40+(dx||0))+'" y="'+y+'" font-size="'+sz+'" font-weight="'+w+'" fill="'+f+'" font-family="Arial,Helvetica,sans-serif">'+esc(txt)+'</text>';y+=sz+8}
+function H(t){y+=10;T(t.toUpperCase(),13,700,'#2f7d57');o+='<rect x="40" y="'+(y-14)+'" width="520" height="1" fill="#d5dbe6"/>';y+=4}
+T(c.nombre,28,700,'#1a2233');T(p.puesto+' · '+p.ciudad,15,400,'#4b5d7b');T('Currículum de ejemplo · datos ficticios',11,400,'#8a97ad');
+H('Resumen');wrapT(p.resumen,78).forEach(function(l){T(l,13,400,'#1a2233')});
+if(p.exp.length){H('Experiencia');p.exp.forEach(function(x){T(x.cargo+' · '+x.empresa,13,700,'#1a2233');T(x.desde+' – '+(x.actual?'Actual':x.hasta),12,400,'#4b5d7b');wrapT(x.func,80).forEach(function(l){T(l,12,400,'#1a2233')})})}
+H('Formación');p.edu.forEach(function(x){T(x.titulo+' · '+x.inst+' · '+x.anio,13,400,'#1a2233')});
+H('Habilidades');T(p.hab,13,400,'#1a2233');
+H('Idiomas');p.idi.forEach(function(x){T(x.idioma+' · '+x.nivel,13,400,'#1a2233')});
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 '+(y+30)+'" width="600" height="'+(y+30)+'"><rect width="600" height="'+(y+30)+'" fill="#ffffff"/>'+o+'</svg>';
+return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+var CV0=CV;CV=function(e){if(DEMO_CANDS&&isDemo(e))return[{id:'cdemo',name:'Curriculum-ejemplo.svg',size:4096,fecha:'2026-12-01',data:demoCvSvg(e),main:true}];return CV0(e)};
 function isCo(){var u=null;try{u=me()}catch(e){}return !!(u&&u.activo=='co')}
 function relabel(){var co=isCo(),want=co?'#/candidatos':'#/empleos';if(!co&&location.hash=='#/candidatos')location.replace('#/');
 var d=document.querySelector('.dnav a[href="#/empleos"],.dnav a[href="#/candidatos"]');
@@ -2003,9 +2030,9 @@ var b=document.querySelector('#bar a[href="#/empleos"],#bar a[href="#/candidatos
 if(b&&b.getAttribute('href')!=want){b.setAttribute('href',want);b.setAttribute('aria-label',co?'Candidatos':'Empleos');var u=b.querySelector('use'),s=b.querySelector('span:not(.ind):not(.tip)');if(u)u.setAttribute('href',co?'#grp':'#job');if(s)s.textContent=co?'Candidatos':'Empleos'}}
 function lista(){var us=U(),my=me()?me().email:'',r=[];
 Object.keys(us).forEach(function(e){var c=us[e];if(e==my||!c||c.oculto||!c.perfil)return;var o=Object.assign({},c);if(!o.email)o.email=e;try{if(falta(o).length)return}catch(x){return}r.push(o)});
-r.sort(function(a,b){return pct(b)-pct(a)});return r}
+r.sort(function(a,b){return pct(b)-pct(a)});return r.concat(demoCands())}
 function cardH(c,i){var p=getP(c),sub=[p.puesto,p.ciudad].filter(Boolean).join(' · ')||'Perfil laboral',fv=isFavC(c);
-return'<div class="prw"><div class="cdh"><span class="av">'+avh(c)+'</span><div><b>'+esc(fn1(c.nombre))+'</b><small>'+esc(sub)+'</small></div><button type="button" class="cdf'+(fv?' on':'')+'" data-ce="'+esc(c.email)+'" aria-label="'+(fv?'Quitar de favoritos':'Guardar en favoritos')+'" onclick="favCand('+i+',event)"><svg class="i" aria-hidden="true"><use href="#'+(fv?'bkmf':'bkm')+'"/></svg></button></div>'
+return'<div class="prw"><div class="cdh"><span class="av">'+avh(c)+'</span><div><b>'+esc(fn1(c.nombre))+'</b>'+(c.demo?' <span class="chip" style="font-size:11px;padding:2px 8px">Ejemplo</span>':'')+'<small>'+esc(sub)+'</small></div><button type="button" class="cdf'+(fv?' on':'')+'" data-ce="'+esc(c.email)+'" aria-label="'+(fv?'Quitar de favoritos':'Guardar en favoritos')+'" onclick="favCand('+i+',event)"><svg class="i" aria-hidden="true"><use href="#'+(fv?'bkmf':'bkm')+'"/></svg></button></div>'
 +'<small>'+esc([p.jornada,p.modal,p.disp&&'Disponibilidad: '+p.disp].filter(Boolean).join(' · '))+'</small>'
 +(p.resumen?'<p class="ld">'+esc(String(p.resumen).slice(0,160))+'</p>':'')
 +(p.hab?'<small>Habilidades: '+esc(String(p.hab).slice(0,120))+'</small>':'')
@@ -2364,7 +2391,9 @@ html[data-theme] body .sec h2:before{background:var(--ink)}
 html[data-theme] body .dnav a.on{box-shadow:inset 0 -3px 0 var(--ink)}
 html[data-theme] body :is(.pcd-p,.pcd-p.sale,.lf b,.hm strong,.pg,.hv-pm,.hv-ok,.tag.ok){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;font-weight:800}
 html[data-theme] body .pcd-p s{color:var(--mut)!important}
-html[data-theme] body :is(.er,.mrow.dg){color:var(--ink)!important;font-weight:700}
+html[data-theme] body .mrow.dg{color:var(--ink)!important;font-weight:700}
+html[data-theme] body .er{color:#b91c1c!important;font-weight:700}
+html[data-theme=dark] body .er{color:#ff7a7a!important}
 html[data-theme] body #bar{background:var(--surf)!important;border:1px solid var(--line)!important;box-shadow:none!important}
 html[data-theme] body #bar a,html[data-theme] body #bar a:not(.on){color:var(--ink)!important}
 html[data-theme] body #bar .ind,html[data-theme] body #bar a.on{background:var(--ac)!important;background-image:none!important;box-shadow:none!important}
@@ -3288,7 +3317,7 @@ html[data-theme] body #lgp .lgo .lgl2 span{color:var(--mut)!important}
 </style>
 
 <script id="login-fb-js">
-/* Login estilo Facebook: placeholders en lugar de etiquetas, sin casilla de términos al entrar,
+/* Login estilo Facebook: placeholders en lugar de etiquetas, con casilla de términos (también al entrar),
    enlace "¿Olvidaste tu contraseña?" debajo del botón y textos más cortos. Mantiene todos los ids y la validación. */
 (function(){
 var D=document;
@@ -3313,7 +3342,6 @@ function tune(){
     ph('p','Contraseña');
     if(h)h.classList.add('lg-hide');
     if(s)s.classList.add('lg-hide');
-    var ck=f.querySelector('.ck');if(ck)ck.parentNode.removeChild(ck);
     var rm=f.querySelector('.rm'),b=f.querySelector('button[type=submit]');
     if(rm&&b&&b.parentNode)b.parentNode.insertBefore(rm,b.nextSibling);
     if(o2)o2.textContent='Crear cuenta nueva';
@@ -3400,4 +3428,130 @@ html[data-theme] body .bec-ld.bec-ld.ld::after{display:none}
 @media(prefers-reduced-motion:reduce){html[data-theme] body .bec-ld.bec-ld::after{animation:becSpin 1.6s linear infinite!important}}
 </style>
 <style id="logo-estatico">html body .logo{cursor:default;pointer-events:none;-webkit-user-select:none;user-select:none}</style>
+<style id="btn-carga-css">
+/* Mientras carga, solo se ve el círculo (centrado). El nombre desaparece (tamaño 0) y vuelve al terminar. */
+html[data-theme] body .btn.ld,html[data-theme] body .bec-ld.bec-ld{position:relative;font-size:0!important;line-height:0!important;letter-spacing:0!important;text-shadow:none!important}
+html[data-theme] body .btn.ld>*:not(.bsp),html[data-theme] body .bec-ld.bec-ld>*{font-size:0!important;line-height:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+html[data-theme] body .btn.ld>span:not(.bsp){display:none!important}
+html[data-theme] body .btn.ld svg,html[data-theme] body .btn.ld img,html[data-theme] body .bec-ld.bec-ld svg,html[data-theme] body .bec-ld.bec-ld img{opacity:0!important}
+html[data-theme] body .btn.ld .bsp{position:absolute;left:50%;top:50%;margin:-9px 0 0 -9px}
+/* Sin aceptar los términos: el botón principal no tiene color y no se puede usar */
+html[data-theme] body #lgp .lgf .lgc form .btn[type=submit].nt,html[data-theme] body #lgp .lgf .lgc form .btn[type=submit].nt:disabled,html[data-theme] body #lgp .lgf .lgc form .btn[type=submit].nt:hover,html[data-theme] body #sht form .btn[type=submit].nt,html[data-theme] body #sht form .btn[type=submit].nt:disabled{background:var(--surf2,#e3e8f1)!important;background-image:none!important;color:var(--mut,#4b5d7b)!important;-webkit-text-fill-color:var(--mut,#4b5d7b)!important;opacity:1!important;cursor:not-allowed!important;filter:none!important;box-shadow:none!important}
+</style>
+<script id="terminos-boton-js">
+/* El botón de "Iniciar sesión" / "Continuar" / "Crear cuenta" queda bloqueado y sin color hasta aceptar términos y privacidad. */
+(function(){
+var D=document,q=false;
+function sync(){
+ q=false;
+ D.querySelectorAll('#lgp form:not(#rvf), #sht form').forEach(function(f){
+  var t=f.querySelector('#t1'),b=f.querySelector('button[type=submit]');
+  if(!t||!b)return;
+  var need=!t.checked;
+  b.classList.toggle('nt',need);
+  if(b.classList.contains('ld')||b.classList.contains('bec-ld'))return;
+  b.disabled=need;
+  if(need)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled');
+ });
+}
+function later(){if(q)return;q=true;(window.requestAnimationFrame||setTimeout)(sync)}
+D.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='t1')sync()},true);
+D.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('.ck'))setTimeout(sync,0)},true);
+if(window.MutationObserver){
+ var mo=new MutationObserver(later),o={childList:true,subtree:true};
+ ['lgp','ov'].forEach(function(id){var n=D.getElementById(id);if(n)mo.observe(n,o)});
+}
+sync();
+})();
+</script>
+<style id="login-redondeado">
+/* Login y crear cuenta: botones y campos con bordes más redondeados */
+html[data-theme] body #lgp .lgf .lgc form .btn[type=submit],html[data-theme] body #lgp .lgf .lgc>.btn.o2,html[data-theme] body #lgp .lgf .lgc .btn{border-radius:16px!important}
+html[data-theme] body #lgp .lgf .lgc :is(.in,.ff .in,.pw .in):not([type=file]){border-radius:16px!important}
+html[data-theme] body #lgp .lgf .lgc .pw .eye{border-radius:12px!important}
+html[data-theme] body #sht form :is(.btn,.in){border-radius:16px!important}
+</style>
+<style id="pie-solo-inicio-config">
+/* El pie (términos, privacidad, aviso legal, ayuda y marcas) solo se ve en Inicio y en Configuración (#/cuenta) */
+html body footer{display:none!important}
+html body.ft-on:not(.lgin) footer{display:block!important}
+</style>
+<script id="pie-solo-inicio-config-js">
+(function(){
+function sync(){
+ var h=location.hash||'';
+ var on=(h===''||h==='#'||h==='#/'||h==='#/cuenta');
+ if(document.body)document.body.classList.toggle('ft-on',on);
+}
+window.addEventListener('hashchange',sync);
+window.addEventListener('popstate',sync);
+sync();
+})();
+</script>
+<style id="bar-movil-indicador">
+/* Menú de abajo (solo móvil): indicador claro de la pestaña actual y nombre al mantener presionada */
+@media(max-width:899px){
+html[data-theme] body #bar#bar a{isolation:isolate;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html[data-theme] body #bar#bar a.on::before{content:"";display:block;position:absolute;top:-1px;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:var(--fb-active);animation:none}
+html[data-theme] body #bar#bar a.on::after{content:"";display:block;position:absolute;left:50%;top:50%;bottom:auto;width:56px;height:38px;margin:-19px 0 0 -28px;border-radius:19px;background:rgba(128,140,160,.2);background:color-mix(in srgb,var(--fb-active) 14%,transparent);z-index:-1;transform:none;animation:none}
+#barlbl{position:fixed;left:0;top:0;z-index:70;background:var(--ink,#111827);color:var(--bg,#ffffff);font-size:13px;font-weight:700;line-height:1;padding:9px 14px;border-radius:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s ease;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#barlbl::after{content:"";position:absolute;top:100%;left:var(--ax,50%);margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink,#111827)}
+#barlbl.on{opacity:1}
+}
+@media(min-width:900px){#barlbl{display:none!important}}
+</style>
+<script id="bar-movil-nombre-js">
+/* Al mantener presionada una pestaña del menú de abajo (táctil) se muestra su nombre; al soltar desaparece. */
+(function(){
+var bar=document.getElementById('bar');if(!bar)return;
+var lbl=document.createElement('div');lbl.id='barlbl';lbl.setAttribute('aria-hidden','true');document.body.appendChild(lbl);
+var timer=null,lp=false,sx=0,sy=0,cur=null;
+function nameOf(a){var n=a.getAttribute('aria-label');if(!n){var sp=a.querySelector('span:not(.bd)');n=sp?sp.textContent:''}return(n||'').trim()}
+function show(a){var n=nameOf(a);if(!n)return;lbl.textContent=n;lbl.classList.add('on');
+ var r=a.getBoundingClientRect(),b=bar.getBoundingClientRect(),w=lbl.offsetWidth,x=r.left+r.width/2;
+ x=Math.max(w/2+8,Math.min(innerWidth-w/2-8,x));
+ lbl.style.left=(x-w/2)+'px';lbl.style.top=(b.top-lbl.offsetHeight-14)+'px';
+ var ar=(r.left+r.width/2)-(x-w/2);lbl.style.setProperty('--ax',ar+'px');
+ try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+function hide(){clearTimeout(timer);timer=null;lbl.classList.remove('on');cur=null}
+bar.addEventListener('pointerdown',function(e){
+ if(e.pointerType==='mouse')return;
+ var a=e.target.closest&&e.target.closest('a');if(!a||!bar.contains(a))return;
+ lp=false;sx=e.clientX;sy=e.clientY;cur=a;clearTimeout(timer);
+ timer=setTimeout(function(){lp=true;if(cur)show(cur)},380)},true);
+bar.addEventListener('pointermove',function(e){if(timer||lbl.classList.contains('on')){if(Math.abs(e.clientX-sx)>14||Math.abs(e.clientY-sy)>14){if(!lp)hide()}}},true);
+['pointerup','pointercancel','pointerleave'].forEach(function(t){bar.addEventListener(t,function(){var was=lp;hide();if(was)setTimeout(function(){lp=false},400)},true)});
+document.addEventListener('scroll',function(){if(!lp)hide()},true);
+bar.addEventListener('click',function(e){if(lp){e.preventDefault();e.stopImmediatePropagation();lp=false}},true);
+bar.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('a'))e.preventDefault()},true);
+})();
+</script>
+<style id="perfil-encabezado">
+/* Mi perfil (perfil laboral): sin logo, publicar, buscar, cuenta ni configuración arriba; en su lugar, botón volver y título centrado */
+header .perfhd{display:none}
+html[data-theme] body.inperfil .wrap>header>:not(.perfhd){display:none!important}
+html[data-theme] body.inperfil .wrap>header .perfhd{display:grid!important;grid-template-columns:44px 1fr 44px;align-items:center;width:100%;min-height:56px}
+html[data-theme] body.inperfil .wrap>header .perfhd b{grid-column:2;text-align:center;font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+html[data-theme] body.inperfil .wrap>header .perfhd .pbk{grid-column:1;width:40px;height:40px;border:0;border-radius:50%;background:var(--surf2,rgba(128,140,160,.18));color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+html[data-theme] body.inperfil .wrap>header .perfhd .pbk svg{width:22px;height:22px;color:var(--ink);stroke:currentColor}
+html[data-theme] body.inperfil #vw .vh{display:none}
+</style>
+<script id="perfil-encabezado-js">
+(function(){
+var D=document,h=D.querySelector('.wrap>header');if(!h)return;
+var box=D.createElement('div');box.className='perfhd';
+box.innerHTML='<button type="button" class="pbk" aria-label="Volver"><svg class="i" aria-hidden="true" style="transform:rotate(180deg)"><use href="#ar"/></svg></button><b>Mi perfil</b>';
+h.appendChild(box);
+var prev='';
+function sync(){D.body.classList.toggle('inperfil',location.hash==='#/perfil')}
+window.addEventListener('hashchange',function(e){try{prev=new URL(e.oldURL).hash}catch(x){prev=''}sync()});
+window.addEventListener('popstate',sync);
+box.querySelector('.pbk').addEventListener('click',function(){
+ var back=(prev&&prev!=='#/perfil'&&prev!=='#/login'&&prev!=='#')?prev:'#/cuenta';
+ if(typeof pdRead==='function'){try{window.PD=null}catch(x){}}
+ location.hash=back;
+});
+sync();
+})();
+</script>
 </body></html>
