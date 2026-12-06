@@ -637,7 +637,7 @@ function pv(t,b){vw.innerHTML='<div class="vh"><h2>'+t+'</h2><a class="btn o" on
 function tl(ic,t,s,a){return'<button class="ptl" onclick="'+a+'"><svg class="i"><use href="#'+ic+'"/></svg><b>'+t+'</b><small>'+s+'</small></button>'}
 function drawPanel(){var u=me();if(!u)return;PSEC='home';var t=ptype(u),h='',nm={per:'Cuenta personal',co:'Cuenta empresarial',emp:'Cuenta de emprendimiento'}[t],ban='';
 if(t=='per')h=tl('job','Buscar empleos','Explora y guarda vacantes',"location.hash='#/empleos'")+tl('us','Perfil y currículums','Tu perfil profesional',"location.hash='#/perfil'")+tl('job','Mis postulaciones','Envía y consulta estados','myApps()')+tl('bag','Comprar productos','Explora la tienda',"location.hash='#/tienda'")+tl('tool','Contratar servicios','Encuentra profesionales',"location.hash='#/servicios'")+tl('msg','Conversaciones','Tus mensajes','inbox()');
-else if(t=='co'){h=tl('us','Perfil público','Cómo te ven los candidatos',"pForm('pco')")+tl('sh','Verificación',u.co==1?'Verificada':u.co=='p'?'En verificación':'Pendiente',u.co==1?"soon2('Tu empresa ya está verificada')":'actCo()')+tl('job','Mis vacantes','Publicar y administrar','pVac()')+tl('grp','Buscar candidatos','Perfiles disponibles','pCand()')+tl('bag','Comprar productos','Explora la tienda',"location.hash='#/tienda'")+tl('tool','Contratar servicios','Agenda profesionales',"location.hash='#/servicios'")+tl('cal','Postulaciones','Currículums y estados','pPost()')+tl('sh','Estadísticas','Datos de contratación','pStat()')+tl('us','Equipo autorizado','Quién administra la cuenta','pEq()');if(u.co!=1)ban='<p class="note">Verificación obligatoria para publicar vacantes.</p>'}
+else if(t=='co'){h=tl('us','Perfil público','Cómo te ven los candidatos',"pForm('pco')")+tl('sh','Verificación',u.co==1?'Verificada':u.co=='p'?'En verificación':'Pendiente',u.co==1?"soon2('Tu empresa ya está verificada')":'actCo()')+tl('job','Mis vacantes','Publicar y administrar','pVac()')+tl('grp','Buscar candidatos','Perfiles disponibles','pCand()')+tl('bag','Comprar productos','Explora la tienda',"location.hash='#/tienda'")+tl('tool','Contratar servicios','Agenda profesionales',"location.hash='#/servicios'")+tl('cal','Postulaciones','Currículums y estados','pPost()')+tl('job','Ofertas enviadas','Puestos que ofreciste','pOfs()')+tl('sh','Estadísticas','Datos de contratación','pStat()')+tl('us','Equipo autorizado','Quién administra la cuenta','pEq()');if(u.co!=1)ban='<p class="note">Verificación obligatoria para publicar vacantes.</p>'}
 else h=tl('us','Perfil comercial','Tu negocio o servicio',"pForm('pcm')")+tl('bag','Mis publicaciones','Servicios y productos','pPubs()')+tl('cal','Pedidos y citas','Administra y cambia estados','pPed()')+tl('tool','Precios y disponibilidad','Actualiza cuando quieras','pPre()')+tl('grp','Clientes','Contacto por WhatsApp','pCli()')+tl('sh','Opiniones y estadísticas','Cómo te va','pOpi()')+tl('job','Promocionar','Destaca tus publicaciones','pPro()');
 vw.innerHTML='<div class="vh"><h2>Mi panel</h2><a class="btn o" onclick="acct()">Mi cuenta</a></div><p class="note">'+nm+'</p>'+ban+'<div class="pt">'+h+'</div>'}
 function pForm(key){var u=me(),p=u[key]||{};PSEC='f';PARG=key;pv(key=='pco'?'Perfil público':'Perfil comercial','<section class="pc"><form onsubmit="event.preventDefault();pSave(\''+key+'\')">'+PFLD[key].map(function(f){var val=p[f[0]]!=null?p[f[0]]:(f[0]=='nombre'?((key=='pco'&&u.coData&&u.coData.nombre)||u.nombre):'');return'<label class="fl" for="pf_'+f[0]+'">'+f[1]+'</label>'+(f[2]=='area'?'<textarea class="in" id="pf_'+f[0]+'" maxlength="400">'+esc(val)+'</textarea>':'<input class="in" id="pf_'+f[0]+'" maxlength="80" value="'+esc(val)+'">')}).join('')+'<button class="btn" type="submit">Guardar</button></form></section>'+pPrev(key))}
@@ -2043,7 +2043,7 @@ return'<div class="prw"><div class="cdh"><span class="av">'+avh(c)+'</span><div>
 +'<small>'+esc([p.jornada,p.modal,p.disp&&'Disponibilidad: '+p.disp].filter(Boolean).join(' · '))+'</small>'
 +(p.resumen?'<p class="ld">'+esc(String(p.resumen).slice(0,160))+'</p>':'')
 +(p.hab?'<small>Habilidades: '+esc(String(p.hab).slice(0,120))+'</small>':'')
-+'<div class="pc2"><button class="btn o" onclick="verCand('+i+')">Ver perfil laboral</button>'+(CV(c.email).length?'<button class="btn o" onclick="verCandCV('+i+')">Ver currículum</button>':'')+'</div></div>'}
++'<div class="pc2"><button class="btn" onclick="ofrecer('+i+')">Ofrecer puesto</button><button class="btn o" onclick="verCand('+i+')">Ver perfil laboral</button>'+(CV(c.email).length?'<button class="btn o" onclick="verCandCV('+i+')">Ver currículum</button>':'')+'</div></div>'}
 function nz(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 window.candList=function(q){var el=document.getElementById('cdl');if(!el)return;q=nz(q);CL=lista().filter(function(c){var p=getP(c);return!q||nz([p.puesto,p.ciudad,p.resumen,p.hab,c.nombre].join(' ')).indexOf(q)>=0});
 var all=lista().length;var n=document.getElementById('cdc');if(n)n.textContent=all?(CL.length+(CL.length==1?' candidato':' candidatos')):'';
@@ -2061,7 +2061,7 @@ open_('<div class="cvh"><span class="av cvav">'+avh(c)+'</span><div><h3>'+esc(fn
 +ln(esc([p.jornada,p.modal,p.disp&&'Disponibilidad: '+p.disp].filter(Boolean).join(' · ')))+(ex?ln(esc(ex)):'')
 +sec('Resumen',p.resumen?ln(esc(p.resumen)):'')+sec('Formación',edu)+sec('Experiencia',exp)+sec('Habilidades',p.hab?ln(esc(p.hab)):'')+sec('Idiomas',idi)
 +'<p class="note" style="margin-top:14px">Sus datos de contacto se habilitan cuando preseleccionas su postulación.</p>'
-+(CV(c.email).length?'<button class="btn" onclick="verCandCV('+i+')">Ver currículum</button>':'')+'<button id="cfb" class="btn o" style="margin-top:8px" onclick="favCand('+i+',null,1)">'+(isFavC(c)?'Quitar de favoritos':'Guardar en favoritos')+'</button><button class="btn o" style="margin-top:8px" onclick="cl()">Cerrar</button>')};
++'<button class="btn" onclick="ofrecer('+i+')">Ofrecer puesto</button>'+(CV(c.email).length?'<button class="btn o" style="margin-top:8px" onclick="verCandCV('+i+')">Ver currículum</button>':'')+'<button id="cfb" class="btn o" style="margin-top:8px" onclick="favCand('+i+',null,1)">'+(isFavC(c)?'Quitar de favoritos':'Guardar en favoritos')+'</button><button class="btn o" style="margin-top:8px" onclick="cl()">Cerrar</button>')};
 window.verCandCV=function(i){var c=CL[i];if(!c)return;var l=CV(c.email);viewData(l.filter(function(x){return x.main})[0]||l[0])};
 function isFavC(c){var u=null;try{u=me()}catch(e){}return !!(u&&u.favC&&c&&u.favC[c.email])}
 window.favCand=function(i,e,keep){if(e)e.stopPropagation();var c=CL[i],u=me();if(!c||!u)return;var on=0;
@@ -2097,6 +2097,29 @@ var em=vl.querySelector('p.em');if(em&&n)em.remove();
 vl.insertAdjacentHTML('afterbegin',CL.map(cardH).join(''))};
 setInterval(relabel,1500);relabel();try{drawHome()}catch(e){}
 try{if('serviceWorker' in navigator){var had=!!navigator.serviceWorker.controller,rl=0;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had||rl)return;rl=1;location.reload()});navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})}).catch(function(){})}}catch(e){}
+
+/* ===== Ofrecer puesto: la empresa invita a un candidato a una de sus vacantes; el candidato acepta (y se postula) o rechaza ===== */
+var OFC='';
+window.ofrecer=function(i){var c=CL[i],u=me();if(!c||!u)return;if(!isCo()){soon2('Solo la cuenta de empresa ofrece puestos.');return}
+var js=L().filter(function(x){return x.k=='j'&&x.own==u.email});
+if(!js.length){open_('<h3>Ofrecer puesto</h3><p class="sub">Primero publica una vacante para poder ofrecérsela a '+esc(fn1(c.nombre))+'.</p><button class="btn" onclick="cl();pub(\'j\')">Publicar vacante</button><button class="btn o" style="margin-top:8px" onclick="cl()">Cerrar</button>');return}
+OFC=c.email;var p=getP(c);
+open_('<h3>Ofrecer puesto</h3><p class="sub">'+esc(fn1(c.nombre))+(p.puesto?' · '+esc(p.puesto):'')+'</p><form onsubmit="event.preventDefault();sendOfer()"><label class="fl" for="ofj">Vacante</label><select class="in" id="ofj">'+js.map(function(x){return'<option value="'+esc(x.id)+'">'+esc(x.t)+'</option>'}).join('')+'</select><label class="fl" for="ofm">Mensaje (opcional)</label><textarea class="in" id="ofm" maxlength="300" placeholder="Cuéntale por qué su perfil encaja con la vacante"></textarea><p class="note">La persona verá tu oferta y decidirá si se postula. Tus datos de contacto no se comparten hasta que preseleccionas su postulación.</p><p class="er" id="er" role="alert"></p><button class="btn" type="submit">Enviar oferta</button><button class="btn o" type="button" style="margin-top:8px" onclick="cl()">Cancelar</button></form>')};
+window.sendOfer=function(){var u=me(),jid=v('ofj'),msg=v('ofm').trim(),j=jobBy(jid),k=OFC;if(!u||!j||!k)return;
+if((u.ofs||{})[k+'|'+jid])return err('Ya le ofreciste esta vacante a este candidato.');
+var us0=U(),c=us0[k],demo=isDemo(k),f=new Date().toISOString().slice(0,10),dc=demoCands().filter(function(x){return x.email==k})[0],nm=(c&&c.nombre)||(dc&&dc.nombre)||'Candidato';
+mod(function(x){x.ofs=x.ofs||{};x.ofs[k+'|'+jid]={e:k,n:nm,id:jid,t:j.t,fecha:f,estado:'Enviada'}});
+if(!demo&&c){var us=U();us[k].invs=us[k].invs||{};us[k].invs[jid]={t:j.t,w:j.w,l:j.l,p:j.p||'',msg:msg,fecha:f,de:u.email,estado:'Pendiente'};SU(us)}
+cl();soon2(demo?'Oferta registrada (candidato de ejemplo, no recibe notificación)':'Oferta enviada')};
+window.invAct=function(jid,ok){var u=me();if(!u)return;var I=(u.invs||{})[jid];if(!I)return;var est=ok?'Aceptada':'Rechazada';
+mod(function(x){x.invs[jid].estado=est});
+var us=U(),o=us[I.de],kk=u.email+'|'+jid;if(o&&o.ofs&&o.ofs[kk]){o.ofs[kk].estado=est;SU(us)}
+if(ok){cl();apply(jid)}else{myApps()}};
+var myApps0=myApps;myApps=function(){myApps0.apply(this,arguments);var u=me();if(!u)return;var I=u.invs||{},k=Object.keys(I).filter(function(id){return I[id].estado=='Pendiente'});if(!k.length)return;
+var h='<p class="mt2" style="margin:14px 0 4px"><b>Ofertas recibidas</b></p>'+k.map(function(id){var a=I[id];return'<div class="pf"><div><b>'+esc(a.t)+'</b><small>'+esc(a.w)+' · '+esc(a.l)+(a.p?' · '+esc(a.p):'')+'<br>'+esc(a.fecha)+'</small>'+(a.msg?'<p class="ld">'+esc(a.msg)+'</p>':'')+'</div><div class="pc2"><button class="btn" onclick="invAct(\''+id+'\',1)">Postularme</button><button class="btn o" onclick="invAct(\''+id+'\',0)">Rechazar</button></div></div>'}).join('');
+try{sh.insertAdjacentHTML('beforeend',h)}catch(e){}};
+window.pOfs=function(){var u=me(),O=(u&&u.ofs)||{},k=Object.keys(O).sort(function(a,b){return(O[b].fecha||'')>(O[a].fecha||'')?1:-1});
+pv('Ofertas enviadas',k.length?k.map(function(x){var o=O[x];return'<div class="prw"><b>'+esc(fn1(o.n||'Candidato'))+'</b><small>'+esc(o.t)+' · '+esc(o.fecha)+'</small><span class="st-p'+(o.estado=='Aceptada'?' ok':'')+'">'+esc(o.estado)+'</span></div>'}).join(''):'<p class="em">Aún no has ofrecido puestos. Entra a Candidatos y toca Ofrecer puesto.</p>')};
 if(location.hash=='#/candidatos')route();
 })();
 </script>
