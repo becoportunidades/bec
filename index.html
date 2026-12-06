@@ -1094,9 +1094,9 @@ function items(u){var a=u.activo,f=u.fav||{},fv=0,ag=0,R=[];
  try{fv=SEED.concat(L()).filter(function(x){return f[x.id]&&!(a=='co'&&x.k=='j')}).length;if(a=='co'&&window.favCandCount)fv+=window.favCandCount()}catch(e){fv=Object.keys(f).filter(function(k){return f[k]}).length}
  try{ag=Object.keys(u.apps||{}).length+Object.keys(u.sv||{}).length+Object.keys(u.pe||{}).length}catch(e){}
  var ct=cnt(u);
- if(fv)R.push(item('<svg class="i"><use href="#bkm"/></svg>','Favoritos','myFav()'));
+ if(fv)R.push(item('<svg class="i"><use href="#bkm"/></svg>','Favoritos','myFav()',fv));
  if(ct)R.push(item(CART,'Carrito','myCart()',ct));
- if(ag)R.push(item('<svg class="i"><use href="#cal"/></svg>','Agendados','openAgendados()'));
+ if(ag)R.push(item('<svg class="i"><use href="#cal"/></svg>','Agendados','openAgendados()',ag));
  return R}
 function openM(){var u=usr();if(!u)return;var R=items(u);if(R.length<2)return;menu.innerHTML=R.join('');menu.hidden=false;more.setAttribute('aria-expanded','true')}
 window.closeFabMenu=closeM;
@@ -1133,17 +1133,36 @@ var PLUS='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 var last=null;
 function usr(){var u=null;try{u=me()}catch(e){}return u}
 function btn(ic,t,fn,n){return'<button class="dt" type="button" aria-label="'+t+'" title="'+t+'" onclick="'+fn+'">'+ic+(n?'<i class="dtb">'+(n>9?'9+':n)+'</i>':'')+'</button>'}
-function upd(){var u=usr(),a=u&&u.activo,ok=u&&(a=='personal'||a=='emp'||a=='co'),n=ok?Object.keys(u.cart||{}).length:0,sig=u?(a+'|'+n):'';
+function upd(){var u=usr(),a=u&&u.activo,ok=u&&(a=='personal'||a=='emp'||a=='co'),n=ok?Object.keys(u.cart||{}).length:0,fv=0,ag=0;
+ if(u){var f=u.fav||{};
+  try{fv=SEED.concat(L()).filter(function(x){return f[x.id]&&!(a=='co'&&x.k=='j')}).length;if(a=='co'&&window.favCandCount)fv+=window.favCandCount()}catch(e){fv=Object.keys(f).filter(function(k){return f[k]}).length}
+  try{ag=Object.keys(u.apps||{}).length+Object.keys(u.sv||{}).length+Object.keys(u.pe||{}).length}catch(e){}}
+ var sig=u?(a+'|'+n+'|'+fv+'|'+ag):'';
  if(sig===last)return;last=sig;
  if(!u){box.hidden=true;box.innerHTML='';return}
  var h='';
  if(a=='emp'||a=='co')h+='<button class="dt dtp" type="button" aria-label="Publicar" onclick="fabPublish()">'+PLUS+'<span>Publicar</span></button>';
- h+=btn('<svg class="i"><use href="#bkm"/></svg>','Favoritos','myFav()');
+ h+=btn('<svg class="i"><use href="#bkm"/></svg>','Favoritos','myFav()',fv);
  if(ok)h+=btn(CART,'Carrito','myCart()',n);
- h+=btn('<svg class="i"><use href="#cal"/></svg>','Agendados','openAgendados()');
+ h+=btn('<svg class="i"><use href="#cal"/></svg>','Agendados','openAgendados()',ag);
  box.innerHTML=h;box.hidden=false}
 var rd=window.render;if(typeof rd==='function'){window.render=function(){var r=rd.apply(this,arguments);upd();return r}}
 window.addEventListener('hashchange',upd);setInterval(function(){if(!document.hidden)upd()},1500);upd();
+})();
+</script>
+<script id="becld-js">
+(function(){
+var SEL='button.btn,a.btn,.lb,.pcd-ad,.dtp,button[type=submit]',LOCK=1000;
+document.addEventListener('click',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ var b=t.closest(SEL);if(!b||b.disabled||b.hasAttribute('data-noload'))return;
+ if(b.classList.contains('bec-ld')||b.classList.contains('ld')){e.preventDefault();e.stopImmediatePropagation();return}
+ var cs=getComputedStyle(b),pos=b.style.position;
+ b.style.setProperty('--ldc',cs.color);
+ if(cs.position==='static')b.style.position='relative';
+ b.classList.add('bec-ld');b.setAttribute('aria-busy','true');
+ setTimeout(function(){b.classList.remove('bec-ld');if(!b.classList.contains('ld'))b.removeAttribute('aria-busy');b.style.position=pos;b.style.removeProperty('--ldc')},LOCK)
+},true);
 })();
 </script>
 <script id="pf-acc-js">
@@ -3370,6 +3389,15 @@ html[data-theme] body .wrap>header .fbtools .tav{display:grid;place-items:center
 html[data-theme] body .wrap>header .fbtools .tav img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 html[data-theme] body .wrap>header .fbtools #fbAccBtn.on .tav{border-color:var(--fb-active,var(--ac))}
 }
+</style>
+<style id="becld-css">
+@keyframes becSpin{to{transform:rotate(360deg)}}
+html[data-theme] body button.bec-ld.bec-ld,html[data-theme] body a.bec-ld.bec-ld{pointer-events:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+html[data-theme] body .bec-ld.bec-ld *{color:transparent!important;-webkit-text-fill-color:transparent!important}
+html[data-theme] body .bec-ld.bec-ld svg,html[data-theme] body .bec-ld.bec-ld img{opacity:0!important}
+html[data-theme] body .bec-ld.bec-ld::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;box-sizing:border-box;border:2.5px solid var(--ldc,#fff);border-right-color:transparent;border-radius:50%;animation:becSpin .7s linear infinite!important;pointer-events:none;opacity:1!important;transition:none!important}
+html[data-theme] body .bec-ld.bec-ld.ld::after{display:none}
+@media(prefers-reduced-motion:reduce){html[data-theme] body .bec-ld.bec-ld::after{animation:becSpin 1.6s linear infinite!important}}
 </style>
 <style id="logo-estatico">html body .logo{cursor:default;pointer-events:none;-webkit-user-select:none;user-select:none}</style>
 </body></html>
