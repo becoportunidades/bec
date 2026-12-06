@@ -595,7 +595,7 @@ mk('7','p5','p','Pedido','Ferretería Almonte',-1,[['y','Recibí el pedido, todo
 SMS(A);try{LS.setItem(key,'1')}catch(e){}}
 var MF='',MQ='',MSO=false;
 function mKind(c){if(c.k)return c.k;var x=null;try{x=jobBy(c.lid)}catch(e){}var k=x&&x.k||'';return k}
-function mCo(){var u=me();return!!(u&&u.activo=='co')}
+function mCo(){var u=me();return!!(u&&(u.activo=='co'||(!u.activo&&u.tipo=='empresa')))}
 function mKL(k){return k=='j'?(mCo()?'Candidato':'Empleo'):k=='s'?'Servicio':k=='p'?'Tienda':'Mensaje'}
 function mList(){var box=document.getElementById('mlist'),u=me();if(!box||!u)return;
 var A=MS().filter(function(c){return mMine(c,u.email)&&c.msgs.length}).sort(function(a,b){return b.msgs[b.msgs.length-1].ts-a.msgs[a.msgs.length-1].ts});
@@ -604,6 +604,8 @@ A=A.filter(function(c){var k=mKind(c);if(MF&&k!=MF)return false;if(q&&(mWho(c,u.
 box.innerHTML=A.length?A.map(function(c){var l=c.msgs[c.msgs.length-1],n=mUn(c,u.email),w=mWho(c,u.email),k=mKind(c);
 return'<button class="cr'+(n?' unr':'')+'" data-c="'+esc(c.id)+'" onclick="chat(this.dataset.c)"><span class="av2 k1">'+esc(ini2(w))+'</span><span class="cm"><span class="cl"><b>'+esc(w)+'</b><small class="ct'+(n?' un':'')+'">'+fT(l.ts)+'</small></span><span class="cs">'+esc(mKL(k))+' · '+esc(c.t)+'</span><span class="cl"><span class="cp">'+(l.f==u.email?'Tú: ':'')+esc(l.x)+'</span>'+(n?'<span class="ub">'+n+'</span>':'')+'</span></span></button>'}).join(''):
 '<p class="em">'+(all?'No hay conversaciones con ese filtro.':'Aún no tienes conversaciones.<br>Abre una publicación y toca “Enviar mensaje”.')+'</p>'}
+/* mantiene el nombre del filtro al día si cambia el tipo de cuenta mientras Mensajes está abierto */
+setInterval(function(){var cv=document.getElementById('cv');if(location.hash=='#/mensajes'&&cv&&cv.hidden&&me())drawInbox()},1200);
 function mFilter(k){MF=k;document.querySelectorAll('#mv .mfc').forEach(function(b){b.classList.toggle('on',b.dataset.k==k)});mList()}
 function mSearch(){MSO=!MSO;var w=document.getElementById('mq'),i=document.getElementById('mqi');if(!w)return;w.hidden=!MSO;document.getElementById('msr').classList.toggle('on',MSO);if(MSO){if(i)i.focus()}else{MQ='';if(i)i.value='';mList()}}
 function drawInbox(){var mv=document.getElementById('mv'),u=me();
@@ -619,7 +621,7 @@ function msgTo(id){var u=me();if(!u)return openAuth('login');var x=jobBy(id);if(
 var cid='c_'+id+'_'+u.email,A=MS();if(!A.filter(function(k){return k.id==cid})[0]){A.push({id:cid,lid:id,t:x.t,a:u.email,an:u.nombre,b:x.own||'',bn:x.w,msgs:[],r:{}});SMS(A)}chat(cid)}
 function mRead(c,u){c.r=c.r||{};if(c.r[u.email]!=c.msgs.length){c.r[u.email]=c.msgs.length;return true}return false}
 function chat(cid){var u=me();if(!u)return openAuth('login');var A=MS(),c=A.filter(function(k){return k.id==cid})[0];if(!c||!mMine(c,u.email))return;CUR=cid;if(mRead(c,u))SMS(A);
-var cv=document.getElementById('cv');cv.hidden=false;document.body.style.overflow='hidden';
+var cv=document.getElementById('cv');cv.hidden=false;document.body.style.overflow='hidden';cvLock(true);
 var kd=mKind(c),has=false;try{has=!!jobBy(c.lid)}catch(e){}
 cv.innerHTML='<div class="ch2"><button class="bk2" aria-label="Volver" onclick="closeChat()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="av2 k1">'+esc(ini2(mWho(c,u.email)))+'</span><div class="who2"><b>'+esc(mWho(c,u.email))+'</b><small>'+esc(mKL(kd))+' · '+esc(c.t)+'</small></div>'+(has?'<button type="button" class="vof" onclick="verOferta(\''+esc(c.lid)+'\')">Ver oferta</button>':'')+'</div>'+(c.b?'':'<p class="dn" style="margin:8px 16px 0">Esta publicación es un ejemplo de demostración; no recibirá respuesta.</p>')+'<div class="cmsgs" id="cbx"></div><form class="cin" onsubmit="event.preventDefault();sendM()"><input class="in" id="mt" maxlength="500" placeholder="Escribe un mensaje..." aria-label="Mensaje" autocomplete="off"><button class="snd" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
 drawMsgs();mbadge();cvFit();var mt=document.getElementById('mt');if(mt)mt.focus();setTimeout(cvFit,250)}
@@ -629,13 +631,18 @@ bx.innerHTML=h||'<p class="em" style="padding:24px 0">Escribe tu primer mensaje.
 function sendM(){var u=me();if(!u||!CUR)return;var mt=document.getElementById('mt'),t=mt.value.trim();if(!t)return;var A=MS(),c=A.filter(function(k){return k.id==CUR})[0];if(!c||!mMine(c,u.email))return;
 c.msgs.push({f:u.email,x:t.slice(0,500),ts:Date.now()});mRead(c,u);SMS(A);mt.value='';drawMsgs();mbadge();mt.focus()}
 /* Ajusta el chat al área visible cuando aparece el teclado, para que la cabecera (contacto) no se tape */
-function cvFit(){var cv=document.getElementById('cv');if(!cv||cv.hidden)return;var v=window.visualViewport;if(!v)return;
-cv.style.bottom='auto';cv.style.top=v.offsetTop+'px';cv.style.height=v.height+'px';
-if(v.offsetTop>0||window.scrollY>0)window.scrollTo(0,0);
+var CVY=0;
+function cvLock(on){var b=document.body,h=document.documentElement;if(on){if(b.dataset.cvl)return;CVY=window.scrollY||0;b.dataset.cvl='1';b.style.position='fixed';b.style.top=(-CVY)+'px';b.style.left='0';b.style.right='0';b.style.width='100%';h.style.overflow='hidden'}else{if(!b.dataset.cvl)return;delete b.dataset.cvl;b.style.position='';b.style.top='';b.style.left='';b.style.right='';b.style.width='';h.style.overflow='';window.scrollTo(0,CVY)}}
+function cvFit(){var cv=document.getElementById('cv');if(!cv||cv.hidden)return;var v=window.visualViewport,H=v?v.height:window.innerHeight,T=v?v.offsetTop:0;
+cv.style.left='0';cv.style.right='0';cv.style.bottom='auto';cv.style.top=T+'px';cv.style.height=H+'px';
+if(window.scrollY>0&&!document.body.dataset.cvl)window.scrollTo(0,0);
 var bx=document.getElementById('cbx');if(bx)bx.scrollTop=bx.scrollHeight}
 if(window.visualViewport&&!window.__cvVV){window.__cvVV=1;window.visualViewport.addEventListener('resize',cvFit);window.visualViewport.addEventListener('scroll',cvFit)}
+window.addEventListener('resize',cvFit);window.addEventListener('orientationchange',function(){setTimeout(cvFit,300)});
+document.addEventListener('focusin',function(e){if(e.target&&e.target.id=='mt')[0,80,200,400,700].forEach(function(t){setTimeout(cvFit,t)})});
+document.addEventListener('focusout',function(e){if(e.target&&e.target.id=='mt')[0,200,500].forEach(function(t){setTimeout(cvFit,t)})});
 function verOferta(id){closeChat();det(id)}
-function closeChat(){CUR='';var cv=document.getElementById('cv');cv.hidden=true;cv.innerHTML='';cv.style.top=cv.style.bottom=cv.style.height='';document.body.style.overflow='';mbadge()}
+function closeChat(){CUR='';cvLock(false);var cv=document.getElementById('cv');cv.hidden=true;cv.innerHTML='';cv.style.top=cv.style.bottom=cv.style.height='';document.body.style.overflow='';mbadge()}
 window.addEventListener('storage',function(){var u=me();if(CUR&&u){var A=MS(),c=A.filter(function(k){return k.id==CUR})[0];if(c&&mRead(c,u))SMS(A);drawMsgs()}mbadge()});
 mbadge();
 (function(){var b=document.getElementById('bar'),y=window.scrollY||0;window.addEventListener('scroll',function(){var n=window.scrollY||0;if(n>y+6&&n>80)b.classList.add('hide');else if(n<y-6||n<=80)b.classList.remove('hide');y=n},{passive:true})})();
