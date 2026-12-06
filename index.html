@@ -315,7 +315,7 @@ html[data-theme=light] .lgill [stroke="#fff"],html[data-theme=light] .lgill [str
 </section>
 
 <main class="wrap" id="hom">
-<div class="sec"><h2>Oportunidades destacadas</h2><a onclick="location.hash='#/empleos'">Ver todas<svg class="i"><use href="#ar"/></svg></a></div>
+<div class="sec"><h2>Destacados</h2></div>
 <div class="feat" id="hf"></div>
 </main>
 <main class="wrap" id="vw" hidden></main>
@@ -890,7 +890,7 @@ var buy1=buy;buy=function(id){if(blocked('p'))return;return buy1(id)};
 /* Cuenta de emprendimiento: el inicio muestra solo servicios y productos, sin empleos recomendados */
 (function(){
 function isEmp(){return false}/* emprendimiento ahora ve Empleos y puede postularse */
-var T0='Oportunidades destacadas',T1='Servicios y productos destacados';
+var T0='Destacados',T1='Destacados';
 function title(e){var h=document.querySelector('#hom .sec h2');if(h)h.textContent=e?T1:T0}
 function feat(){
 var A=SEED.concat(L()).filter(function(x){return x.k!='j'}).sort(function(a,b){return(b.promo?1:0)-(a.promo?1:0)});
@@ -2079,14 +2079,18 @@ if(location.hash=='#/candidatos'&&isCo()){var hm=document.getElementById('hom'),
 if(hm)hm.hidden=true;if(tp)tp.hidden=true;if(v)v.hidden=false;drawCands();window.scrollTo(0,0);if(t){t.hidden=false;t.textContent='Candidatos'}document.body.classList.add('tabt');document.querySelectorAll('.dnav a,.bar a[href]').forEach(function(a){if(a.getAttribute('href')=='#/')a.classList.remove('on')})}};
 var mod0=mod;mod=function(){var r=mod0.apply(this,arguments);relabel();return r};
 var render0=render;render=function(){var r=render0.apply(this,arguments);relabel();return r};
-var drawHome2=drawHome;drawHome=function(){drawHome2.apply(this,arguments);var co=isCo(),t=document.querySelector('#hom .sec h2'),l=document.querySelector('#hom .sec a'),h=document.getElementById('hf');if(!t||!h)return;
-if(co){t.textContent='Candidatos destacados';t.setAttribute('data-co','1');if(l)l.setAttribute('onclick',"location.hash='#/candidatos'");CL=lista().slice(0,6);h.className=CL.length?'feat pg':'feat';h.innerHTML=CL.length?CL.map(cardH).join(''):'<p class="em">Aún no hay candidatos. Aquí aparecen las personas que completan su perfil laboral con su currículum.</p>';
-var sp=document.getElementById('hsp');if(!sp){sp=document.createElement('div');sp.id='hsp';h.insertAdjacentElement('afterend',sp)}
-var A2=SEED.concat(L()).filter(function(x){return x.k!='j'}).sort(function(a,b){return(b.promo?1:0)-(a.promo?1:0)}),S2=A2.filter(function(x){return x.k=='s'}),P2=A2.filter(function(x){return x.k=='p'}),o2=[],i2=0;
-while(o2.length<4&&(i2<S2.length||i2<P2.length)){if(S2[i2])o2.push(S2[i2]);if(P2[i2]&&o2.length<4)o2.push(P2[i2]);i2++}
-sp.innerHTML='<div class="sec"><h2>Servicios y productos destacados</h2></div><div class="feat pg">'+o2.map(function(x){try{return pcard(x)}catch(e1){try{return hcard(x)}catch(e2){return''}}}).join('')+'</div>'}
-else{var sp0=document.getElementById('hsp');if(sp0)sp0.remove()}
-if(!co&&t.getAttribute('data-co')){t.removeAttribute('data-co');t.textContent='Oportunidades destacadas';if(l)l.setAttribute('onclick',"location.hash='#/empleos'")}};
+/* Inicio: un solo bloque "Destacados" con todo mezclado. Empresa: candidatos, servicios y productos (nunca empleos) */
+var drawHome2=drawHome;drawHome=function(){drawHome2.apply(this,arguments);var t=document.querySelector('#hom .sec h2'),h=document.getElementById('hf');if(!t||!h)return;
+t.textContent='Destacados';
+var co=isCo(),f=document.querySelector('.hf2');if(f){if(!f.getAttribute('data-t'))f.setAttribute('data-t',f.textContent);f.textContent=co?'Encuentra candidatos, ofrece tus servicios, compra y vende productos, y mucho más en un solo lugar.':f.getAttribute('data-t')}
+var A=SEED.concat(L()).sort(function(a,b){return(b.promo?1:0)-(a.promo?1:0)});
+var de=function(k){return A.filter(function(x){return x.k==k}).map(function(x){return function(){return pcard(x)}})};
+var G=[de('s'),de('p')];
+if(co){CL=lista();G.unshift(CL.map(function(c,i){return function(){return cardH(c,i)}}))}else G.unshift(de('j'));
+var o=[],n=Math.max(G[0].length,G[1].length,G[2].length);
+for(var i=0;i<n;i++)G.forEach(function(g){if(g[i])o.push(g[i]())});
+h.className=o.length?'feat pg':'feat';h.innerHTML=o.length?o.join(''):'<p class="em">Aún no hay publicaciones destacadas.</p>'};
+var st4=document.createElement('style');st4.textContent='html body #hom .sec{justify-content:center;text-align:center}';document.head.appendChild(st4);
 var st2=document.createElement('style');st2.textContent='.cdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.cdt{cursor:pointer;display:flex;flex-direction:column;padding:10px!important;min-width:0}.cdt.open{grid-column:1/-1;border-color:var(--bl,#495a77)!important}.cdt1{display:flex;align-items:flex-start;gap:6px}.cdt1 .av{width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:13px;font-weight:600}.cdt1 .av img{width:100%;height:100%;object-fit:cover}.cdtag{flex:none;margin-top:2px;font-size:10px;line-height:1;padding:3px 8px;border-radius:99px;background:rgba(73,90,119,.14);color:var(--bl,#495a77)}.cdt1 .cdf{margin-top:-4px;margin-right:-6px;width:32px;height:32px}.cdn{display:block;margin-top:8px;font-size:14px}.cdp,.cdl{display:block;margin-top:1px;font-size:12px;line-height:1.35;color:var(--mu)}.cdc2{display:flex;flex-wrap:wrap;gap:4px;margin:6px 2px 0}.cdc2 span{font-size:10px;line-height:1.3;padding:2px 6px;border-radius:6px;background:rgba(127,127,127,.14);color:var(--mu)}.cdc2 span.ok{background:rgba(34,160,90,.16);color:#1f9a56}.cda{display:none!important;margin-top:10px;padding-top:10px;border-top:1px solid rgba(127,127,127,.2)}.cdt.open .cda{display:flex!important}.cda .btn{flex:1;min-width:0;padding:8px 6px;font-size:12px}.cdg .prw,#vl .prw{margin:0}';document.head.appendChild(st2);
 var drawG0=drawG;drawG=function(){drawG0.apply(this,arguments);if(!isCo())return;var vl=document.getElementById('vl');if(!vl)return;
 vl.querySelectorAll('article').forEach(function(a){var m=(a.getAttribute('onclick')||'').match(/det\('([^']+)'\)/),x=m&&jobBy(m[1]);if(x&&x.k=='j')a.remove()});
