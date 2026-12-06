@@ -541,7 +541,7 @@ var route0=route;route=function(){var mv=location.hash.match(/^#\/ver\/(.+)$/);i
 
 /* ===== Agendar servicios y comprar (formulario con dirección) ===== */
 var PAGO=['Efectivo','Transferencia bancaria'];
-function okRole(prod){var u=me();if(!u){openAuth('login');return 0}if(u.activo!='personal'&&u.activo!='co'&&!(prod&&u.activo=='emp')){soon2(prod?'Cambia a un perfil con carrito para comprar.':'Usa tu perfil Personal o Empresarial para agendar o comprar.');return 0}return u}
+function okRole(prod){var u=me();if(!u){openAuth('login');return 0}if(u.activo!='personal'&&u.activo!='co'&&u.activo!='emp'){soon2(prod?'Cambia a un perfil con carrito para comprar.':'Usa tu perfil Personal o Empresarial para agendar o comprar.');return 0}return u}
 function dom0(u){var p=u.perfil||{},d=u.dom||{};return{n:d.n||u.nombre||'',tel:d.tel||p.tel||'',prov:d.prov||p.ciudad||'',sec:d.sec||p.dir||'',calle:d.calle||'',ref:d.ref||''}}
 function domF(d){return'<label class="fl" for="bn">Nombre de quien recibe *</label><input class="in" id="bn" maxlength="60" value="'+esc(d.n)+'"><label class="fl" for="bt">Teléfono *</label><input class="in" id="bt" type="tel" inputmode="numeric" maxlength="14" placeholder="(809) 000-0000" oninput="this.value=mk_(this.value,\'tel\')" value="'+esc(d.tel)+'"><div id="ad"><label class="fl" for="bp">Provincia *</label><select class="in" id="bp">'+['Selecciona…'].concat(LOC).map(function(x){return'<option'+(x==d.prov?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select><label class="fl" for="bs">Sector o municipio *</label><input class="in" id="bs" maxlength="80" value="'+esc(d.sec)+'"><label class="fl" for="bc">Calle y número *</label><input class="in" id="bc" maxlength="100" value="'+esc(d.calle)+'" placeholder="Calle, número, edificio o apto."><label class="fl" for="br">Punto de referencia</label><input class="in" id="br" maxlength="100" value="'+esc(d.ref)+'" placeholder="Ej.: frente al colmado, cerca del parque"></div><label class="ck"><input type="checkbox" id="bg" checked>Guardar estos datos en mi cuenta para la próxima vez.</label>'}
 function readDom(addr){var d={n:v('bn').trim(),tel:v('bt'),prov:v('bp'),sec:v('bs').trim(),calle:v('bc').trim(),ref:v('br').trim()};
@@ -595,7 +595,8 @@ mk('7','p5','p','Pedido','Ferretería Almonte',-1,[['y','Recibí el pedido, todo
 SMS(A);try{LS.setItem(key,'1')}catch(e){}}
 var MF='',MQ='',MSO=false;
 function mKind(c){if(c.k)return c.k;var x=null;try{x=jobBy(c.lid)}catch(e){}var k=x&&x.k||'';return k}
-function mKL(k){return k=='j'?'Empleo':k=='s'?'Servicio':k=='p'?'Tienda':'Mensaje'}
+function mCo(){var u=me();return!!(u&&u.activo=='co')}
+function mKL(k){return k=='j'?(mCo()?'Candidato':'Empleo'):k=='s'?'Servicio':k=='p'?'Tienda':'Mensaje'}
 function mList(){var box=document.getElementById('mlist'),u=me();if(!box||!u)return;
 var A=MS().filter(function(c){return mMine(c,u.email)&&c.msgs.length}).sort(function(a,b){return b.msgs[b.msgs.length-1].ts-a.msgs[a.msgs.length-1].ts});
 var q=MQ.trim().toLowerCase(),all=A.length;
@@ -607,9 +608,9 @@ function mFilter(k){MF=k;document.querySelectorAll('#mv .mfc').forEach(function(
 function mSearch(){MSO=!MSO;var w=document.getElementById('mq'),i=document.getElementById('mqi');if(!w)return;w.hidden=!MSO;document.getElementById('msr').classList.toggle('on',MSO);if(MSO){if(i)i.focus()}else{MQ='';if(i)i.value='';mList()}}
 function drawInbox(){var mv=document.getElementById('mv'),u=me();
 if(!u){mv.removeAttribute('data-u');mv.innerHTML='<div class="mh"><h2>Mensajes</h2></div><p class="em">Inicia sesión para ver y enviar mensajes.</p><div style="text-align:center"><button class="btn" onclick="openAuth(\'login\')">Iniciar sesión</button></div>';return}
-seedDemoChats(u);if(mv.getAttribute('data-u')==u.email&&document.getElementById('mlist')){mList();return}
-mv.setAttribute('data-u',u.email);
-var ch=[['','Todos'],['j','Empleos'],['s','Servicios'],['p','Tienda']].map(function(t){return'<button type="button" class="mfc'+(MF==t[0]?' on':'')+'" data-k="'+t[0]+'" onclick="mFilter(this.dataset.k)">'+t[1]+'</button>'}).join('');
+seedDemoChats(u);if(mv.getAttribute('data-u')==u.email+'|'+u.activo&&document.getElementById('mlist')){mList();return}
+mv.setAttribute('data-u',u.email+'|'+u.activo);
+var ch=[['','Todos'],['j',mCo()?'Candidatos':'Empleos'],['s','Servicios'],['p','Tienda']].map(function(t){return'<button type="button" class="mfc'+(MF==t[0]?' on':'')+'" data-k="'+t[0]+'" onclick="mFilter(this.dataset.k)">'+t[1]+'</button>'}).join('');
 mv.innerHTML='<div class="mh mhx"><h2>Mensajes</h2><button type="button" class="msr'+(MSO?' on':'')+'" id="msr" aria-label="Buscar en mensajes" onclick="mSearch()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>'
 +'<div class="mq" id="mq"'+(MSO?'':' hidden')+'><input class="in" id="mqi" type="search" placeholder="Buscar conversación" aria-label="Buscar conversación" autocomplete="off" value="'+esc(MQ)+'" oninput="MQ=this.value;mList()"></div>'
 +'<div class="mfs" role="tablist" aria-label="Filtrar mensajes">'+ch+'</div><div id="mlist" class="mlist"></div>';
@@ -621,14 +622,20 @@ function chat(cid){var u=me();if(!u)return openAuth('login');var A=MS(),c=A.filt
 var cv=document.getElementById('cv');cv.hidden=false;document.body.style.overflow='hidden';
 var kd=mKind(c),has=false;try{has=!!jobBy(c.lid)}catch(e){}
 cv.innerHTML='<div class="ch2"><button class="bk2" aria-label="Volver" onclick="closeChat()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="av2 k1">'+esc(ini2(mWho(c,u.email)))+'</span><div class="who2"><b>'+esc(mWho(c,u.email))+'</b><small>'+esc(mKL(kd))+' · '+esc(c.t)+'</small></div>'+(has?'<button type="button" class="vof" onclick="verOferta(\''+esc(c.lid)+'\')">Ver oferta</button>':'')+'</div>'+(c.b?'':'<p class="dn" style="margin:8px 16px 0">Esta publicación es un ejemplo de demostración; no recibirá respuesta.</p>')+'<div class="cmsgs" id="cbx"></div><form class="cin" onsubmit="event.preventDefault();sendM()"><input class="in" id="mt" maxlength="500" placeholder="Escribe un mensaje..." aria-label="Mensaje" autocomplete="off"><button class="snd" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
-drawMsgs();mbadge();var mt=document.getElementById('mt');if(mt)mt.focus()}
+drawMsgs();mbadge();cvFit();var mt=document.getElementById('mt');if(mt)mt.focus();setTimeout(cvFit,250)}
 function drawMsgs(){var u=me(),c=MS().filter(function(k){return k.id==CUR})[0],bx=document.getElementById('cbx');if(!u||!c||!bx)return;var last='',h='';
 c.msgs.forEach(function(m,i){var d=fD(m.ts);if(d!=last){h+='<div class="dsep">'+esc(d)+'</div>';last=d}h+='<div class="mb'+(m.f==u.email?' me':'')+'">'+esc(m.x)+'<span class="mt">'+new Date(m.ts).toLocaleTimeString('es-DO',{hour:'numeric',minute:'2-digit'})+(m.f==u.email?' '+tick(c,u,i):'')+'</span></div>'});
 bx.innerHTML=h||'<p class="em" style="padding:24px 0">Escribe tu primer mensaje.</p>';bx.scrollTop=bx.scrollHeight}
 function sendM(){var u=me();if(!u||!CUR)return;var mt=document.getElementById('mt'),t=mt.value.trim();if(!t)return;var A=MS(),c=A.filter(function(k){return k.id==CUR})[0];if(!c||!mMine(c,u.email))return;
 c.msgs.push({f:u.email,x:t.slice(0,500),ts:Date.now()});mRead(c,u);SMS(A);mt.value='';drawMsgs();mbadge();mt.focus()}
+/* Ajusta el chat al área visible cuando aparece el teclado, para que la cabecera (contacto) no se tape */
+function cvFit(){var cv=document.getElementById('cv');if(!cv||cv.hidden)return;var v=window.visualViewport;if(!v)return;
+cv.style.bottom='auto';cv.style.top=v.offsetTop+'px';cv.style.height=v.height+'px';
+if(v.offsetTop>0||window.scrollY>0)window.scrollTo(0,0);
+var bx=document.getElementById('cbx');if(bx)bx.scrollTop=bx.scrollHeight}
+if(window.visualViewport&&!window.__cvVV){window.__cvVV=1;window.visualViewport.addEventListener('resize',cvFit);window.visualViewport.addEventListener('scroll',cvFit)}
 function verOferta(id){closeChat();det(id)}
-function closeChat(){CUR='';var cv=document.getElementById('cv');cv.hidden=true;cv.innerHTML='';document.body.style.overflow='';mbadge()}
+function closeChat(){CUR='';var cv=document.getElementById('cv');cv.hidden=true;cv.innerHTML='';cv.style.top=cv.style.bottom=cv.style.height='';document.body.style.overflow='';mbadge()}
 window.addEventListener('storage',function(){var u=me();if(CUR&&u){var A=MS(),c=A.filter(function(k){return k.id==CUR})[0];if(c&&mRead(c,u))SMS(A);drawMsgs()}mbadge()});
 mbadge();
 (function(){var b=document.getElementById('bar'),y=window.scrollY||0;window.addEventListener('scroll',function(){var n=window.scrollY||0;if(n>y+6&&n>80)b.classList.add('hide');else if(n<y-6||n<=80)b.classList.remove('hide');y=n},{passive:true})})();
@@ -913,7 +920,7 @@ apply();
 <script id="emp-solo-ver-js">
 /* Cuenta de emprendimiento: puede ver lo publicado y publicar lo suyo, pero no agendar ni comprar */
 (function(){
-function isEmp(){var u=me();return!!(u&&u.activo=='emp')}
+function isEmp(){return false}/* emprendimiento ahora también puede agendar y comprar */
 function blocked(k){if(!isEmp())return false;soon2('Con la cuenta de emprendimiento puedes ver y publicar. Cambia a Personal para '+(k=='s'?'agendar':'comprar')+'.');return true}
 var det1=det;
 det=function(id){det1(id);var x=jobBy(id);if(!x||x.k=='j'||!isEmp())return;
@@ -3952,6 +3959,8 @@ html[data-theme] body #mv .ub{flex:none;min-width:24px;height:24px;border-radius
 html[data-theme] body #mv .em{text-align:center;color:var(--mut);padding:36px 12px}
 /* chat abierto */
 html[data-theme] body .cv{background:var(--bg)!important}
+html[data-theme] body .cv{overscroll-behavior:contain}
+html[data-theme] body .cv .ch2,html[data-theme] body .cv .cin{flex:none}
 html[data-theme] body .cv .ch2{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--bg)!important;color:var(--ink)!important;border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
 html[data-theme] body .cv .bk2{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:transparent!important;color:var(--ink)!important;padding:0}
 html[data-theme] body .cv .bk2 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
