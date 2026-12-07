@@ -1,24 +1,17 @@
 {
-  "id": "./",
   "name": "BEC: Buscar, Emprender, Contratar",
   "short_name": "BEC",
-  "description": "Empleos, servicios y tienda en un solo lugar.",
-  "lang": "es-DO",
-  "dir": "ltr",
+  "description": "Encuentra empleo, contrata servicios o haz crecer tu negocio en un solo lugar.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#080b12",
-  "theme_color": "#080b12",
-  "categories": ["business", "productivity", "shopping"],
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#0e141e",
+  "lang": "es-DO",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ],
-  "shortcuts": [
-    { "name": "Empleos",   "short_name": "Empleos",   "url": "./#/empleos",   "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Servicios", "short_name": "Servicios", "url": "./#/servicios", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Tienda",    "short_name": "Tienda",    "url": "./#/tienda",    "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
