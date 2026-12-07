@@ -403,14 +403,16 @@ async function vAud(){
 
 /* ---------- Acciones (el servidor las registra solo en admin_audit) ---------- */
 async function upd(t,id,v,arr,draw){
-  var r=await c.from(t).update(v).eq('id',id);
+  var r=await c.from(t).update(v).eq('id',id).select('id');
   if(r.error)return toast('No se pudo guardar');
+  if(!r.data||!r.data.length)return toast('No se aplicó el cambio. Vuelve a iniciar sesión como administrador.');
   var x=arr.filter(function(y){return String(y.id)===String(id)})[0];if(x)Object.assign(x,v);
   draw();toast('Listo');
 }
 async function rem(t,id,arr,draw){
-  var r=await c.from(t).delete().eq('id',id);
+  var r=await c.from(t).delete().eq('id',id).select('id');
   if(r.error)return toast('No se pudo eliminar');
+  if(!r.data||!r.data.length)return toast('No se aplicó el cambio. Vuelve a iniciar sesión como administrador.');
   for(var i=0;i<arr.length;i++)if(String(arr[i].id)===String(id)){arr.splice(i,1);break}
   draw();toast('Eliminado');
 }
