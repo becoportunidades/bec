@@ -173,16 +173,37 @@
   });
 })();
 
-/* ===== Sin sesión (explorar sin cuenta o sin conexión): ocultar Publicar ===== */
+/* ===== Sin sesión (explorar sin cuenta): ocultar Publicar ===== */
 (function () {
   "use strict";
-  var H = document.documentElement, intentos = 0;
-  H.classList.add("sin-sesion");               // oculto hasta confirmar que hay sesión
-  function marcar(s) { H.classList.toggle("sin-sesion", !(s && s.user)); }
-  (function conectar() {
-    var sb = window.BECSB && window.BECSB.ok && window.BECSB.c;
-    if (!sb) { if (intentos++ < 60) setTimeout(conectar, 500); return; }
-    sb.auth.onAuthStateChange(function (_e, s) { marcar(s); });
-    sb.auth.getSession().then(function (r) { marcar(r.data && r.data.session); }, function () {});
-  })();
+  var d = document, H = d.documentElement;
+  function revisar() {
+    var u = null;
+    try { u = me(); } catch (e) {}
+    H.classList.toggle("sin-sesion", !u);
+  }
+  function luego() { setTimeout(revisar, 0); }
+  window.addEventListener("hashchange", luego);
+  window.addEventListener("storage", luego);
+  d.addEventListener("click", luego);
+  var au = d.getElementById("au");              // se redibuja al entrar o salir
+  if (au) new MutationObserver(revisar).observe(au, { childList: true, subtree: true });
+  revisar();
+})();
+
+/* ===== Filtros: la fila no vuelve al inicio al elegir uno ===== */
+(function () {
+  "use strict";
+  var original = window.drawV;
+  if (typeof original !== "function") return;
+  window.drawV = function () {
+    var fila = document.querySelector("#vw .chips");
+    var titulo = document.querySelector("#vw .vh h2");
+    var x = fila ? fila.scrollLeft : 0, antes = titulo && titulo.textContent;
+    var r = original.apply(this, arguments);
+    var nueva = document.querySelector("#vw .chips");
+    var ahora = document.querySelector("#vw .vh h2");
+    if (nueva && ahora && ahora.textContent === antes) nueva.scrollLeft = x;   // solo en la misma pestaña
+    return r;
+  };
 })();
