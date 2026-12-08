@@ -1,29 +1,32 @@
 /* ===== Pantallas completas =====
-   La publicación (det), Favoritos (myFav), Carrito (myCart) y Agendados (myOrd)
-   se abren como pantalla completa en lugar de la ventana que sube desde abajo.
+   Todo lo que antes se abría como ventana (publicaciones, favoritos, carrito,
+   agendados, formularios de compra, de agendar, de postularse, avisos…) ahora
+   se abre como pantalla completa.
    - Arriba: botón para volver a la izquierda y el título en el centro.
    - El botón "atrás" del teléfono o del navegador vuelve a la pantalla anterior
-     (por ejemplo, de una publicación a Favoritos) y luego cierra.
-   - Si se cambia de pestaña con el menú, la pantalla se cierra sola. */
+     (por ejemplo, del formulario de compra a la publicación) y luego cierra.
+   - Si se cambia de pestaña con el menú de abajo, la pantalla se cierra sola. */
 (function () {
   "use strict";
   var ov = document.getElementById("ov"), sh = document.getElementById("sht");
   if (!ov || !sh) return;
 
   var TIPO = { j: "Empleo", s: "Servicio", p: "Producto" };
-  var pila = [];          // [{id, clave, nombre, args}]
-  var nid = 0, interno = false, pendiente = 0;
+  var NOMBRES = { myFav: "Mis favoritos", myCart: "Mi carrito", myOrd: "Agendados" };
+  var pila = [];            // [{id, clave, nombre?, args?, html?, scroll}]
+  var nid = 0, interno = false, cerrando = false, llamador = null;
   var fns = {};
 
-  function titulo(nombre, args) {
-    if (nombre === "det") {
+  /* ---------- barra superior ---------- */
+  function titulo() {
+    if (llamador && llamador.nombre === "det") {
       var a = null;
-      try { a = jobBy(args[0]); } catch (e) {}
+      try { a = jobBy(llamador.args[0]); } catch (e) {}
       return (a && TIPO[a.k]) || "Publicación";
     }
-    var h = sh.querySelector(":scope > h3");
-    if (h) { h.classList.add("pg-h"); return h.textContent.trim(); }
-    return { myFav: "Mis favoritos", myCart: "Mi carrito", myOrd: "Agendados" }[nombre] || "";
+    var h = sh.querySelector(":scope > h3, :scope > h2");
+    if (h) { h.classList.add("pg-h"); return h.textContent.replace(/\s+/g, " ").trim(); }
+    return (llamador && NOMBRES[llamador.nombre]) || "";
   }
 
   function barra(txt) {
@@ -31,92 +34,124 @@
     if (!b) {
       b = document.createElement("div");
       b.className = "pgbar";
-      b.innerHTML = '<button type="button" class="pgbk" aria-label="Volver"><svg class="i" aria-hidden="true" style="transform:rotate(180deg)"><use href="#ar"/></svg></button><b></b>';
-      b.querySelector(".pgbk").addEventListener("click", function () { history.back(); });
+      b.innerHTML = '<button type="button" class="pgbk" aria-label="Volver" onclick="history.back()"><svg class="i" aria-hidden="true" style="transform:rotate(180deg)"><use href="#ar"/></svg></button><b></b>';
       sh.insertBefore(b, sh.firstChild);
     }
     b.querySelector("b").textContent = txt;
   }
 
-  function aplicar(nombre, args) {
-    if (!ov.classList.contains("on")) return false;
+  function activar() {
     ov.classList.add("pg");
     document.documentElement.classList.add("pg-on");
-    barra(titulo(nombre, args));
-    return true;
   }
-
   function quitar() {
     ov.classList.remove("pg");
     document.documentElement.classList.remove("pg-on");
   }
 
-  function envolver(nombre, claveDe) {
+  /* ---------- open_: toda ventana se vuelve pantalla ---------- */
+  var oOrig = window.open_;
+  if (typeof oOrig !== "function") return;
+
+  window.open_ = function () {
+    var top = pila[pila.length - 1];
+    if (top && !interno && ov.classList.contains("on")) {
+      top.html = sh.innerHTML;          // guardar cómo estaba, para volver
+      top.scroll = sh.scrollTop;
+    }
+    var r = oOrig.apply(this, arguments);
+    activar();
+    var t = titulo();
+    barra(t);
+    if (interno) return r;
+
+    var clave = llamador
+      ? (llamador.nombre === "det" ? "det:" + llamador.args[0] : llamador.nombre)
+      : "h:" + t;
+
+    if (top && top.clave === clave && !cerrando) {
+      // La misma pantalla se volvió a dibujar (cambio de pestaña interna, quitar un artículo…)
+      if (llamador) { top.nombre = llamador.nombre; top.args = llamador.args; }
+      top.html = null;
+      sh.scrollTop = top.scroll || 0;
+    } else {
+      cerrando = false;                  // se cerró una y se abrió otra enseguida: se apila encima
+      var e = { id: ++nid, clave: clave, scroll: 0 };
+      if (llamador) { e.nombre = llamador.nombre; e.args = llamador.args; }
+      pila.push(e);
+      try { history.pushState({ becpg: e.id }, "", location.href); } catch (x) {}
+      sh.scrollTop = 0;
+    }
+    return r;
+  };
+
+  /* ---------- pantallas que se vuelven a dibujar con datos frescos al regresar ---------- */
+  function envolver(nombre) {
     var f = window[nombre];
     if (typeof f !== "function") return;
     fns[nombre] = f;
     window[nombre] = function () {
-      var args = [].slice.call(arguments);
-      var antesArriba = sh.scrollTop;
-      var r = f.apply(this, args);
-      if (interno) { aplicar(nombre, args); return r; }
-      if (!aplicar(nombre, args)) return r;   // no abrió nada (p. ej. pidió iniciar sesión)
-      var clave = claveDe(args), top = pila[pila.length - 1];
-      if (top && top.clave === clave) {
-        // Misma pantalla re-dibujada (cambiar de pestaña interna, quitar un artículo…)
-        top.args = args;
-        sh.scrollTop = antesArriba;
-      } else {
-        if (pendiente) pendiente = 0;      // se abrió otra pantalla justo después de cerrar
-        var e = { id: ++nid, clave: clave, nombre: nombre, args: args };
-        pila.push(e);
-        try { history.pushState({ becpg: e.id }, "", location.href); } catch (x) {}
-        sh.scrollTop = 0;
-      }
-      return r;
+      var antes = llamador;
+      llamador = { nombre: nombre, args: [].slice.call(arguments) };
+      try {
+        var r = f.apply(this, arguments);
+        if (ov.classList.contains("on") && ov.classList.contains("pg")) barra(titulo());
+        return r;
+      } finally { llamador = antes; }
     };
   }
+  ["det", "myFav", "myCart", "myOrd"].forEach(envolver);
 
-  envolver("det", function (a) { return "det:" + a[0]; });
-  envolver("myFav", function () { return "fav"; });
-  envolver("myCart", function () { return "cart"; });
-  envolver("myOrd", function () { return "agenda"; });
-
-  // cl() cierra la ventana: si había pantallas completas, limpia su historial
+  /* ---------- cerrar ---------- */
   var clOrig = window.cl;
-  if (typeof clOrig === "function") {
-    window.cl = function () {
-      var r = clOrig.apply(this, arguments);
-      quitar();
-      if (!interno && pila.length) {
+  window.cl = function () {
+    var top = pila[pila.length - 1];
+    if (top && !interno && ov.classList.contains("on")) { top.html = sh.innerHTML; top.scroll = sh.scrollTop; }
+    var r = clOrig.apply(this, arguments);
+    quitar();
+    if (!interno && pila.length) {
+      cerrando = true;
+      setTimeout(function () {
+        if (!cerrando) return;           // se abrió otra pantalla justo después: se conserva el historial
+        cerrando = false;
+        if (ov.classList.contains("on")) return;
         var n = pila.length;
         pila = [];
-        pendiente = n;
-        setTimeout(function () {
-          // Solo retrocede si no se abrió otra cosa (un formulario, otra pantalla)
-          if (pendiente && !ov.classList.contains("on")) {
-            interno = true;
-            try { history.go(-pendiente); } catch (x) {}
-            setTimeout(function () { interno = false; }, 400);
-          }
-          pendiente = 0;
-        }, 0);
-      }
-      return r;
-    };
+        interno = true;
+        try { history.go(-n); } catch (x) {}
+        setTimeout(function () { interno = false; }, 400);
+      }, 0);
+    }
+    return r;
+  };
+
+  function cerrarTodo() {
+    pila = [];
+    cerrando = false;
+    interno = true;
+    try { clOrig(); } finally { interno = false; }
+    quitar();
   }
 
-  // Si se abre una ventana normal encima (sin pasar por las funciones de arriba), no queda en modo pantalla
-  var oOrig = window.open_;
-  if (typeof oOrig === "function") {
-    window.open_ = function () { quitar(); return oOrig.apply(this, arguments); };
-  }
-
+  /* ---------- volver ---------- */
   function mostrar(e) {
     interno = true;
-    try { fns[e.nombre].apply(window, e.args); aplicar(e.nombre, e.args); }
-    finally { interno = false; }
-    sh.scrollTop = 0;
+    try {
+      if (e.nombre && fns[e.nombre]) {
+        llamador = { nombre: e.nombre, args: e.args };
+        try { fns[e.nombre].apply(window, e.args); } finally { llamador = null; }
+      } else if (e.html) {
+        sh.innerHTML = e.html;
+        ov.classList.add("on");
+      } else {
+        interno = false;
+        pila.pop();
+        history.back();
+        return;
+      }
+      activar();
+    } finally { interno = false; }
+    sh.scrollTop = e.scroll || 0;
   }
 
   window.addEventListener("popstate", function (ev) {
@@ -127,19 +162,11 @@
       pila = pila.slice(0, i + 1);
       mostrar(pila[i]);
     } else if (pila.length) {
-      pila = [];
-      interno = true;
-      try { clOrig(); } finally { interno = false; }
-      quitar();
+      cerrarTodo();
     }
   });
 
-  // Cambiar de pestaña con el menú cierra la pantalla completa
   window.addEventListener("hashchange", function () {
-    if (!pila.length) return;
-    pila = [];
-    interno = true;
-    try { clOrig(); } finally { interno = false; }
-    quitar();
+    if (pila.length) cerrarTodo();
   });
 })();
