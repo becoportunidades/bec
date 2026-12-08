@@ -160,3 +160,11 @@ html[data-theme] body #ov.pg .sheet a:not(.btn){color:var(--ink)!important;-webk
 html body.rt :is(#hom,#vw,#vl){animation:none!important}
 html body .sk-rev.feat>*{animation:none!important}
 html body #ov.pg,html body #ov.pg .sheet{animation:none!important}
+
+/* ===== arreglo-filtros: no se encogen ni saltan al tocarlos ===== */
+html[data-theme] body :is(.chips,.mfs)>*{flex:0 0 auto!important;white-space:nowrap}
+html[data-theme] body :is(.chips>*,.mfs>*,.chp):not(#_):not(#__),
+html[data-theme] body :is(.chips>*,.mfs>*,.chp):not(#_):not(#__):is(:hover,:active,.on){transform:none!important;animation:none!important;filter:none!important;transition:background-color .15s,color .15s,border-color .15s!important;-webkit-tap-highlight-color:transparent}
+
+/* ===== arreglo-invitado: sin sesión no se muestra Publicar ===== */
+html.sin-sesion #fbPlus,html.sin-sesion .dtp{display:none!important}
