@@ -81,6 +81,7 @@
       pila.push(e);
       try { history.pushState({ becpg: e.id }, "", location.href); } catch (x) {}
       sh.scrollTop = 0;
+      if (window.becAnimPantalla) window.becAnimPantalla("adelante");
     }
     return r;
   };
@@ -152,6 +153,7 @@
       activar();
     } finally { interno = false; }
     sh.scrollTop = e.scroll || 0;
+    if (window.becAnimPantalla) window.becAnimPantalla("atras");
   }
 
   window.addEventListener("popstate", function (ev) {
