@@ -1,0 +1,6 @@
+/* ===== módulo: bec-pub ===== */
+(function(){function ap(){var e=null;try{e=me()}catch(x){}document.documentElement.classList.toggle("acct-personal",!!(e&&e.activo=="personal"))}var r=window.render;typeof r=="function"&&(window.render=function(){var v=r.apply(this,arguments);return ap(),v});window.addEventListener("hashchange",ap),setInterval(ap,1500),ap()})();
+;
+/* ===== módulo: bec-ajustes ===== */
+(function(){var K="bec_theme2";function yo(){try{return me()}catch(e){return null}}function cur(){try{return localStorage.getItem(K)||"dark"}catch(e){return"dark"}}function ck(){try{document.cookie=K+"="+cur()+";max-age=31536000;path=/;SameSite=Lax"}catch(e){}}function guardar(){ck();var m=yo();if(!m||m.tema===cur())return;try{var a=U(),o=a[m.email];if(!o)return;o.tema=cur();SU(a);localStorage.setItem("bec_sb_dirty",m.email)}catch(e){}}function aplicar(){var m=yo();if(!m)return;if(!m.tema){guardar();return}if(m.tema!==cur()&&typeof setThemePref=="function")setThemePref(m.tema)}["setThemePref","setTheme"].forEach(function(n){var f=window[n];if(typeof f!="function")return;window[n]=function(){var r=f.apply(this,arguments);guardar();return r}});ck(),aplicar(),setInterval(aplicar,2e3),window.addEventListener("hashchange",aplicar)})();
+;
