@@ -168,3 +168,15 @@ html[data-theme] body :is(.chips>*,.mfs>*,.chp):not(#_):not(#__):is(:hover,:acti
 
 /* ===== arreglo-invitado: sin sesión no se muestra Publicar ===== */
 html.sin-sesion #fbPlus,html.sin-sesion .dtp{display:none!important}
+
+/* ===== Foto de la publicación completa en computadora (sin recortar) ===== */
+@media(min-width:900px){
+  html body #ov.pg .sheet.det-sheet:not(.det-noimg)>img:first-of-type,
+  html body .ov .sheet.det-sheet:not(.det-noimg)>img:first-of-type{
+    aspect-ratio:auto !important;
+    height:auto !important;
+    max-height:calc(100vh - 100px) !important;
+    object-fit:contain !important;
+    background:var(--surf2,rgba(128,140,160,.12));
+  }
+}
