@@ -172,3 +172,17 @@
     if (pila.length) cerrarTodo();
   });
 })();
+
+/* ===== Sin sesión (explorar sin cuenta o sin conexión): ocultar Publicar ===== */
+(function () {
+  "use strict";
+  var H = document.documentElement, intentos = 0;
+  H.classList.add("sin-sesion");               // oculto hasta confirmar que hay sesión
+  function marcar(s) { H.classList.toggle("sin-sesion", !(s && s.user)); }
+  (function conectar() {
+    var sb = window.BECSB && window.BECSB.ok && window.BECSB.c;
+    if (!sb) { if (intentos++ < 60) setTimeout(conectar, 500); return; }
+    sb.auth.onAuthStateChange(function (_e, s) { marcar(s); });
+    sb.auth.getSession().then(function (r) { marcar(r.data && r.data.session); }, function () {});
+  })();
+})();
