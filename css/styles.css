@@ -153,3 +153,10 @@ html[data-theme=dark] body #ov.pg .sheet :is(.btn.o,.btn.o2):hover{background:#1
 html[data-theme] body #ov.pg .sheet :is(.pg,.pcd-p,.hv-pm,.hv-ok,.mck,.chip,.mine,.eye,.nxt b,.ff:focus-within>.fl){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
 html[data-theme] body #ov.pg .sheet .pg{font-weight:800}
 html[data-theme] body #ov.pg .sheet a:not(.btn){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
+/* ===== Animaciones: se quitan las que se encimaban al cambiar de pestaña =====
+   (la barrita de arriba, el rebote de la vista y la entrada después del esqueleto).
+   Ahora las transiciones las hace js/animaciones.js */
+#tbar{display:none!important}
+html body.rt :is(#hom,#vw,#vl){animation:none!important}
+html body .sk-rev.feat>*{animation:none!important}
+html body #ov.pg,html body #ov.pg .sheet{animation:none!important}
