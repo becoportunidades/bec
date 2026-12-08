@@ -144,3 +144,12 @@ html[data-theme=dark] #ov.pg .pgbk{background:#0c111a;color:#eaeef6}
 @media(prefers-reduced-motion:reduce){html body #ov.pg .sheet{animation:none}}
 html.lite body #ov.pg .sheet{animation:none}
 @media(min-width:900px){html body #ov.pg .sheet.det-sheet:not(.det-noimg)>.pgbar{grid-row:1}html body #ov.pg .sheet.det-sheet:not(.det-noimg)>img:first-of-type{grid-row:2/span 60}}
+/* Menos verde dentro de las pantallas completas: el texto va en el color normal
+   y el verde queda solo en el botón principal de cada pantalla */
+html[data-theme] body #ov.pg .sheet{--bl:var(--ink);--pu:var(--ink);--hb:var(--ink);--t-blue:var(--ink);--t-blue-hi:var(--ink)}
+html[data-theme] body #ov.pg .sheet :is(.btn.o,.btn.o2){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border:1.5px solid #c5d1e5!important;background:transparent!important}
+html[data-theme=dark] body #ov.pg .sheet :is(.btn.o,.btn.o2){border-color:#2c3a52!important}
+html[data-theme=dark] body #ov.pg .sheet :is(.btn.o,.btn.o2):hover{background:#182336!important}
+html[data-theme] body #ov.pg .sheet :is(.pg,.pcd-p,.hv-pm,.hv-ok,.mck,.chip,.mine,.eye,.nxt b,.ff:focus-within>.fl){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+html[data-theme] body #ov.pg .sheet .pg{font-weight:800}
+html[data-theme] body #ov.pg .sheet a:not(.btn){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
