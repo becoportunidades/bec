@@ -1,17 +1,79 @@
 {
+  "id": "/bec/",
   "name": "BEC: Buscar, Emprender, Contratar",
   "short_name": "BEC",
-  "description": "Encuentra empleo, contrata servicios o haz crecer tu negocio en un solo lugar.",
-  "start_url": "./",
+  "description": "Empleos, servicios y tienda en un solo lugar.",
+  "lang": "es-DO",
+  "dir": "ltr",
+  "start_url": "./?source=app",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#0e141e",
-  "lang": "es-DO",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": [
+    "business",
+    "shopping",
+    "productivity"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Empleos",
+      "url": "./#/empleos",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Servicios",
+      "url": "./#/servicios",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tienda",
+      "url": "./#/tienda",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mensajes",
+      "url": "./#/mensajes",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
