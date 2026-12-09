@@ -212,3 +212,32 @@ html[data-theme=light] body :is(.in,input.in,select.in,textarea.in):focus{border
 html body :is(.pcd,.hc,.fc,.lc){border-radius:22px}
 html[data-theme=light] body :is(.pcd,.hc,.fc,.lc){background:#fff;border:1px solid #e8eeeb;box-shadow:0 8px 24px rgba(16,22,20,.06)}
 html[data-theme=light] body #ov.pg .sheet.det-sheet:not(.det-noimg)>img:first-of-type{box-shadow:0 12px 32px rgba(16,22,20,.14)}
+
+/* Menú inferior: el ícono activo va en verde, con fondo verde muy suave */
+html[data-theme=light] body #bar a:not(.on):not(#_):not(#__){color:#4b5a55!important}
+html[data-theme=light] body #bar a.on:not(#_):not(#__),html[data-theme=light] body #bar a.on:not(#_):not(#__) :is(svg,span,use){color:#1a563a!important}
+html[data-theme=light] body #bar a.on:not(#_):not(#__) use.f{fill:#1a563a!important;stroke:#1a563a!important}
+html[data-theme=light] body #bar a.on:not(#_):not(#__)::after{background:#e3f0ea!important}
+html[data-theme=light] body #bar a.on:not(#_):not(#__)::before{background:#1a563a!important}
+html[data-theme=light] body #bar a .bd,html[data-theme=light] body #bar a.on .bd{border-color:#fff}
+
+
+/* ===== modo-app: cuando BEC está instalada deja de parecer una página web =====
+   (html.is-app lo pone un script de index.html al abrirse instalada) */
+button,a,summary,label,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+img{-webkit-user-drag:none}
+html.is-app,html.is-app body{overscroll-behavior-y:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+html.is-app body{-webkit-user-select:none;user-select:none}
+html.is-app :is(input,textarea,select,[contenteditable=true],.in){-webkit-user-select:text;user-select:text}
+html.is-app a{-webkit-user-drag:none}
+
+/* Pantalla de carga propia */
+#splash{display:none}
+html.is-app #splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#ffffff;color:#101614;transition:opacity .4s ease,visibility .4s}
+html.is-app #splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 32px rgba(26,86,58,.22)}
+html.is-app #splash b{font-size:34px;font-weight:800;letter-spacing:-.02em;color:#1a563a;margin-top:6px}
+html.is-app #splash small{font-size:14px;font-weight:600;color:#5f6f69;letter-spacing:.01em}
+html.is-app #splash.out{opacity:0;visibility:hidden;pointer-events:none}
+html[data-theme=dark].is-app #splash{background:#0a0d0c;color:#f2f5f3}
+html[data-theme=dark].is-app #splash b{color:#4db887}
+@media(prefers-reduced-motion:reduce){html.is-app #splash{transition:none}}
