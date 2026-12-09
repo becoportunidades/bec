@@ -169,14 +169,18 @@ html[data-theme] body :is(.chips>*,.mfs>*,.chp):not(#_):not(#__):is(:hover,:acti
 /* ===== arreglo-invitado: sin sesión no se muestra Publicar ===== */
 html.sin-sesion #fbPlus,html.sin-sesion .dtp{display:none!important}
 
-/* ===== Foto de la publicación completa en computadora (sin recortar) ===== */
+/* ===== publicacion-pc: en computadora la publicación aprovecha toda la pantalla =====
+   Más ancha, la foto ocupa el alto disponible y siempre se ve completa (sin recortes),
+   sobre un panel que rellena los lados si la foto es vertical u horizontal. */
 @media(min-width:900px){
-  html body #ov.pg .sheet.det-sheet:not(.det-noimg)>img:first-of-type,
-  html body .ov .sheet.det-sheet:not(.det-noimg)>img:first-of-type{
-    aspect-ratio:auto !important;
-    height:auto !important;
-    max-height:calc(100vh - 100px) !important;
-    object-fit:contain !important;
-    background:var(--surf2,rgba(128,140,160,.12));
-  }
+html body #ov.pg .sheet.det-sheet{--px:max(24px,calc((100% - 1240px)/2))}
+html body #ov.pg .sheet.det-sheet:not(.det-noimg){grid-template-columns:minmax(0,1.15fr) minmax(360px,1fr);column-gap:40px}
+html body #ov.pg .sheet.det-sheet:not(.det-noimg)>img:first-of-type{
+aspect-ratio:auto!important;width:100%!important;
+height:min(calc(100vh - 112px),680px)!important;max-height:none!important;
+object-fit:contain!important;object-position:center!important;
+background:#eef2f7;border-radius:20px!important;top:72px}
+html[data-theme=dark] body #ov.pg .sheet.det-sheet:not(.det-noimg)>img:first-of-type{background:#0c111a}
+html body #ov.pg .sheet.det-sheet:not(.det-noimg)>h3{font-size:32px;margin-top:4px}
+html body #ov.pg .sheet.det-sheet.det-noimg{--px:max(24px,calc((100% - 760px)/2))}
 }
