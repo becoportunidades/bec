@@ -464,3 +464,48 @@ html[data-theme] body #bar#bar#bar#bar.hide{
   box-shadow:none!important;border-color:transparent!important;background:transparent!important;
   transition:transform .35s cubic-bezier(.32,.72,0,1),opacity .2s ease,visibility 0s linear .35s!important}
 }
+
+/* ===== arreglo-favoritos: pestañas Empleos / Servicios / Productos (celular) =====
+   El número de cada pestaña ya no se tapa y no aparece la barra deslizante. */
+html[data-theme] body .fvt{display:flex;flex-wrap:nowrap;gap:2px;margin:12px 0 10px;padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+html[data-theme] body .fvt::-webkit-scrollbar{display:none;width:0;height:0}
+html[data-theme] body .fvt .fvb{flex:1 1 auto;min-width:0;padding:9px 10px;font-size:13.5px;line-height:1.2;white-space:nowrap;text-align:center;overflow:visible;text-overflow:clip}
+html[data-theme] body .fvt .fvb span{display:inline;margin-left:3px;opacity:.7;font-weight:700;overflow:visible}
+@media(max-width:420px){
+html[data-theme] body .fvt .fvb{padding:8px 7px;font-size:12.5px}
+html[data-theme] body .fvt .fvb span{margin-left:2px}
+}
+
+/* ===== tarjetas-y-carrito exactos a la referencia =====
+   Tarjeta: foto redondeada, calificación en píldora arriba a la izquierda,
+   corazón blanco arriba a la derecha, nombre y precio abajo y botón + negro.
+   Carrito: tarjetas grises, botones − / + redondos, total grande. */
+html[data-theme] body .pcd.pcd.pcd.pcd{position:relative;padding:10px 10px 16px!important;border-radius:30px!important}
+html[data-theme] body .pcd.pcd.pcd.pcd .pcd-i{overflow:visible!important;aspect-ratio:1/1;border-radius:22px!important}
+html[data-theme] body .pcd .pcd-i :is(img,.pcd-auto){border-radius:22px}
+html[data-theme] body .pcd.pcd.pcd .pcd-n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;font-size:14px;font-weight:700;line-height:20px;margin:12px 56px 0 8px!important}
+html[data-theme] body .pcd.pcd.pcd .pcd-p{font-size:20px;line-height:26px;font-weight:800;letter-spacing:-.4px;margin:0 56px 0 8px!important}
+html[data-theme] body .pcd.pcd.pcd .pcd-s{display:none}
+html[data-theme] body .pcd.pcd.pcd .pcd-r{position:absolute!important;left:20px;top:20px;margin:0!important;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.94);color:#111111!important;-webkit-text-fill-color:#111111!important;font-size:12.5px;font-weight:700;z-index:3}
+html[data-theme] body .pcd.pcd.pcd .pcd-r *{color:#111111!important;-webkit-text-fill-color:#111111!important}
+html[data-theme] body .pcd .pcd-bd{top:auto!important;bottom:10px;left:10px}
+html[data-theme] body .pcd .pcd-no{top:58px;right:10px;left:auto;bottom:auto}
+html[data-theme] body .pcd .pcd-ht{top:10px;right:10px}
+html[data-theme] body .pcd .pcd-ad{right:2px;bottom:-56px;width:44px;height:44px;z-index:4}
+
+/* Carrito */
+html[data-theme] body .cri{border-radius:30px!important;padding:12px!important;gap:14px}
+html[data-theme] body .crim{width:104px;height:104px;border-radius:20px;overflow:hidden}
+html[data-theme] body .crb{min-width:0}
+html[data-theme] body .crt{font-size:17px;font-weight:700;line-height:1.25}
+html[data-theme] body .crp{font-size:20px;font-weight:800;letter-spacing:-.4px}
+html[data-theme] body .crx{width:32px;height:32px;margin:-6px -6px 0 0;display:grid;place-items:center;color:var(--ink)}
+html[data-theme] body .crx svg{display:none}
+html[data-theme] body .crx::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E");mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E")}
+html[data-theme] body .crq{gap:12px}
+html[data-theme] body .crq button{width:36px;height:36px;font-size:19px}
+html[data-theme] body .crq span{min-width:14px;font-size:15px;font-weight:600}
+html[data-theme] body .crsum{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:20px 4px 6px;border-top:1px solid var(--line)}
+html[data-theme] body .crsum>:first-child{font-size:24px;font-weight:700;color:var(--ink)}
+html[data-theme] body .crsum b{font-size:36px;font-weight:800;letter-spacing:-1px}
+html[data-theme] body .crbuy{min-height:44px;padding:0 22px;font-size:14px}
