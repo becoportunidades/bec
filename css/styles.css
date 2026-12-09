@@ -182,3 +182,33 @@ border-radius:32px!important;top:72px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 html body #ov.pg .sheet.det-sheet:not(.det-noimg)>h3{font-size:32px;margin-top:4px}
 html body #ov.pg .sheet.det-sheet.det-noimg{--px:max(24px,calc((100% - 760px)/2))}
 }
+
+/* ===== estilo-verde-bosque: verde profundo, fondo blanco, letra y botones redondeados =====
+   Verde de referencia #1a563a. En modo claro todo es blanco con acentos verdes;
+   en modo oscuro se usa el mismo verde en un tono más claro para que se lea. */
+html[data-theme=light]{--bg:#ffffff;--surf:#ffffff;--surf2:#f3f6f5;--line:#e4eae8;--ink:#101614;--mut:#5f6f69;--ac:#1a563a;--em:#1a563a;--on:#ffffff;
+--nv:#101614;--char:#101614;--mu:#5f6f69;--bd:#e4eae8;--bl:#1a563a;--hb:#1a563a;--pu:#1a563a;--gr:#5f6f69;
+--t-bg:#ffffff;--t-surf:#ffffff;--t-surf2:#f3f6f5;--t-line:#e4eae8;--t-blue:#1a563a;--t-blue-hi:#1f6a47;--t-price:#1a563a;--t-head:#101614;--t-sub:#4b5a55;--t-ph:#7d8c86;--ring:rgba(26,86,58,.25)}
+html[data-theme=dark]{--ac:#4db887;--em:#4db887;--on:#04140a;--ring:rgba(77,184,135,.3)}
+html[data-theme=light],html[data-theme=light] body{background:#ffffff!important}
+:where(a,button,input,select,textarea):focus-visible{outline-color:var(--ac)}
+html[data-theme=light] body .hv-tag.k1,html[data-theme=light] body .pcd .pcd-ty.pcd-tyj{background:#e3f0ea!important;color:#1a563a!important}
+html[data-theme=dark] body .hv-tag.k1,html[data-theme=dark] body .pcd .pcd-ty.pcd-tyj{background:var(--ac)!important;color:#04140a!important}
+
+/* Letra: Plus Jakarta Sans, limpia y redondeada */
+html body,html body :is(button,input,select,textarea,h1,h2,h3,h4,.btn){font-family:"Plus Jakarta Sans",Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
+html body :is(h1,h2,h3){font-weight:800;letter-spacing:-.02em}
+
+/* Botones redondeados: principal sólido verde, secundario con borde suave */
+html body .btn{border-radius:999px;min-height:48px;padding:13px 26px;font-weight:700;letter-spacing:-.005em}
+html[data-theme=light] body .btn:not(.o):not(.o2){background:var(--ac);color:#fff;box-shadow:0 6px 16px rgba(26,86,58,.22)}
+html[data-theme=light] body #ov.pg .sheet :is(.btn.o,.btn.o2){border:1.5px solid #d5ded9!important;background:#fff!important;color:var(--ink)!important}
+html[data-theme=light] body #ov.pg .sheet :is(.btn.o,.btn.o2):hover{background:#f3f6f5!important}
+
+/* Campos y tarjetas con esquinas suaves */
+html body :is(.in,input.in,select.in,textarea.in){border-radius:14px}
+html[data-theme=light] body :is(.in,input.in,select.in,textarea.in){background:#fff;border:1.5px solid #dfe7e3}
+html[data-theme=light] body :is(.in,input.in,select.in,textarea.in):focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ring)}
+html body :is(.pcd,.hc,.fc,.lc){border-radius:22px}
+html[data-theme=light] body :is(.pcd,.hc,.fc,.lc){background:#fff;border:1px solid #e8eeeb;box-shadow:0 8px 24px rgba(16,22,20,.06)}
+html[data-theme=light] body #ov.pg .sheet.det-sheet:not(.det-noimg)>img:first-of-type{box-shadow:0 12px 32px rgba(16,22,20,.14)}
