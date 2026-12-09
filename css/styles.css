@@ -418,3 +418,49 @@ html[data-theme=dark].is-app #splash b{color:#f5f5f5}
 .tdb p{margin:0;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.75)}
 html[data-theme] body .tdb .btn{background:#ffffff!important;color:#111111!important;-webkit-text-fill-color:#111111!important;min-height:42px;padding:0 20px;margin-top:8px;font-size:14px}
 html[data-theme=dark] body .tdb{background:#242424}
+
+/* ===== Botones: contraste (claro = fondo negro/letra blanca, oscuro = invertido) ===== */
+html[data-theme=light] body .btn:not(.o):not(.o2):not([disabled]):not(.dis),
+html[data-theme=light] body .sb .btn,
+html[data-theme=light] body .sheet .btn.bwa,
+html[data-theme=light] body .lb,
+html[data-theme=light] body .pcd-ad,
+html[data-theme=light] body .snd{
+  background:#111111!important;background-image:none!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  border:1px solid #111111!important;box-shadow:none!important}
+html[data-theme=dark] body .btn:not(.o):not(.o2):not([disabled]):not(.dis),
+html[data-theme=dark] body .sb .btn,
+html[data-theme=dark] body .sheet .btn.bwa,
+html[data-theme=dark] body .lb,
+html[data-theme=dark] body .pcd-ad,
+html[data-theme=dark] body .snd{
+  background:#ffffff!important;background-image:none!important;
+  color:#111111!important;-webkit-text-fill-color:#111111!important;
+  border:1px solid #ffffff!important;box-shadow:none!important}
+html[data-theme] body :is(.btn,.pcd-ad,.snd,.lb) svg{color:inherit!important;stroke:currentColor!important}
+/* botones secundarios en el detalle: borde y letra bien visibles */
+html[data-theme=light] body .det-sheet .btn.o{background:transparent!important;color:#111111!important;-webkit-text-fill-color:#111111!important;border:1.5px solid #111111!important}
+html[data-theme=dark] body .det-sheet .btn.o{background:transparent!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;border:1.5px solid #ffffff!important}
+/* el banner oscuro de la Tienda conserva su botón claro */
+html[data-theme] body .tdb .btn:not(#_):not(#__){background:#ffffff!important;color:#111111!important;-webkit-text-fill-color:#111111!important;border:0!important}
+
+/* ===== Menú inferior (celular): nombres en cada pestaña y sin "estela" al ocultarse ===== */
+@media(max-width:899px){
+html[data-theme] body #bar#bar#bar#bar{transition:transform .35s cubic-bezier(.32,.72,0,1),opacity .25s ease,visibility 0s linear 0s!important}
+html[data-theme] body #bar#bar#bar#bar a{height:58px!important;gap:2px!important}
+html[data-theme] body #bar#bar#bar#bar a svg.i{width:24px!important;height:24px!important}
+html[data-theme] body #bar#bar#bar#bar a span:not(.ind):not(.tip):not(.bd),
+html[data-theme] body #bar#bar#bar#bar a.on span:not(.ind):not(.tip):not(.bd){
+  display:block!important;visibility:visible!important;opacity:1!important;
+  max-width:100%!important;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:10.5px!important;font-weight:600!important;line-height:1.1!important}
+html[data-theme] body #bar#bar#bar#bar a.on span:not(.ind):not(.tip):not(.bd){font-weight:800!important}
+html[data-theme] body #bar#bar#bar#bar a.on::after{width:62px;height:50px;margin:-25px 0 0 -31px;border-radius:20px}
+/* al deslizar hacia arriba: el menú completo se va hacia abajo y desaparece (sin dejar el recuadro) */
+html[data-theme] body #bar#bar#bar#bar.hide{
+  transform:translate3d(0,calc(100% + 40px + var(--sa-b,0px)),0)!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  box-shadow:none!important;border-color:transparent!important;background:transparent!important;
+  transition:transform .35s cubic-bezier(.32,.72,0,1),opacity .2s ease,visibility 0s linear .35s!important}
+}
