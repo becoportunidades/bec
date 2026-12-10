@@ -20,36 +20,44 @@ window.BEC_CALIFICACIONES = window.BEC_CALIFICACIONES === true;
     return PROT.test(el.tagName) || /^(hom|vw|mv|hf|top|cv|lgp|ov)$/.test(el.id) ||
       (el.classList && (el.classList.contains("wrap") || el.classList.contains("feat") || el.classList.contains("hero") || el.classList.contains("rcn")));
   }
+  function plano(t) {
+    return norm(t).normalize ? norm(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : norm(t);
+  }
   function tieneVerAhora(n) {
-    var bs = n.querySelectorAll("a,button,span,div");
-    for (var i = 0; i < bs.length; i++) if (norm(bs[i].textContent) === "ver ahora") return true;
+    var bs = n.querySelectorAll("a,button,span,div,p");
+    for (var i = 0; i < bs.length; i++) if (plano(bs[i].textContent).indexOf("ver ahora") === 0 && bs[i].textContent.length < 30) return true;
     return false;
   }
+  function ocultar(n) {
+    if (n.getAttribute("data-rcn-off")) return;
+    n.setAttribute("data-rcn-off", "1");
+    n.style.setProperty("display", "none", "important");
+    n.setAttribute("aria-hidden", "true");
+  }
   function quitarViejo() {
-    var els = d.querySelectorAll("h1,h2,h3,h4,p,span,b,strong,small,div");
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.children.length > 2 || !el.isConnected || el.closest(".rcn")) continue;
-      var t = norm(el.textContent);
+    var tw = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, null), nodo, hechos = [];
+    while ((nodo = tw.nextNode())) {
+      var t = plano(nodo.nodeValue);
       if (t.length > 140) continue;
-      var esTitulo = t === "lo más nuevo de la tienda" || t === "lo mas nuevo de la tienda";
-      var esSub = t.indexOf("publicados por la comunidad") > -1;
-      if (!esTitulo && !esSub) continue;
-
-      /* 1) el cuadro completo = el contenedor más pequeño que incluye el botón "Ver ahora" */
-      var cur = el.parentElement, box = null;
-      while (cur && !protegido(cur) && norm(cur.textContent).length <= 200) {
+      if (t.indexOf("lo mas nuevo de la tienda") === -1 && t.indexOf("publicados por la comunidad") === -1) continue;
+      var el = nodo.parentElement;
+      if (!el || el.closest(".rcn") || el.closest("[data-rcn-off]")) continue;
+      /* 1) el cuadro completo = el contenedor más pequeño con el botón "Ver ahora" */
+      var cur = el, box = null;
+      while (cur && !protegido(cur) && plano(cur.textContent).length <= 220) {
         if (tieneVerAhora(cur)) { box = cur; break; }
         cur = cur.parentElement;
       }
-      /* 2) si no hay botón, el contenedor más pequeño que solo tiene esa etiqueta */
+      /* 2) sin botón: el contenedor más grande que no tenga productos ni campos */
       if (!box) {
         box = el; cur = el.parentElement;
-        while (cur && !protegido(cur) && !cur.querySelector(".pcd,.hc,.feat,input") && norm(cur.textContent).length <= t.length + 40) { box = cur; cur = cur.parentElement; }
+        while (cur && !protegido(cur) && !cur.querySelector(".pcd,.hc,.feat,input") && plano(cur.textContent).length <= 220) { box = cur; cur = cur.parentElement; }
       }
-      if (box && !protegido(box)) box.remove();
+      if (box && !protegido(box)) hechos.push(box);
     }
+    hechos.forEach(ocultar);
   }
+  setInterval(quitarViejo, 1200);
 
   /* ---------- calificaciones ---------- */
   function sinCal() {
