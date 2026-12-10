@@ -571,3 +571,31 @@ html[data-theme] body .crq button:last-of-type::before,html[data-theme] body .cr
 html[data-theme=dark] body .crq button:last-of-type::before,html[data-theme=dark] body .crq button:last-of-type::after{background:#111111}
 html[data-theme] body .crq button:last-of-type::before{width:14px;height:2px}
 html[data-theme] body .crq button:last-of-type::after{width:2px;height:14px}
+
+/* ===== Arreglo visual: nada se sale de su recuadro (carrito, agendados, postulaciones, detalle) ===== */
+html[data-theme] body .cri{overflow:hidden;min-width:0}
+html[data-theme] body .crb{min-width:0;overflow:hidden}
+html[data-theme] body .crf{flex-wrap:wrap;gap:8px 10px;min-width:0}
+html[data-theme] body .crp{min-width:0;overflow-wrap:anywhere;font-size:clamp(16px,5vw,20px)}
+html[data-theme] body .crq{flex:none;max-width:100%;gap:10px}
+html[data-theme] body .crq button{flex:none;width:34px;height:34px;min-height:0;margin:0;padding:0}
+html[data-theme] body .crq button:last-of-type{overflow:hidden}
+html[data-theme] body .crq span{min-width:20px;text-align:center}
+html[data-theme] body .cra{min-width:0}
+html[data-theme] body .cra .btn,html[data-theme] body .crbuy{max-width:100%;white-space:nowrap}
+html[data-theme] body .cri .st-p{max-width:100%;white-space:normal}
+html[data-theme] body .crsum{flex-wrap:wrap;gap:4px 12px;min-width:0}
+html[data-theme] body .crsum>:first-child{font-size:clamp(18px,5.5vw,24px)}
+html[data-theme] body .crsum b{font-size:clamp(24px,8vw,36px);overflow-wrap:anywhere}
+html[data-theme] body .pf{min-width:0}
+html[data-theme] body .pf>div{min-width:0;overflow-wrap:anywhere}
+html[data-theme] body .pf .btn{flex:none;max-width:100%}
+html[data-theme] body .sheet>div[style*="display:flex"]{min-width:0}
+html[data-theme] body .sheet>div[style*="display:flex"]>.btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:12px;padding-right:12px}
+@media(max-width:400px){
+  html[data-theme] body .crim{width:84px;height:84px;border-radius:16px}
+  html[data-theme] body .cri{gap:10px;padding:10px!important}
+  html[data-theme] body .crt{font-size:15px}
+  html[data-theme] body .crq{gap:8px}
+  html[data-theme] body .crq button{width:32px;height:32px}
+}
