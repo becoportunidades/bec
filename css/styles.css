@@ -556,3 +556,18 @@ html[data-theme] body .hero#top .hfrase,html[data-theme] body .hero#top .hero-ma
 /* ===== Sin barras de desplazamiento (se siente como app) ===== */
 html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+
+/* ===== Prefijo RD$ en campos de precio ===== */
+.rd-wrap{position:relative;display:block;width:100%}
+.rd-wrap>input{padding-left:54px!important}
+.rd-pre{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:800;color:var(--ink,#111);pointer-events:none;z-index:2}
+.ff:has(.rd-wrap)>.fl{top:11px!important;transform:none!important;font-size:12px!important;font-weight:600!important}
+.ff:has(.rd-wrap) .rd-pre{top:calc(50% + 9px)}
+
+/* ===== Carrito: botón "+" siempre visible ===== */
+html[data-theme] body .crq button:last-of-type{position:relative;font-size:0!important;line-height:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;background:#111111!important;border-color:#111111!important}
+html[data-theme=dark] body .crq button:last-of-type{background:#ffffff!important;border-color:#ffffff!important}
+html[data-theme] body .crq button:last-of-type::before,html[data-theme] body .crq button:last-of-type::after{content:"";position:absolute;left:50%;top:50%;background:#ffffff;border-radius:2px;transform:translate(-50%,-50%)}
+html[data-theme=dark] body .crq button:last-of-type::before,html[data-theme=dark] body .crq button:last-of-type::after{background:#111111}
+html[data-theme] body .crq button:last-of-type::before{width:14px;height:2px}
+html[data-theme] body .crq button:last-of-type::after{width:2px;height:14px}
