@@ -544,3 +544,11 @@ html[data-theme=dark] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-r{background:rgba(17,17
 html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-r svg{width:10px!important;height:10px!important}
 html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-bd{bottom:6px!important;left:6px!important}
 html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-ty,html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-of,html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-pr{font-size:9.5px!important;line-height:13px!important;font-weight:700!important;padding:2px 7px!important;letter-spacing:0!important}
+
+/* ===== Corazón semi-transparente + inicio sin frase ===== */
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-ht{background:rgba(255,255,255,.55)!important;color:#111111!important}
+html[data-theme=dark] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-ht{background:rgba(17,17,17,.5)!important;color:#ffffff!important}
+html[data-theme] body .hc.hv .hb{background:rgba(255,255,255,.55)!important}
+html[data-theme=dark] body .hc.hv .hb{background:rgba(17,17,17,.5)!important}
+html[data-theme] body .hero#top{padding:6px 0 0!important}
+html[data-theme] body .hero#top .hfrase,html[data-theme] body .hero#top .hero-mark{display:none!important}
