@@ -509,3 +509,31 @@ html[data-theme] body .crsum{display:flex;justify-content:space-between;align-it
 html[data-theme] body .crsum>:first-child{font-size:24px;font-weight:700;color:var(--ink)}
 html[data-theme] body .crsum b{font-size:36px;font-weight:800;letter-spacing:-1px}
 html[data-theme] body .crbuy{min-height:44px;padding:0 22px;font-size:14px}
+
+/* ===== Tarjetas estilo "Favoritos" (referencia) ===== */
+html[data-theme] body{--tc-card:#f3f3f3;--tc-img:#e8e8e8;--tc-ink:#111111;--tc-btn:#111111;--tc-btn-i:#ffffff;--tc-pill:#ffffff;--tc-pill-i:#111111}
+html[data-theme=dark] body{--tc-card:#1a1a1a;--tc-img:#272727;--tc-ink:#ffffff;--tc-btn:#ffffff;--tc-btn-i:#111111;--tc-pill:#111111;--tc-pill-i:#ffffff}
+html[data-theme] body .feat.pg{gap:12px!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd{position:relative;background:var(--tc-card)!important;border:0!important;box-shadow:none!important;border-radius:26px!important;padding:10px 10px 14px!important;transform:none!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-i{aspect-ratio:1/1;background:var(--tc-img)!important;border:0!important;border-radius:20px!important;overflow:visible!important;box-shadow:none!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-i :is(img,.pcd-auto){border-radius:20px}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;font-size:14px;line-height:20px;font-weight:700;color:var(--tc-ink)!important;-webkit-text-fill-color:var(--tc-ink)!important;margin:12px 44px 0 8px!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-p,html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-p.sale{font-size:19px;line-height:26px;font-weight:800;letter-spacing:-.4px;color:var(--tc-ink)!important;-webkit-text-fill-color:var(--tc-ink)!important;margin:0 8px!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-s{display:none!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-r{position:absolute!important;left:20px;top:20px;margin:0!important;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:var(--tc-pill)!important;font-size:12px;line-height:16px;font-weight:800;z-index:3;color:var(--tc-pill-i)!important;-webkit-text-fill-color:var(--tc-pill-i)!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-r *{color:var(--tc-pill-i)!important;-webkit-text-fill-color:var(--tc-pill-i)!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-r svg{width:13px;height:13px;fill:var(--tc-pill-i)!important;stroke:var(--tc-pill-i)!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-ht{top:8px;right:8px;width:32px;height:32px;border-radius:50%!important;background:#ffffff!important;color:#111111!important;box-shadow:none!important}
+html[data-theme=dark] body .pcd.pcd.pcd.pcd.pcd .pcd-ht{background:#111111!important;color:#ffffff!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-ht svg.i{width:18px;height:18px}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-ad{right:0;bottom:-36px;width:32px;height:32px;border-radius:50%!important;background:var(--tc-btn)!important;background-image:none!important;color:var(--tc-btn-i)!important;box-shadow:none!important;z-index:4}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-ad svg{width:16px;height:16px;color:var(--tc-btn-i)!important;stroke:var(--tc-btn-i)!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-bd{top:auto!important;bottom:8px;left:8px}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd .pcd-no{top:48px;right:8px;left:auto;bottom:auto}
+
+/* Tarjetas de empleos/servicios: misma carcasa */
+html[data-theme] body .hc.hv{background:var(--tc-card)!important;border:0!important;border-radius:26px!important;padding:10px!important;box-shadow:none!important}
+html[data-theme] body .hc.hv .hv-img{background:var(--tc-img)!important;border-radius:20px!important}
+html[data-theme] body .hc.hv .hv-body{padding:14px 8px 6px}
+html[data-theme] body .hc.hv .hb{width:32px;height:32px;border-radius:50%!important;background:#ffffff!important;color:#111111!important}
+html[data-theme=dark] body .hc.hv .hb{background:#111111!important;color:#ffffff!important}
