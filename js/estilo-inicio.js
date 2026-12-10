@@ -20,25 +20,34 @@ window.BEC_CALIFICACIONES = window.BEC_CALIFICACIONES === true;
     return PROT.test(el.tagName) || /^(hom|vw|mv|hf|top|cv|lgp|ov)$/.test(el.id) ||
       (el.classList && (el.classList.contains("wrap") || el.classList.contains("feat") || el.classList.contains("hero") || el.classList.contains("rcn")));
   }
+  function tieneVerAhora(n) {
+    var bs = n.querySelectorAll("a,button,span,div");
+    for (var i = 0; i < bs.length; i++) if (norm(bs[i].textContent) === "ver ahora") return true;
+    return false;
+  }
   function quitarViejo() {
-    var els = d.querySelectorAll("h1,h2,h3,h4,p,span,b,strong,small,div,a,button");
+    var els = d.querySelectorAll("h1,h2,h3,h4,p,span,b,strong,small,div");
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (el.children.length > 2 || !el.isConnected) continue;
+      if (el.children.length > 2 || !el.isConnected || el.closest(".rcn")) continue;
       var t = norm(el.textContent);
       if (t.length > 140) continue;
-      var ok = t === "lo más nuevo de la tienda" || t === "lo mas nuevo de la tienda" ||
-        t.indexOf("publicados por la comunidad") > -1;
-      if (!ok) continue;
-      if (el.closest(".rcn")) continue;
-      var box = el, cur = el.parentElement;
-      while (cur && !protegido(cur)) {
-        var cls = String(cur.className || "");
-        if (cur.tagName === "SECTION" || /nuv|nuevo|new|reciente/i.test(cls) || norm(cur.textContent).length <= t.length + 40) box = cur;
-        else break;
+      var esTitulo = t === "lo más nuevo de la tienda" || t === "lo mas nuevo de la tienda";
+      var esSub = t.indexOf("publicados por la comunidad") > -1;
+      if (!esTitulo && !esSub) continue;
+
+      /* 1) el cuadro completo = el contenedor más pequeño que incluye el botón "Ver ahora" */
+      var cur = el.parentElement, box = null;
+      while (cur && !protegido(cur) && norm(cur.textContent).length <= 200) {
+        if (tieneVerAhora(cur)) { box = cur; break; }
         cur = cur.parentElement;
       }
-      if (!protegido(box)) box.remove();
+      /* 2) si no hay botón, el contenedor más pequeño que solo tiene esa etiqueta */
+      if (!box) {
+        box = el; cur = el.parentElement;
+        while (cur && !protegido(cur) && !cur.querySelector(".pcd,.hc,.feat,input") && norm(cur.textContent).length <= t.length + 40) { box = cur; cur = cur.parentElement; }
+      }
+      if (box && !protegido(box)) box.remove();
     }
   }
 
