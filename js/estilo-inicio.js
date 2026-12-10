@@ -1,15 +1,17 @@
 /* ===== Estilo Inicio =====
-   1) "Lo más nuevo": fotos de los productos más recientes que se deslizan solas
-      en la pantalla de inicio.
+   1) Recuadro de la pantalla de inicio (sin texto) con los 5 productos más
+      recientes publicados; se deslizan solos. Solo existe en el inicio.
    2) Las tarjetas de producto muestran "Sin calificar" mientras no exista un
       sistema real de calificaciones (ponlo en true cuando lo tengas). */
 window.BEC_CALIFICACIONES = window.BEC_CALIFICACIONES === true;
 (function () {
   "use strict";
+  if (window.__estiloInicio) return;
+  window.__estiloInicio = 1;
   var d = document, hom = d.getElementById("hom");
   var STAR = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>';
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  var MAX = 6, MS = 3800;
+  var MAX = 5, MS = 3800;
 
   /* ---------- calificaciones ---------- */
   function sinCal() {
@@ -79,25 +81,49 @@ window.BEC_CALIFICACIONES = window.BEC_CALIFICACIONES === true;
     return String(p);
   }
 
+
+  /* ---------- estilos del recuadro ---------- */
+  (function () {
+    if (d.getElementById("rcn-css")) return;
+    var s = d.createElement("style");
+    s.id = "rcn-css";
+    s.textContent =
+      ".rcn{position:relative;margin:4px 0 20px;border-radius:26px;overflow:hidden;background:#e8e8e8}" +
+      "html[data-theme=dark] .rcn{background:#272727}" +
+      ".rcn-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}" +
+      ".rcn-track::-webkit-scrollbar{display:none}" +
+      ".rcn-s{position:relative;flex:0 0 100%;scroll-snap-align:start;aspect-ratio:16/9;border:0;padding:0;background:transparent;color:#fff;text-align:left;cursor:pointer;overflow:hidden}" +
+      "@media(min-width:900px){.rcn-s{aspect-ratio:21/8}}" +
+      ".rcn-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}" +
+      ".rcn-s::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6));pointer-events:none}" +
+      ".rcn-t,.rcn-p{position:absolute;left:16px;z-index:2;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      ".rcn-t{bottom:40px;font-size:17px;font-weight:700;line-height:22px}" +
+      ".rcn-p{bottom:16px;font-size:20px;font-weight:800;line-height:24px}" +
+      ".rcn-d{position:absolute;right:14px;bottom:14px;z-index:3;display:flex;gap:5px}" +
+      ".rcn-d i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);transition:width .25s,background .25s}" +
+      ".rcn-d i.on{width:18px;border-radius:99px;background:#fff}";
+    d.head.appendChild(s);
+  })();
+
   /* ---------- carrusel ---------- */
   var box = null, firma = "", timer = 0, pausa = false;
 
   function ir(i) {
-    var tr = box && box.querySelector(".nuv-track");
+    var tr = box && box.querySelector(".rcn-track");
     if (!tr) return;
     tr.scrollTo({ left: i * tr.clientWidth, behavior: "smooth" });
   }
   function actual() {
-    var tr = box.querySelector(".nuv-track");
+    var tr = box.querySelector(".rcn-track");
     return Math.round(tr.scrollLeft / (tr.clientWidth || 1));
   }
   function puntos() {
-    var n = actual(), ds = box.querySelectorAll(".nuv-d i");
+    var n = actual(), ds = box.querySelectorAll(".rcn-d i");
     for (var i = 0; i < ds.length; i++) ds[i].classList.toggle("on", i === n);
   }
   function siguiente() {
     if (!box || pausa || d.hidden || (hom && hom.hidden)) return;
-    var tr = box.querySelector(".nuv-track"), n = box.querySelectorAll(".nuv-s").length;
+    var tr = box.querySelector(".rcn-track"), n = box.querySelectorAll(".rcn-s").length;
     if (n < 2) return;
     ir((actual() + 1) % n);
   }
@@ -107,7 +133,15 @@ window.BEC_CALIFICACIONES = window.BEC_CALIFICACIONES === true;
     if (!reduce) timer = setInterval(siguiente, MS);
   }
 
+  function limpiar() {
+    var v = d.querySelectorAll(".nuv, .rcn");
+    for (var i = 0; i < v.length; i++) if (!hom || !hom.contains(v[i])) v[i].remove();
+    var o = hom && hom.querySelector(".nuv");
+    if (o) o.remove();
+  }
+
   function construir() {
+    limpiar();
     if (!hom) return;
     var items = recientes();
     var f = items.map(function (n) { return n.id; }).join("|");
@@ -118,22 +152,21 @@ window.BEC_CALIFICACIONES = window.BEC_CALIFICACIONES === true;
     if (!items.length) return;
 
     box = d.createElement("section");
-    box.className = "nuv";
-    box.setAttribute("aria-label", "Lo más nuevo");
-    box.innerHTML = '<div class="nuv-track">' + items.map(function (n) {
+    box.className = "rcn";
+    box.setAttribute("aria-label", "Productos recientes");
+    box.innerHTML = '<div class="rcn-track">' + items.map(function (n) {
       var im = foto(n), pr = precio(n);
-      return '<button type="button" class="nuv-s" data-id="' + esc(n.id) + '">' +
+      return '<button type="button" class="rcn-s" data-id="' + esc(n.id) + '">' +
         (im ? '<img src="' + esc(im) + '" alt="" loading="lazy" draggable="false">' : "") +
-        '<span class="nuv-tag">Lo más nuevo</span>' +
-        '<span class="nuv-t">' + esc(n.t || "Producto nuevo") + '</span>' +
-        (pr ? '<span class="nuv-p">' + esc(pr) + '</span>' : "") +
-        '<span class="nuv-go">' + ARROW + '</span></button>';
-    }).join("") + '</div><div class="nuv-d">' + items.map(function (_, i) { return "<i" + (i ? "" : ' class="on"') + "></i>"; }).join("") + "</div>";
+        '<span class="rcn-t">' + esc(n.t || "Producto nuevo") + '</span>' +
+        (pr ? '<span class="rcn-p">' + esc(pr) + '</span>' : "") +
+        '</button>';
+    }).join("") + '</div><div class="rcn-d">' + items.map(function (_, i) { return "<i" + (i ? "" : ' class="on"') + "></i>"; }).join("") + "</div>";
 
-    var tr = box.querySelector(".nuv-track");
+    var tr = box.querySelector(".rcn-track");
     tr.addEventListener("scroll", function () { requestAnimationFrame(puntos); }, { passive: true });
     tr.addEventListener("click", function (e) {
-      var s = e.target.closest(".nuv-s");
+      var s = e.target.closest(".rcn-s");
       if (s && typeof det === "function") det(s.getAttribute("data-id"));
     });
     ["touchstart", "pointerdown", "mouseenter"].forEach(function (ev) { box.addEventListener(ev, function () { pausa = true; }, { passive: true }); });
