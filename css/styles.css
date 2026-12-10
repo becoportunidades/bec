@@ -537,3 +537,10 @@ html[data-theme] body .hc.hv .hv-img{background:var(--tc-img)!important;border-r
 html[data-theme] body .hc.hv .hv-body{padding:14px 8px 6px}
 html[data-theme] body .hc.hv .hb{width:32px;height:32px;border-radius:50%!important;background:#ffffff!important;color:#111111!important}
 html[data-theme=dark] body .hc.hv .hb{background:#111111!important;color:#ffffff!important}
+
+/* ===== Etiquetas más pequeñas ===== */
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-r{left:18px;top:18px;gap:3px;padding:2px 7px!important;font-size:10.5px!important;line-height:14px!important;font-weight:700!important;background:rgba(255,255,255,.62)!important}
+html[data-theme=dark] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-r{background:rgba(17,17,17,.55)!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-r svg{width:10px!important;height:10px!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-bd{bottom:6px!important;left:6px!important}
+html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-ty,html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-of,html[data-theme] body .pcd.pcd.pcd.pcd.pcd.pcd .pcd-pr{font-size:9.5px!important;line-height:13px!important;font-weight:700!important;padding:2px 7px!important;letter-spacing:0!important}
