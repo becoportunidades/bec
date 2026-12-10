@@ -609,3 +609,21 @@ html[data-theme] body .acp .mrow.dg small{color:var(--mut,var(--mu))}
   html[data-theme] body .acp .mgrp .mrow{padding:11px 14px;gap:12px}
   html[data-theme] body .acp .mval{max-width:36%}
 }
+
+/* ===== mejoras v16: rendimiento, animaciones fluidas y app sin barras ===== */
+/* pie de página fuera (inicio y configuración) */
+footer{display:none!important}
+/* sin brillo: se quita el resplandor animado del logo y el fondo en movimiento permanente */
+html:not(.lite) body .hero-mark .bmark{animation:bFloat 6s ease-in-out 1s infinite!important;filter:none!important}
+html body::before{animation:none!important;will-change:auto!important}
+/* sin barras de desplazamiento visibles (se sigue pudiendo deslizar) */
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
+/* campos de texto no redimensionables */
+textarea{resize:none}
+/* transiciones solo de propiedades baratas (el interruptor usaba transition:all) */
+html[data-theme] body :is(.sw2,.sw2:after){transition:background-color .22s var(--ease),transform .22s var(--ease),border-color .22s var(--ease)}
+/* gama baja: sin desenfoques costosos */
+html.lite body *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* quien prefiere menos movimiento no ve animaciones largas */
+@media (prefers-reduced-motion:reduce){html body *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
