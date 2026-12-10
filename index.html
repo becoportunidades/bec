@@ -10,10 +10,14 @@
 -->
 <html lang="es" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style id="splash-css">#splash{position:fixed;inset:0;z-index:2147483000;background:#fff;color:#111;transition:opacity .4s ease,visibility .4s}#splash.dk{background:#0b0b0b;color:#f5f5f5}#splash img{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:24px}#splash b,#splash small{position:absolute;left:0;right:0;text-align:center;font-family:"Plus Jakarta Sans",Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}#splash b{top:calc(50% + 60px);font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.02em}#splash small{top:calc(50% + 112px);padding:0 24px;font-size:14px;line-height:1.3;font-weight:600;color:#6b6b6b}#splash.dk small{color:#a3a3a3}#splash .sp-bar{position:absolute;left:50%;top:calc(50% + 156px);width:120px;height:3px;margin-left:-60px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden}#splash .sp-bar:after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:3px;background:currentColor}#splash.out{opacity:0;visibility:hidden;pointer-events:none}@media (prefers-reduced-motion:no-preference){@keyframes sptx{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}@keyframes spbar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}#splash b{animation:sptx .5s ease-out .1s both}#splash small{animation:sptx .5s ease-out .25s both}#splash .sp-bar{animation:sptx .4s ease-out .4s both}#splash .sp-bar:after{animation:spbar 1.1s ease-in-out infinite}}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
+<script>(function(){var d=document,h=d.documentElement,t="dark";window.__t0=Date.now();try{t=localStorage.getItem("bec_theme2")||"dark"}catch(e){}var k=t==="dark"||t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches,s=d.createElement("div");s.id="splash";s.className=k?"dk":"";s.setAttribute("aria-hidden","true");s.innerHTML='<img src="icon-192.png" alt="" width="96" height="96"><b>BEC</b><small>Buscar, Emprender, Contratar</small><i class="sp-bar"></i>';h.appendChild(s)})()</script>
+<script>/* Versión de la app: al cambiar este número, cada dispositivo borra lo guardado de la versión anterior y carga la nueva. */(function(){var V="15",K="bec_build";try{var o=localStorage.getItem(K);if(o===V)return;localStorage.setItem(K,V)}catch(e){return}var n=0,j=[];try{if(window.caches&&caches.keys)j.push(caches.keys().then(function(a){n+=a.length;return Promise.all(a.map(function(x){return caches.delete(x)}))}))}catch(e){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)j.push(navigator.serviceWorker.getRegistrations().then(function(r){n+=r.length;return Promise.all(r.map(function(x){return x.update()}))}))}catch(e){}function g(){try{if(n&&!sessionStorage.getItem("bec_rl")){sessionStorage.setItem("bec_rl","1");location.reload()}}catch(e){}}Promise.all(j).then(g,g)})()</script>
+<link rel="preload" as="image" href="icon-192.png">
 <script>(function(){try{var d=document.documentElement,m=window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches);if(m||navigator.standalone===true)d.classList.add("is-app")}catch(e){}})()</script>
-<script src="js/early.js"></script>
-<script src="js/boot.js"></script>
-<script src="js/auto-actualizar.js?v=2"></script>
+<script src="js/early.js?v=15"></script>
+<script src="js/boot.js?v=15"></script>
+<script src="js/auto-actualizar.js?v=15"></script>
 <title>BEC: Buscar, Emprender, Contratar</title>
 <meta name="description" content="BEC: empleos, servicios y tienda en un solo lugar.">
 <meta property="og:type" content="website"><meta property="og:title" content="BEC: Buscar, Emprender, Contratar"><meta property="og:description" content="Encuentra empleo, contrata servicios o haz crecer tu negocio en un solo lugar."><meta property="og:site_name" content="BEC">
@@ -30,7 +34,7 @@
 <meta name="twitter:title" content="BEC: Buscar, Emprender, Contratar">
 <meta name="twitter:description" content="Encuentra empleo, contrata servicios o haz crecer tu negocio en un solo lugar.">
 <meta name="theme-color" content="#ffffff">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=15">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,10 +48,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Montserrat:wght@500;600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=14">
-<script src="js/head.js"></script></head><body>
-<div id="splash" aria-hidden="true"><img src="icon-192.png" alt="" width="96" height="96"><b>BEC</b><small>Buscar, Emprender, Contratar</small></div>
-<script>(function(){var t0=Date.now();function q(){var s=document.getElementById("splash");if(!s)return;s.classList.add("out");setTimeout(function(){s.remove()},450)}function go(){setTimeout(q,Math.max(0,1200-(Date.now()-t0)))}if(document.readyState==="complete")go();else window.addEventListener("load",go);setTimeout(q,5000)})()</script>
+<link rel="stylesheet" href="css/styles.css?v=15">
+<script src="js/head.js?v=15"></script></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset=".55" stop-color="#1d4ed8"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
@@ -102,17 +104,18 @@
 <nav class="bar" id="bar" aria-label="Navegación"><a class="on" href="#/" aria-label="Inicio"><svg class="i"><use class="o" href="#home"/><use class="f" href="#fbf-home"/></svg><span>Inicio</span></a><a href="#/empleos" aria-label="Empleos"><svg class="i"><use class="o" href="#job"/><use class="f" href="#fbf-job"/></svg><span>Empleos</span></a><a href="#/servicios" aria-label="Servicios"><svg class="i"><use class="o" href="#tool"/><use class="f" href="#fbf-tool"/></svg><span>Servicios</span></a><a href="#/tienda" aria-label="Tienda"><svg class="i"><use class="o" href="#bag"/><use class="f" href="#fbf-bag"/></svg><span>Tienda</span></a><a id="barMsg" href="#/mensajes" aria-label="Mensajes"><svg class="i"><use href="#msg"/></svg><span>Mensajes</span><i class="bd" id="mbd3" hidden></i></a><a href="#/cuenta" aria-label="Cuenta" id="barAcc"><svg class="i"><use class="o" href="#us"/><use class="f" href="#fbf-us"/></svg><span>Cuenta</span></a></nav>
 <div class="ov" id="ov"><div class="sheet" id="sht" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="t" role="status"></div>
-<script src="js/eventos.js"></script>
-<script src="js/app.js"></script><script src="js/modulos-ui.js"></script>
+<script>(function(){function q(){var s=document.getElementById("splash");if(!s)return;s.classList.add("out");setTimeout(function(){s.remove()},450)}function go(){setTimeout(q,Math.max(0,1200-(Date.now()-(window.__t0||Date.now()))))}if(document.readyState==="complete")go();else window.addEventListener("load",go);setTimeout(q,5000)})()</script>
+<script src="js/eventos.js?v=15"></script>
+<script src="js/app.js?v=15"></script><script src="js/modulos-ui.js?v=15"></script>
 <div id="fabs" aria-label="Accesos rápidos"><div class="fmenu" id="fabMenu" role="menu" aria-label="Más opciones" hidden></div><button class="fab" id="fabMore" type="button" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" style="fill:currentColor;stroke:none"/><circle cx="12" cy="12" r="2" style="fill:currentColor;stroke:none"/><circle cx="12" cy="19" r="2" style="fill:currentColor;stroke:none"/></svg><i class="bd" id="cbd" hidden></i></button></div>
-<script src="js/eventos-fab.js"></script>
-<script src="js/modulos-fab.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-respaldo-a.js"></script>
-<script src="js/supabase-respaldo-b.js"></script>
-<script src="js/supabase-sync.js"></script><script src="js/modulos-datos.js"></script><script src="js/candidatos.js"></script><script src="js/interfaz.js"></script><script src="js/becx.js"></script><script src="js/ajustes.js"></script>
-<script src="js/actualizar.js"></script>
-<script src="js/pantallas.js"></script>
-<script src="js/animaciones.js"></script>
-<script src="js/estilo-tienda.js"></script>
-<script src="js/estilo-inicio.js"></script>
-<script src="js/precios.js"></script></body></html>
+<script src="js/eventos-fab.js?v=15"></script>
+<script src="js/modulos-fab.js?v=15"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/supabase-respaldo-a.js?v=15"></script>
+<script src="js/supabase-respaldo-b.js?v=15"></script>
+<script src="js/supabase-sync.js?v=15"></script><script src="js/modulos-datos.js?v=15"></script><script src="js/candidatos.js?v=15"></script><script src="js/interfaz.js?v=15"></script><script src="js/becx.js?v=15"></script><script src="js/ajustes.js?v=15"></script>
+<script src="js/actualizar.js?v=15"></script>
+<script src="js/pantallas.js?v=15"></script>
+<script src="js/animaciones.js?v=15"></script>
+<script src="js/estilo-tienda.js?v=15"></script>
+<script src="js/estilo-inicio.js?v=15"></script>
+<script src="js/precios.js?v=15"></script></body></html>
