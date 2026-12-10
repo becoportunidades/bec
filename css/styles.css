@@ -552,3 +552,7 @@ html[data-theme] body .hc.hv .hb{background:rgba(255,255,255,.55)!important}
 html[data-theme=dark] body .hc.hv .hb{background:rgba(17,17,17,.5)!important}
 html[data-theme] body .hero#top{padding:6px 0 0!important}
 html[data-theme] body .hero#top .hfrase,html[data-theme] body .hero#top .hero-mark{display:none!important}
+
+/* ===== Sin barras de desplazamiento (se siente como app) ===== */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
