@@ -627,3 +627,7 @@ html[data-theme] body :is(.sw2,.sw2:after){transition:background-color .22s var(
 html.lite body *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* quien prefiere menos movimiento no ve animaciones largas */
 @media (prefers-reduced-motion:reduce){html body *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+/* filtros y pestañas: no se encogen en celular, se deslizan de lado */
+.chp,.chips>*,.dnav a{flex:0 0 auto}
+/* modo exploración: sin sesión no hay botón de publicar */
+html.nolog #fbPlus,html.nolog .dtp{display:none!important}
