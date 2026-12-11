@@ -49,20 +49,29 @@
     for (; n; n = n.nextSibling) {
       if (n.nodeType !== 3) continue;
       var v = n.nodeValue, nv = v;
-      if (/^\s*\d[\d.,]*\s*$/.test(v)) nv = "RD$ " + v.trim();
+      if (/^\s*\d[\d.,]*(\s+(al|por|x|\/)\s*[a-záéíóúñ]+)?\s*$/i.test(v)) nv = "RD$ " + v.trim();
       else nv = v.replace(/^(\s*)(?:rd\s*\$?|\$)\s*(?=\d)/i, "$1RD$ ");
       if (nv !== v) n.nodeValue = nv;
     }
   }
 
-  function pasada() {
-    var i, a = d.querySelectorAll("input"), b = d.querySelectorAll(SEL);
+  function pasada(raiz) {
+    var i, r = raiz && raiz.querySelectorAll ? raiz : d, a = r.querySelectorAll("input"), b = r.querySelectorAll(SEL);
+    if (r !== d) { if (r.matches && r.matches("input")) prefijar(r); if (r.matches && r.matches(SEL)) fijar(r); }
     for (i = 0; i < a.length; i++) prefijar(a[i]);
     for (i = 0; i < b.length; i++) fijar(b[i]);
   }
 
-  var rq = 0;
-  function pronto() { cancelAnimationFrame(rq); rq = requestAnimationFrame(pasada); }
+  var cola = [], tm = 0;
+  function pronto(ms) {
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i];
+      if (m.type === "characterData") { var p = m.target.parentNode; if (p && p.nodeType === 1 && p.matches && p.matches(SEL)) fijar(p); continue; }
+      for (var j = 0; j < m.addedNodes.length; j++) { var n = m.addedNodes[j]; if (n.nodeType === 1 && !(n.classList && n.classList.contains("rd-wrap"))) cola.push(n); }
+    }
+    if (!cola.length || tm) return;
+    tm = setTimeout(function () { var l = cola; cola = []; tm = 0; l.forEach(function (n) { if (n.isConnected) pasada(n); }); }, 80);
+  }
   new MutationObserver(pronto).observe(d.body, { childList: true, subtree: true, characterData: true });
   pasada();
 })();
