@@ -41,3 +41,43 @@ window.ADMIN_URL="admin.html";
 /* ===== módulo: mis-publicaciones ===== */
 (function(){try{window.myPubs=function(i){var t=me();if(!t)return openAuth("login");i=i=="p"?"p":"s";var c=mineL("s"),s=mineL("p"),l=i=="s"?c:s,o='<div class="fvt" role="tablist" aria-label="Mis publicaciones">'+[["s","Servicios",c.length],["p","Productos",s.length]].map(function(n){return'<button type="button" role="tab" aria-selected="'+(n[0]==i)+'" class="fvb'+(n[0]==i?" on":"")+`" onclick="myPubs('`+n[0]+`')">`+n[1]+" <span>("+n[2]+")</span></button>"}).join("")+"</div>";open_('<h3>Mis publicaciones</h3><p class="sub">Lo que has publicado en BEC.</p>'+o+(l.length?l.map(function(n){return'<div class="pf"><div><b>'+esc(n.t)+"</b><small>"+esc(n.l||"")+" · "+esc(n.p||PF[n.k])+`</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o" onclick="det('`+n.id+`')">Ver</button><button class="btn o" onclick="if(confirm('¿Eliminar esta publicación?'))pubDel('`+n.id+"','"+i+`')">Eliminar</button></div></div>`}).join(""):'<p class="em">'+(i=="s"?"Aún no has publicado servicios.":"Aún no has publicado productos.")+"</p>")+`<button class="btn" onclick="cl();pub('`+i+`')">`+(i=="s"?"Publicar servicio":"Publicar producto")+"</button>")},window.pubDel=function(i,t){var c=L().filter(function(s){return s.id!=i});try{LS.setItem("bec_l",JSON.stringify(c))}catch(s){}try{drawL()}catch(s){}soon2("Publicación eliminada"),myPubs(t)}}catch(i){console.warn("mis-publicaciones",i)}})();
 ;
+
+/* ===== módulo: editar-publicacion ===== */
+(function(){try{
+function mio(id){var u=me(),a=jobBy(id);return u&&a&&a.own&&a.own==u.email?a:null}
+function opt(list,cur){var l=list.slice();if(cur&&l.indexOf(cur)<0)l.push(cur);return l.map(function(n){return"<option"+(n==cur?" selected":"")+">"+esc(n)+"</option>"}).join("")}
+window.editPub=function(id){
+var u=me();if(!u)return openAuth("login");
+var a=mio(id);if(!a)return soon2("Solo puedes editar tus propias publicaciones.");
+var e=a.k,t=META[e],img=imgOf(a);
+open_("<h3>Editar publicación</h3><p class=\"sub\">Cambia los datos de tu publicación en "+t.t+".</p><form onsubmit=\"event.preventDefault();saveEdit('"+esc(id)+"')\">"+
+'<label class="fl" for="pt">Título</label><input class="in" id="pt" maxlength="80" required value="'+esc(a.t)+'">'+
+'<label class="fl" for="pc">Categoría</label><select class="in" id="pc">'+opt(CATS[e],a.c)+'</select>'+
+'<label class="fl" for="pl">Localidad</label><select class="in" id="pl">'+opt(LOC,a.l)+'</select>'+
+'<label class="fl" for="pp">'+t.pr+'</label><input class="in" id="pp" maxlength="40" required inputmode="text" value="'+esc(a.p||"")+'">'+
+'<label class="fl" for="pd">Descripción</label><textarea class="in" id="pd" maxlength="400">'+esc(a.d||"")+'</textarea>'+
+'<label class="fl" for="pi">'+(img?"Foto (déjala vacía para conservar la actual)":(e=="p"?"Foto de referencia *":"Foto (opcional)"))+'</label>'+
+(img?'<img decoding="async" src="'+esc(img)+'" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px">':"")+
+'<input class="in" id="pi" type="file" accept="image/*"'+(e=="p"&&!img?" required":"")+'><p class="er" id="er" role="alert"></p><button class="btn" type="submit">Guardar cambios</button></form>')};
+window.saveEdit=function(id){
+var a=mio(id);if(!a)return err("Solo puedes editar tus propias publicaciones.");
+var e=a.k,f=document.getElementById("pi").files[0],pr=v("pp").trim(),n=parseFloat(pr.replace(/[^\d.]/g,""));
+if(v("pt").trim().length<3)return err("Escribe un título.");
+if(!pr)return err(e=="j"?"Escribe cuánto es el sueldo o pago.":"Escribe el precio.");
+if(!/\d/.test(pr)||!(n>0))return err(e=="j"?"Escribe el sueldo con números (por ejemplo, RD$ 25,000 al mes).":"Escribe el precio exacto con números (por ejemplo, RD$ 850).");
+if(e=="p"&&!f&&!imgOf(a))return err("Sube una foto de referencia del producto.");
+if(!f)return applyEdit(id,null);
+if(!/^image\//.test(f.type))return err("Sube una imagen.");
+var r=new FileReader;r.onload=function(){var m=new Image;m.onload=function(){var o=Math.min(1,900/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*o;c.height=m.height*o;c.getContext("2d").drawImage(m,0,0,c.width,c.height);applyEdit(id,c.toDataURL("image/jpeg",.7))};m.onerror=function(){err("No se pudo leer la imagen.")};m.src=r.result};r.readAsDataURL(f)};
+function applyEdit(id,img){
+var a=mio(id);if(!a)return err("Solo puedes editar tus propias publicaciones.");
+var raw=[];try{raw=JSON.parse(LS.getItem("bec_l")||"[]")}catch(x){raw=[]}
+var it=null;raw.forEach(function(x){if(x.id==id)it=x});
+if(!it){it=JSON.parse(JSON.stringify(a));raw.unshift(it)}
+it.t=v("pt").trim();it.c=v("pc");it.l=v("pl");it.p=v("pp").trim();it.d=v("pd").trim();
+if(img!==null)it.img=img;
+try{LS.setItem("bec_l",JSON.stringify(raw))}catch(x){return err("No se pudo guardar. Prueba con una foto más liviana.")}
+soon2("Publicación actualizada");
+try{drawL()}catch(x){}
+history.back()}
+}catch(t){console.warn("editar-publicacion",t)}})();
