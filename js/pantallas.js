@@ -207,3 +207,70 @@
     return r;
   };
 })();
+
+/* ===== Encabezado de escritorio: el botón Publicar no debe tapar el menú =====
+   En pantallas medianas (por ejemplo laptops de 1366 px) la barra de herramientas
+   (Publicar, favoritos, carrito, agendados, tipo de cuenta, foto) no cabe junto al menú
+   y se encima sobre "Mensajes". Se mide el choque y, solo si existe, se compacta:
+   1) menú y botones más juntos, 2) se oculta la etiqueta del tipo de cuenta
+   (el cambio de cuenta sigue en Configuración → Cambiar de cuenta). */
+(function () {
+  "use strict";
+  var d = document, H = d.documentElement, raf = 0;
+
+  var st = d.createElement("style");
+  st.id = "hdr-fix";
+  st.textContent =
+    "html.hd-1 header .dnav{gap:0!important}" +
+    "html.hd-1 header .dnav a{padding-left:10px!important;padding-right:10px!important}" +
+    "html.hd-1 header #dtools{gap:6px!important}" +
+    "html.hd-2 header [data-hdpill]{display:none!important}";
+  d.head.appendChild(st);
+
+  function marcarPildora(h) {
+    if (h.querySelector("[data-hdpill]")) return;
+    var els = h.querySelectorAll("button,a,div,span"), i, t;
+    for (i = 0; i < els.length; i++) {
+      t = (els[i].textContent || "").replace(/\s+/g, " ").trim();
+      if (/^Cuenta (personal|de emprendimiento|de empresa)$/.test(t)) {
+        els[i].setAttribute("data-hdpill", "1");   // el primero en el documento es el más externo
+        return;
+      }
+    }
+  }
+
+  function choca(nav, grupos) {
+    var a = nav.getBoundingClientRect(), fin = a.right, k, r, l = nav.lastElementChild;
+    if (l) fin = Math.max(fin, l.getBoundingClientRect().right);
+    for (k = 0; k < grupos.length; k++) {
+      if (!grupos[k]) continue;
+      r = grupos[k].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && fin > r.left - 6) return true;
+    }
+    return false;
+  }
+
+  function ajustar() {
+    raf = 0;
+    var h = d.querySelector("header"), nav = h && h.querySelector(".dnav");
+    H.classList.remove("hd-1", "hd-2");
+    if (!h || !nav || !nav.offsetWidth) return;          // móvil: el menú de arriba no se muestra
+    marcarPildora(h);
+    var grupos = [d.getElementById("dtools"), d.getElementById("au")];
+    if (!choca(nav, grupos)) return;
+    H.classList.add("hd-1");
+    if (!choca(nav, grupos)) return;
+    H.classList.add("hd-2");
+  }
+
+  function pedir() { if (!raf) raf = requestAnimationFrame(ajustar); }
+
+  window.addEventListener("resize", pedir);
+  window.addEventListener("hashchange", pedir);
+  window.addEventListener("load", pedir);
+  window.addEventListener("storage", pedir);
+  var h0 = d.querySelector("header");
+  if (h0) new MutationObserver(pedir).observe(h0, { childList: true, subtree: true, characterData: true });
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(pedir);
+  pedir();
+})();
