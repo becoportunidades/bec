@@ -274,3 +274,17 @@
   if (d.fonts && d.fonts.ready) d.fonts.ready.then(pedir);
   pedir();
 })();
+
+/* ===== Globo con el número de mensajes: el número siempre se ve =====
+   Modo oscuro: globo blanco y número negro. Modo claro: globo negro y número blanco. */
+(function () {
+  "use strict";
+  var s = document.createElement("style");
+  s.id = "msg-badge-fix";
+  var ids = "#mbd,#mbd2,#mbd3,#mbd4";
+  function sel(t) { return ids.split(",").map(function (x) { return 'html[data-theme="' + t + '"] ' + x; }).join(","); }
+  s.textContent =
+    sel("dark") + "{background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;text-shadow:none!important}" +
+    sel("light") + "{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}";
+  document.head.appendChild(s);
+})();
