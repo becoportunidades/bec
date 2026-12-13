@@ -389,9 +389,6 @@
   function html() {
     var u = usuario(), s = "";
     if (u) {
-      var nom = u.nombre || (u.email || "").split("@")[0] || "Mi cuenta", tipo = "";
-      try { tipo = (typeof PN !== "undefined" && PN[u.activo]) || ""; } catch (x) {}
-      s += '<button type="button" class="bdr-who" data-a="cuenta"><span class="bdr-av" aria-hidden="true">' + e(nom.trim().charAt(0).toUpperCase() || "B") + '</span><div><strong>' + e(nom) + "</strong><small>" + e(tipo ? "Cuenta " + tipo.toLowerCase() + " · " + u.email : u.email) + "</small></div>" + ic("ch", "ch") + "</button>";
       s += '<p class="bdr-h">Mi actividad</p>' +
         fila("fav", "heart", "Favoritos") + fila("ord", "cal", "Agendados");
     } else {
