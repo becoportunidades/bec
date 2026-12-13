@@ -184,3 +184,7 @@ html body #sht .rf-act .btn.bshare:not(.bwa),
 html body #sht .rf-act button[onclick*="rep"]{background:rgba(127,127,127,.16)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 /* Descripción y cuenta sin borde ni recuadro */
 html body #sht .rf-photo~.rf-box{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0;padding:12px 4px}
+html body #sht .rf-act>div.rf-fila{flex-direction:row;align-items:center}
+html body #sht .rf-act .rf-fila>.btn{flex:1;min-width:0}
+html body #sht .rf-act .btn.rf-icono{flex:0 0 52px;width:52px;height:52px;min-height:52px;padding:0;align-self:center}
+html body #sht .rf-act .btn.rf-icono svg{margin:0}
