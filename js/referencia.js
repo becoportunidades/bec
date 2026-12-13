@@ -108,7 +108,7 @@
       (c.mine ? '<span class="rf-sm">TUYA</span>' : "");
     var im = "";
     try { im = imgOf(a); } catch (x) {}
-    var foto = im ? '<img class="rf-bgi" src="' + esc(im) + '" alt="" aria-hidden="true" loading="lazy" draggable="false"><img decoding="async" src="' + esc(im) + '" alt="" loading="lazy" draggable="false">'
+    var foto = im ? '<img decoding="async" src="' + esc(im) + '" alt="" loading="lazy" draggable="false">'
       : (k === "j" ? '<span class="rf-ini" aria-hidden="true">' + esc(iniciales(a.w)) + "</span>" : '<svg class="i" aria-hidden="true"><use href="#' + (o.ic || "bag") + '"/></svg>');
     var precio = money(a.p) || (typeof PF !== "undefined" ? PF[k] : "");
     var sub = k !== "p" ? '<div class="rf-s">' + esc(a.w) + " · " + esc(a.l) + "</div>" : "";
@@ -273,7 +273,7 @@
         '<div class="rf-chips"><span>' + esc(a.c) + "</span>" + (a.disp && a.disp !== "Disponible" ? "<span>" + esc(a.disp) + "</span>" : "") + "</div>" +
         '<p class="rf-price" style="margin-top:14px">' + esc(precio) + "</p>";
     } else {
-      h += '<div class="rf-photo">' + (im ? '<img class="rf-bgi" src="' + esc(im) + '" alt="" aria-hidden="true" draggable="false"><img decoding="async" src="' + esc(im) + '" alt="" draggable="false">' : '<svg class="i" aria-hidden="true"><use href="#' + (o.ic || "bag") + '"/></svg>') + "</div>" +
+      h += '<div class="rf-photo">' + (im ? '<img decoding="async" src="' + esc(im) + '" alt="" draggable="false">' : '<svg class="i" aria-hidden="true"><use href="#' + (o.ic || "bag") + '"/></svg>') + "</div>" +
         '<h2 class="rf-title">' + esc(a.t) + '</h2><p class="rf-price">' + esc(precio) + "</p>" +
         '<div class="rf-rate"><span class="rf-st">' + (conCal() ? (e.r ? "<b>★</b> " + e.r.toFixed(1) + " (" + e.n + " opiniones)" : "<b>★</b> Nuevo") : "<b>★</b> Sin calificar") + "</span>" +
         "<button type=\"button\" class=\"rf-lk\" onclick=\"becCalificar('" + qid(a.id) + "')\">Calificar</button></div>";
