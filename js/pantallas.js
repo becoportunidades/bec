@@ -1,5 +1,5 @@
 /* ===== Pantallas completas =====
-   Todo lo que antes se abría como ventana (publicaciones, favoritos, carrito,
+   Todo lo que antes se abría como ventana (publicaciones, favoritos,
    agendados, formularios de compra, de agendar, de postularse, avisos…) ahora
    se abre como pantalla completa.
    - Arriba: botón para volver a la izquierda y el título en el centro.
@@ -12,7 +12,7 @@
   if (!ov || !sh) return;
 
   var TIPO = { j: "Empleo", s: "Servicio", p: "Producto" };
-  var NOMBRES = { myFav: "Mis favoritos", myCart: "Mi carrito", myOrd: "Agendados" };
+  var NOMBRES = { myFav: "Mis favoritos", myOrd: "Agendados" };
   var pila = [];            // [{id, clave, nombre?, args?, html?, scroll}]
   var nid = 0, interno = false, cerrando = false, llamador = null;
   var fns = {};
@@ -101,7 +101,7 @@
       } finally { llamador = antes; }
     };
   }
-  ["det", "myFav", "myCart", "myOrd"].forEach(envolver);
+  ["det", "myFav", "myOrd"].forEach(envolver);
 
   /* ---------- cerrar ---------- */
   var clOrig = window.cl;
@@ -210,10 +210,10 @@
 
 /* ===== Encabezado de escritorio: el botón Publicar no debe tapar el menú =====
    En pantallas medianas (por ejemplo laptops de 1366 px) la barra de herramientas
-   (Publicar, favoritos, carrito, agendados, tipo de cuenta, foto) no cabe junto al menú
+   (Publicar, notificaciones, tipo de cuenta) no cabe junto al menú
    y se encima sobre "Mensajes". Se mide el choque y, solo si existe, se compacta:
    1) menú y botones más juntos, 2) se oculta la etiqueta del tipo de cuenta
-   (el cambio de cuenta sigue en Configuración → Cambiar de cuenta). */
+   (el cambio de cuenta sigue en Mi cuenta → Cambiar de cuenta). */
 (function () {
   "use strict";
   var d = document, H = d.documentElement, raf = 0;
@@ -298,7 +298,7 @@
   document.head.appendChild(s);
 })();
 
-/* ===== Menú lateral (botón de tres rayas, solo en celular) =====
+/* ===== Menú lateral (botón de tres rayas) =====
    Las pestañas de abajo quedan siempre visibles para lo principal (Inicio, Empleos,
    Servicios, Tienda, Mensajes, Cuenta). Este menú guarda "el resto": mi actividad,
    preferencias, ayuda, información legal y la cuenta. */
@@ -337,6 +337,7 @@
     ".bdr-btn:focus-visible,.bdr-row:focus-visible,.bdr-x:focus-visible,.bdr-seg button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}" +
     "html.m-ham .bdr-btn{display:inline-flex}" +
     "html.m-ham header .logo{margin-left:44px!important}" +
+    "html.m-ham header .htitle{margin-left:44px!important}" +
     "html.bdr-open{overflow:hidden}" +
     ".bdr-ov{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}" +
     ".bdr-ov.on{opacity:1;visibility:visible;transition:opacity .25s ease}" +
@@ -382,6 +383,7 @@
       (extra && extra.sw !== undefined ? '<span class="bdr-sw' + (extra.sw ? " on" : "") + '"></span>' : (extra && extra.dg ? "" : ic("ch", "ch"))) + "</button>";
   }
   function pref() { try { return localStorage.getItem("bec_theme2") || "dark"; } catch (x) { return "dark"; } }
+  function instalada() { try { return navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; } catch (x) { return false; } }
   function usuario() { try { return me(); } catch (x) { return null; } }
 
   function html() {
@@ -400,7 +402,8 @@
     }).join("");
     var nt = false; try { nt = notifOn(); } catch (x) {}
     s += '<p class="bdr-h">Preferencias</p><div class="bdr-seg" role="radiogroup" aria-label="Apariencia">' + seg + "</div>" +
-      fila("notif", "bell", "Notificaciones", "Avisos de mensajes nuevos", { sw: nt });
+      fila("notif", "bell", "Notificaciones", "Avisos de mensajes nuevos", { sw: nt }) +
+      (instalada() ? "" : fila("app", "share", "Instalar BEC", "Úsala como una app"));
     s += '<p class="bdr-h">Ayuda</p>' +
       fila("ayuda", "help", "Centro de ayuda") + fila("rep", "flag", "Reportar un problema") + fila("share", "share", "Compartir BEC", "Envía el enlace a un amigo");
     s += '<p class="bdr-h">Legal</p>' +
@@ -448,6 +451,7 @@
     fav: function () { myFav(); }, ord: function () { myOrd(); },
     ayuda: function () { doc_("a"); }, rep: function () { reportar(); }, share: function () { shareApp(); },
     t: function () { doc_("t"); }, p: function () { doc_("p"); }, l: function () { doc_("l"); },
+    app: function () { becInstall(); },
     salir: function () { salir(); }
   };
 
@@ -515,15 +519,8 @@
     mostrar();
   }
 
-  /* el botón solo aparece cuando el menú de arriba (versión computadora) no se muestra */
-  function mostrar() {
-    var nav = d.querySelector("header .dnav");
-    var movil = !nav || nav.offsetWidth === 0;
-    H.classList.toggle("m-ham", movil);
-    if (!movil && abierto) cerrar(false);
-  }
-  window.addEventListener("resize", mostrar);
-  window.addEventListener("orientationchange", mostrar);
+  /* el menú está disponible en celular y computadora (ahí viven las opciones de configuración) */
+  function mostrar() { H.classList.add("m-ham"); }
 
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", montar); else montar();
 })();

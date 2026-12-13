@@ -11,9 +11,8 @@
       if (i) i.focus();
     }, 80);
   });
-  alClic("fbAccBtn", function () { location.hash = "#/cuenta"; });
+  alClic("fbNotif", function () { openNotifs(); });
   alClic("msgb", function () { inbox(); });
-  alClic("acb", function () { location.hash = "#/cuenta"; });
 
   alClic("lnkTerminos", function () { doc_("t"); });
   alClic("lnkPrivacidad", function () { doc_("p"); });
