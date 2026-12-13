@@ -391,7 +391,7 @@
       try { tipo = (typeof PN !== "undefined" && PN[u.activo]) || ""; } catch (x) {}
       s += '<button type="button" class="bdr-who" data-a="cuenta"><span class="bdr-av" aria-hidden="true">' + e(nom.trim().charAt(0).toUpperCase() || "B") + '</span><div><strong>' + e(nom) + "</strong><small>" + e(tipo ? "Cuenta " + tipo.toLowerCase() + " · " + u.email : u.email) + "</small></div>" + ic("ch", "ch") + "</button>";
       s += '<p class="bdr-h">Mi actividad</p>' +
-        fila("fav", "heart", "Favoritos") + fila("cart", "bag", "Carrito") + fila("ord", "cal", "Agendados");
+        fila("fav", "heart", "Favoritos") + fila("ord", "cal", "Agendados");
     } else {
       s += '<div class="bdr-guest"><strong>Bienvenido a BEC</strong><p>Entra para publicar, guardar favoritos, postularte y escribir mensajes.</p><div class="bdr-gb"><button type="button" class="p" data-a="login">Iniciar sesión</button><button type="button" data-a="reg">Crear cuenta</button></div></div>';
     }
@@ -407,7 +407,7 @@
       fila("t", "doc", "Términos de servicio") + fila("p", "shield", "Política de privacidad") + fila("l", "law", "Aviso legal");
     if (u) {
       s += '<p class="bdr-h">Cuenta</p>' +
-        fila("cuenta", "cfg", "Configuración") + fila("swap", "swap", "Cambiar de cuenta") + fila("salir", "out", "Cerrar sesión", "", { dg: 1 });
+        fila("salir", "out", "Cerrar sesión", "", { dg: 1 });
     }
     s += '<p class="bdr-foot">BEC · Buscar, Emprender, Contratar</p>';
     return s;
@@ -445,10 +445,10 @@
     cerrar: function () { cerrar(); },
     cuenta: function () { location.hash = "#/cuenta"; },
     login: function () { openAuth("login"); }, reg: function () { openAuth("reg"); },
-    fav: function () { myFav(); }, cart: function () { myCart(); }, ord: function () { myOrd(); },
+    fav: function () { myFav(); }, ord: function () { myOrd(); },
     ayuda: function () { doc_("a"); }, rep: function () { reportar(); }, share: function () { shareApp(); },
     t: function () { doc_("t"); }, p: function () { doc_("p"); }, l: function () { doc_("l"); },
-    swap: function () { pickAcct(); }, salir: function () { salir(); }
+    salir: function () { salir(); }
   };
 
   function clic(ev) {
