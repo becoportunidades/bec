@@ -111,3 +111,17 @@ html body #sht .rf-act>div{display:flex;flex-direction:column;gap:10px}
 html body .rf-sec{margin:6px 2px 10px;font-size:18px;font-weight:800;letter-spacing:-.2px;color:var(--rf-ink)}
 html body .rcn{margin:0 0 22px!important}
 html body .rcn-s{background:var(--rf-ph)}
+
+/* ===== Ajuste: etiquetas y botones pequeños y transparentes sobre la foto; foto que rellena ===== */
+html body .rf-ph img{object-fit:cover!important}
+html body .rf-ph img.rf-bgi,html body #sht .rf-photo img.rf-bgi{display:none!important}
+html body #sht .rf-photo img{object-fit:cover!important}
+html body .rf-tl{left:8px;top:8px;right:44px;gap:4px}
+html body .rf-ty,html body .rf-sm,html body .rf-r{background:rgba(0,0,0,.34)!important;color:#fff!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body .rf-ty{padding:3px 8px;font-size:10.5px;font-weight:600;letter-spacing:.1px}
+html body .rf-sm{padding:3px 7px;font-size:10px;font-weight:600}
+html body .rf-r{left:8px;bottom:8px;gap:3px;padding:3px 8px;font-size:10.5px;font-weight:600}
+html body .rf-r svg{width:11px;height:11px}
+html body .rf-card .rf-ph .rf-hb.rf-hb{top:8px!important;right:8px!important;width:28px;height:28px;background:rgba(0,0,0,.34)!important;color:#fff!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body .rf-card .rf-ph .rf-hb.rf-hb svg{width:16px;height:16px}
+html body .rf-card .rf-ph .rf-hb.rf-hb.on{color:#ff4d6d!important}
