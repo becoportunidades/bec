@@ -237,6 +237,19 @@
     });
   }
 
+  /* Guarda el WhatsApp del dueño en sus publicaciones para que otros puedan escribirle */
+  function ponerMiNumero() {
+    try {
+      var u = me();
+      var t = u && ((u.empData || {}).tel || (u.coData || {}).tel || (u.pcm || {}).tel);
+      if (!t) return;
+      var lista = JSON.parse(localStorage.getItem("bec_l") || "[]"), cambio = false;
+      lista.forEach(function (x) { if (x.own === u.email && x.tel !== t) { x.tel = t; cambio = true; } });
+      if (cambio) localStorage.setItem("bec_l", JSON.stringify(lista));
+    } catch (e) {}
+  }
+  setTimeout(ponerMiNumero, 8000);
+
   function pantallaDetalle(sh) {
     var sb = sh.querySelector('button[onclick*="share(\'"]');
     var m = sb && /share\('([^']+)'\)/.exec(sb.getAttribute("onclick") || "");
@@ -306,6 +319,30 @@
         fila.appendChild(comp);
       }
     }
+
+    /* Contactar por WhatsApp (sustituye a "Compartir por WhatsApp") */
+    ac.querySelectorAll(".bwa").forEach(function (b) { b.remove(); });
+    ponerMiNumero();
+    var actual = jobBy(id) || a;
+    var wa = d.createElement("button");
+    wa.type = "button";
+    wa.className = "btn rf-wa";
+    wa.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2z"/><path d="M9 8c0 3.5 3.5 7 7 7l1-2-2.5-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1L10 7z" fill="currentColor" stroke="none"/></svg>Contactar por WhatsApp';
+    wa.onclick = function () {
+      var n = String(actual.tel || "").replace(/\D/g, "");
+      if (n.length === 10) n = "1" + n;
+      if (n.length < 11) { soon2("Este anunciante todavía no ha registrado su WhatsApp."); return; }
+      var tipo = k === "p" ? "el producto" : k === "s" ? "el servicio" : "el empleo";
+      window.open("https://wa.me/" + n + "?text=" + encodeURIComponent("Hola, vi en BEC " + tipo + " \"" + a.t + "\" y quiero más información."), "_blank", "noopener");
+    };
+    ac.insertBefore(wa, ac.querySelector(".rf-fila") ? ac.querySelector(".rf-fila").nextSibling : ac.firstChild);
+
+    /* Compartir: menú del teléfono con todas las aplicaciones */
+    if (comp) comp.onclick = function () {
+      var url = location.origin + location.pathname.replace(/index\.html$/, "") + "?p=" + encodeURIComponent(id);
+      if (navigator.share) navigator.share({ title: a.t, text: a.t + " en BEC", url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { soon2("Enlace copiado"); });
+    };
 
     conocidos.forEach(function (n) { n.remove(); });
     sh.appendChild(w);
