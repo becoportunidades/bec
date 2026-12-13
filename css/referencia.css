@@ -176,3 +176,11 @@ html[data-theme] body #bar#bar #barAcc .rf-avt.out{background:var(--surf2)!impor
 html[data-theme] body #bar#bar #barAcc .rf-avt svg{width:18px;height:18px;fill:currentColor;stroke:none}
 html[data-theme] body #bar#bar #barAcc.rf-conf .rf-avt{display:none!important}
 html[data-theme] body #bar#bar #barAcc:not(.rf-conf) > svg.i{display:none!important}
+
+/* Pantalla de producto/servicio: botones semitransparentes (menos el principal y WhatsApp) */
+html body #sht .rf-act .btn.o:not(.bwa),
+html body #sht .rf-act .btn.rf-sec:not(.bwa),
+html body #sht .rf-act .btn.bshare:not(.bwa),
+html body #sht .rf-act button[onclick*="rep"]{background:rgba(127,127,127,.16)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* Descripción y cuenta sin borde ni recuadro */
+html body #sht .rf-photo~.rf-box{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0;padding:12px 4px}
