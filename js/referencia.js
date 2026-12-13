@@ -68,6 +68,12 @@
     else inner = STAR + "<span>Sin calificar</span>";
     return '<div class="rf-r">' + inner + "</div>";
   }
+  function starsRow(e) {
+    var on = conCal() && e.r ? Math.round(e.r) : 0, h = "";
+    for (var i = 0; i < 5; i++) h += STAR.replace('<svg class="i"', '<svg class="i' + (i < on ? " f" : "") + '"');
+    var txt = conCal() ? (e.r ? e.r.toFixed(1).replace(".", ",") : "Nuevo") : "Sin calificar";
+    return '<div class="rf-rt">' + h + "<span>" + txt + "</span></div>";
+  }
   function heart(id, on) {
     return '<button type="button" class="rf-hb' + (on ? " on" : "") + '" aria-label="' + (on ? "Quitar de favoritos" : "Guardar en favoritos") + "\" onclick=\"fav('" + id + "',event)\">" + corazon(on) + "</button>";
   }
@@ -99,9 +105,7 @@
     };
     if (k === "j" && enLista()) return filaEmpleo(a, c);
 
-    var op = pn(a.op), pr = pn(a.p), dto = op > pr && pr > 0 ? Math.round((op - pr) / op * 100) : 0;
     var tags = '<span class="rf-ty">' + esc(TYL(a)) + "</span>" +
-      (dto ? '<span class="rf-sm">' + dto + "% dto.</span>" : "") +
       (a.promo ? '<span class="rf-sm">Promocionado</span>' : "") +
       (a.disp && a.disp !== "Disponible" ? '<span class="rf-sm">' + esc(a.disp) + "</span>" : "") +
       (c.act ? '<span class="rf-sm">' + esc(o.dn || "") + "</span>" : "") +
@@ -111,11 +115,12 @@
     var foto = im ? '<img decoding="async" src="' + esc(im) + '" alt="" loading="lazy" draggable="false">'
       : (k === "j" ? '<span class="rf-ini" aria-hidden="true">' + esc(iniciales(a.w)) + "</span>" : '<svg class="i" aria-hidden="true"><use href="#' + (o.ic || "bag") + '"/></svg>');
     var precio = money(a.p) || (typeof PF !== "undefined" ? PF[k] : "");
-    var sub = k !== "p" ? '<div class="rf-s">' + esc(a.w) + " · " + esc(a.l) + "</div>" : "";
+    var desc = String(a.d || e.d || "").replace(/\s+/g, " ").trim() || (k !== "p" ? a.w + " · " + a.l : a.c);
     return '<article class="rf-card rf-pc" role="button" tabindex="0" data-id="' + esc(a.id) + '" onclick="det(\'' + id + "')\" onkeydown=\"if(event.key=='Enter')det('" + id + "')\">" +
-      '<div class="rf-ph">' + foto + '<div class="rf-tl">' + tags + "</div>" + heart(id, c.on) + (k !== "j" ? ratingRow(c.e) : "") + "</div>" +
-      '<div class="rf-n">' + esc(a.t) + (c.ver ? '<span class="rf-vf" aria-label="Verificado">✓</span>' : "") + "</div>" +
-      '<div class="rf-p">' + esc(precio) + (dto ? "<s>" + esc(money(a.op)) + "</s>" : "") + "</div>" + sub + "</article>";
+      '<div class="rf-ph">' + foto + '<div class="rf-tl">' + tags + "</div>" + heart(id, c.on) +
+      '<div class="rf-ov"><div class="rf-n">' + esc(a.t) + (c.ver ? '<span class="rf-vf" aria-label="Verificado">✓</span>' : "") + '</div>' +
+      '<div class="rf-d">' + esc(desc) + "</div>" + (k !== "j" ? starsRow(c.e) : "") +
+      '<div class="rf-p">' + esc(precio) + "</div></div></div></article>";
   }
 
   var pcardAnt = window.pcard;
