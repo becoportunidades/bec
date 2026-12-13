@@ -285,6 +285,28 @@
     resto.forEach(function (n) { ac.appendChild(n); });
     w.appendChild(ac);
 
+    /* Sin botón de mensajes ni texto de ayuda; Compartir queda como botón de icono */
+    [].slice.call(ac.querySelectorAll("button,a")).forEach(function (b) {
+      if (/mensaje|chatear/i.test(b.textContent)) b.remove();
+    });
+    [].slice.call(ac.querySelectorAll("p,small")).forEach(function (n) {
+      if (/al tocar/i.test(n.textContent)) n.remove();
+    });
+    var comp = ac.querySelector('button[onclick*="share(\'"]:not(.bwa)');
+    var principal = ac.querySelector("button.btn:not(.o):not(.rf-sec):not(.bshare):not(.rf-off)");
+    if (comp) {
+      comp.classList.add("rf-icono");
+      comp.setAttribute("aria-label", "Compartir");
+      comp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+      if (principal) {
+        var fila = d.createElement("div");
+        fila.className = "rf-fila";
+        ac.insertBefore(fila, ac.firstChild);
+        fila.appendChild(principal);
+        fila.appendChild(comp);
+      }
+    }
+
     conocidos.forEach(function (n) { n.remove(); });
     sh.appendChild(w);
     sh.classList.remove("det-sheet", "det-noimg");
