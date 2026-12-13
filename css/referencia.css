@@ -125,3 +125,11 @@ html body .rf-r svg{width:11px;height:11px}
 html body .rf-card .rf-ph .rf-hb.rf-hb{top:8px!important;right:8px!important;width:28px;height:28px;background:rgba(0,0,0,.34)!important;color:#fff!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html body .rf-card .rf-ph .rf-hb.rf-hb svg{width:16px;height:16px}
 html body .rf-card .rf-ph .rf-hb.rf-hb.on{color:#ff4d6d!important}
+
+/* ===== Fondo semi transparente en todas las tarjetas (sin cambiar forma ni tamaño) ===== */
+:root{--rf-glass:rgba(110,120,140,.11)}
+html[data-theme=dark]{--rf-glass:rgba(255,255,255,.07)}
+html body .rf-card.rf-pc{position:relative;isolation:isolate}
+html body .rf-card.rf-pc::before{content:"";position:absolute;inset:-5px;z-index:-1;border-radius:27px;background:var(--rf-glass);pointer-events:none}
+html body .rf-card.rf-job,html body .rf-card.rf-cand{background:var(--rf-glass)!important}
+html body #sht .rf-box{background:var(--rf-glass)}
