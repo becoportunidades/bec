@@ -1,0 +1,121 @@
+/* ===== BEC · Diseño de referencia (capa final) =====
+   Tarjetas de Inicio/Tienda/Servicios, filas de Empleos y Candidatos, y las
+   pantallas de información (producto, servicio, empleo y candidato).
+   Solo cambia la apariencia: las funciones siguen siendo las de siempre. */
+:root{--rf-bg:#f6f6f6;--rf-card:#ffffff;--rf-box:#ffffff;--rf-chip2:#f1f2f4;--rf-line:#e3e3e6;--rf-ring:#ececee;--rf-ink:#111111;--rf-mu:#6b6f76;--rf-chip:#f1f2f4;--rf-ph:#dfe5ee;--rf-btn:#111111;--rf-btnt:#ffffff;--rf-star:#b45309;--rf-red:#e11d48}
+html[data-theme=dark]{--rf-bg:#0b0b0b;--rf-card:#171717;--rf-box:#171717;--rf-chip2:#262629;--rf-line:#2b2b2e;--rf-ring:#1c1c1e;--rf-ink:#f4f4f5;--rf-mu:#a1a1aa;--rf-chip:#232326;--rf-ph:#1f2530;--rf-btn:#f4f4f5;--rf-btnt:#111111;--rf-star:#f59e0b;--rf-red:#fb4d6d}
+
+/* texto siempre con el color que se define aquí */
+html body .rf-card,html body .rf-card *,html body .rf-dt,html body .rf-dt *,html body .rf-bar b,html body .rf-bh{-webkit-text-fill-color:currentColor}
+
+/* ---------- botón de favorito (corazón) ---------- */
+html body .rf-card .rf-hb.rf-hb{position:static!important;inset:auto!important;flex:none;width:40px;height:40px;margin:0!important;padding:0!important;display:grid!important;place-items:center;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:50%;color:var(--rf-ink)!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body .rf-card .rf-hb.rf-hb svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.9}
+html body .rf-card .rf-hb.rf-hb.on{color:var(--rf-red)!important}
+html body .rf-card .rf-hb.rf-hb.on svg{fill:currentColor;stroke:currentColor}
+
+/* ---------- tarjeta general (Inicio, Tienda, Servicios) ---------- */
+html body .rf-card{display:flex!important;flex-direction:column;min-width:0;padding:12px 12px 14px!important;background:var(--rf-card)!important;border:1px solid var(--rf-line)!important;border-radius:22px!important;box-shadow:none!important;outline:0!important;color:var(--rf-ink);cursor:pointer;overflow:visible;margin:0}
+html body .rf-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;margin:-2px -2px 8px 0}
+html body .rf-tl{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+html body .rf-ty{display:inline-block;padding:5px 12px;border:0;border-radius:99px;font-size:13px;font-weight:700;line-height:1.1;color:var(--rf-ink);background:var(--rf-chip);white-space:nowrap}
+html body .rf-sm{display:inline-block;padding:4px 9px;border-radius:99px;background:var(--rf-chip);font-size:11.5px;font-weight:700;line-height:1.1;color:var(--rf-ink);white-space:nowrap}
+html body .rf-ph{position:relative;display:grid;place-items:center;aspect-ratio:1/1;width:100%;border-radius:14px;background:var(--rf-ph);overflow:hidden;color:var(--rf-mu)}
+html body .rf-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+html body .rf-ph svg{width:44px;height:44px;stroke:currentColor;fill:none;opacity:.7}
+html body .rf-ph .rf-ini{font-size:34px;font-weight:800;letter-spacing:-.5px;color:var(--rf-ink)}
+html body .rf-card .rf-n{margin:12px 2px 2px!important;font-size:16px!important;font-weight:500!important;line-height:1.25;color:var(--rf-ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .rf-card .rf-n .rf-vf{margin-left:5px;font-size:13px;color:var(--rf-ink)!important}
+html body .rf-card .rf-p{margin:0 2px!important;font-size:20px!important;font-weight:800!important;letter-spacing:-.3px;line-height:1.2;color:var(--rf-ink)!important}
+html body .rf-card .rf-p s{margin-left:6px;font-size:13px;font-weight:600;color:var(--rf-mu)!important}
+html body .rf-card .rf-s{margin:3px 2px 0!important;font-size:13px!important;font-weight:500!important;color:var(--rf-mu)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .rf-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px 0}
+html body .rf-card .rf-r{margin:0!important;display:flex;align-items:center;gap:5px;font-size:13.5px!important;font-weight:500!important;color:var(--rf-mu)!important;min-width:0}
+html body .rf-card .rf-r b{color:var(--rf-star)!important;font-weight:400}
+html body .rf-card .rf-r svg{width:14px;height:14px;flex:none;fill:var(--rf-star)!important;stroke:none!important;color:var(--rf-star)}
+html body .rf-card .rf-r span{color:var(--rf-mu)!important}
+html body .rf-cal{flex:none;margin:0;padding:6px 0 6px 6px;background:transparent!important;border:0!important;box-shadow:none!important;font:inherit;font-size:14px;font-weight:600;color:var(--rf-ink)!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* ---------- fila de empleo (Empleos) ---------- */
+html body .rf-job{grid-column:1/-1}
+html body .rf-jh,html body .rf-ch{display:flex;align-items:flex-start;gap:14px}
+html body .rf-av{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;color:#fff;font-size:19px;font-weight:800;letter-spacing:-.3px;-webkit-text-fill-color:#fff;overflow:hidden}
+html body .rf-av *{-webkit-text-fill-color:#fff}
+html body .rf-av img{width:100%;height:100%;object-fit:cover;display:block}
+html body .rf-cand .rf-av{border-radius:50%}
+html body .rf-id{flex:1;min-width:0}
+html body .rf-id b{display:block;font-size:19px;font-weight:800;letter-spacing:-.3px;line-height:1.2;color:var(--rf-ink)}
+html body .rf-id .rf-l2{display:block;margin-top:2px;font-size:16px;font-weight:500;line-height:1.3;color:var(--rf-ink)}
+html body .rf-id .rf-l3{display:block;margin-top:2px;font-size:14px;font-weight:500;line-height:1.3;color:var(--rf-mu)}
+html body .rf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+html body .rf-chips span{padding:7px 13px;border-radius:10px;background:var(--rf-chip);font-size:14.5px;font-weight:500;line-height:1.2;color:var(--rf-ink)}
+html body .rf-chips span.ok{font-weight:700}
+html body .rf-sal{display:inline-block;margin-top:14px;padding:10px 16px;border-radius:14px;background:var(--rf-chip);color:var(--rf-ink)}
+html body .rf-job .rf-p{display:inline-block;margin:0!important;font-size:24px!important;font-weight:800!important;letter-spacing:-.4px}
+html body .rf-job .rf-p b{font-weight:800}
+html body .rf-job .rf-p small{font-size:15px;font-weight:500;color:var(--rf-mu);letter-spacing:0}
+html body .rf-exp{margin:14px 0 0;font-size:17px;font-weight:600;color:var(--rf-ink)}
+html body .rf-jf{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--rf-line)}
+html body .rf-jf small{font-size:14.5px;font-weight:500;color:var(--rf-mu);min-width:0}
+html body .rf-go{flex:none;display:inline-flex;align-items:center;justify-content:center;height:46px;margin:0;padding:0 24px;border:0;border-radius:14px;background:var(--rf-btn)!important;color:var(--rf-btnt)!important;-webkit-text-fill-color:var(--rf-btnt);font:inherit;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+html body .rf-go.o{background:transparent!important;color:var(--rf-ink)!important;-webkit-text-fill-color:var(--rf-ink);border:1.5px solid var(--rf-ink)}
+@media(min-width:700px){
+  html body #vl:has(.rf-job),html body #cdl:has(.rf-cand){grid-template-columns:repeat(auto-fill,minmax(360px,1fr))!important}
+  html body .rf-job{grid-column:auto}
+}
+
+/* ---------- pantallas de información ---------- */
+html body #sht.rf-sheet{background:var(--rf-bg)!important;color:var(--rf-ink)}
+html body .ov.pg:has(#sht.rf-sheet){background:var(--rf-bg)!important}
+html body #sht .pgbar.rf-bar{background:var(--rf-bg)!important;grid-template-columns:48px 1fr 48px!important}
+html body #sht .pgbar.rf-bar b{text-align:center;color:var(--rf-ink)!important;-webkit-text-fill-color:var(--rf-ink)!important;font-size:17px;font-weight:700}
+html body #sht .pgbar.rf-bar .pgbk{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--rf-ink)!important}
+html body #sht .pgbar.rf-bar .rf-bh{grid-column:3;width:44px;height:44px;display:grid;place-items:center;margin:0 0 0 auto;padding:0;background:transparent;border:0;color:var(--rf-ink);cursor:pointer}
+html body #sht .pgbar.rf-bar .rf-bh svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.9}
+html body #sht .pgbar.rf-bar .rf-bh.on{color:var(--rf-red)}
+html body #sht .pgbar.rf-bar .rf-bh.on svg{fill:currentColor}
+
+html body #sht .rf-dt.rf-dt{grid-column:1/-1!important;display:block;width:100%;max-width:100%;padding:0 0 8px;color:var(--rf-ink)}
+html body #sht .rf-photo{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:6/5;max-height:460px;border-radius:24px;background:var(--rf-ph);overflow:hidden;color:var(--rf-mu)}
+html body #sht .rf-photo img{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;border-radius:0;object-fit:contain;display:block}
+html body #sht .rf-photo svg{width:56px;height:56px;stroke:currentColor;fill:none;opacity:.7}
+html body #sht .rf-hd{display:flex;align-items:center;gap:16px;margin:4px 0 4px}
+html body #sht .rf-hd .rf-av{width:84px;height:84px;font-size:28px}
+html body #sht .rf-hd .rf-id b{font-size:30px;line-height:1.15}
+html body #sht .rf-title{margin:18px 0 4px;padding:0;font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.15;color:var(--rf-ink)}
+html body #sht .rf-price{margin:0;font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2;color:var(--rf-ink)}
+html body #sht .rf-rate{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px;font-size:16px;font-weight:500;color:var(--rf-ink)}
+html body #sht .rf-rate .rf-st{display:inline-flex;align-items:center;gap:6px;color:var(--rf-ink)}
+html body #sht .rf-rate .rf-st b{color:var(--rf-star);font-weight:400;font-size:18px}
+html body #sht .rf-rate .rf-lk{margin:0;padding:6px 4px;background:transparent;border:0;font:inherit;font-weight:700;color:var(--rf-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body #sht .rf-dt .rf-chips{margin:14px 0 6px}
+html body #sht .rf-box{margin:12px 0;padding:18px 20px;background:var(--rf-box);border:1px solid var(--rf-line);border-radius:20px}
+html body #sht .rf-box h4{margin:0 0 8px;padding:0;font-size:17px;font-weight:800;color:var(--rf-ink)}
+html body #sht .rf-box p,html body #sht .rf-box div{margin:0!important;font-size:16px!important;font-weight:400;line-height:1.5;color:var(--rf-ink);overflow-wrap:anywhere}
+html body #sht .rf-box div+div{margin-top:2px}
+html body #sht .rf-box .rf-mu{color:var(--rf-mu)}
+html body #sht .rf-hint{margin:14px 2px 10px;font-size:14.5px;font-weight:400;color:var(--rf-mu)}
+html body #sht .rf-act{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+html body #sht .rf-act>*{margin:0}
+html body #sht .rf-act .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:0;padding:0 20px;border-radius:18px;background:var(--rf-btn)!important;background-image:none!important;color:var(--rf-btnt)!important;-webkit-text-fill-color:var(--rf-btnt)!important;border:1.5px solid var(--rf-btn)!important;box-shadow:none!important;font-size:17px;font-weight:700;text-shadow:none}
+html body #sht .rf-act .btn.o,html body #sht .rf-act .btn.rf-sec{background:transparent!important;color:var(--rf-ink)!important;-webkit-text-fill-color:var(--rf-ink)!important}
+html body #sht .rf-act .rf-off{display:none!important}
+html body #sht .rf-act>div{display:flex;flex-direction:column;gap:12px}
+
+/* ---------- Inicio: carrusel «Destacados» (nombre y precio dentro de la foto, abajo a la izquierda) ---------- */
+html body .rf-sec{margin:6px 2px 10px;font-size:18px;font-weight:800;letter-spacing:-.2px;color:var(--rf-ink)}
+html body .rcn{margin:0 0 22px!important}
+html body .rcn-s{background:var(--rf-ph)}
+
+/* foto con fondo difuminado: se ve completa, sin barras de color */
+html body .rf-ph img.rf-bgi,html body #sht .rf-photo img.rf-bgi{inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);object-fit:cover;filter:blur(18px) brightness(.8);transform:scale(1.02)}
+
+/* botones secundarios que añaden otros módulos (WhatsApp, reportar): más discretos */
+html body #sht .rf-act .btn.bshare{min-height:46px;font-size:15px;font-weight:600;border-width:1px!important;border-color:var(--rf-line)!important;margin-top:0!important}
+html body #sht .rf-act .btn.bshare svg{margin-right:8px}
+html body #sht .rf-act .rf-hint b{color:var(--rf-ink)}
+
+/* tipo de publicación sin contorno + relleno propio dentro de las tarjetas */
+html body .rf-ty{border:0!important;background:var(--rf-chip2)!important;padding:6px 12px}
+html body .rf-card .rf-sm,html body .rf-card .rf-chips span,html body .rf-card .rf-sal{background:var(--rf-chip2)!important}
+html body .rf-go.o{border:0!important;background:var(--rf-chip2)!important}
