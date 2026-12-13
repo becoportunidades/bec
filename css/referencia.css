@@ -188,3 +188,5 @@ html body #sht .rf-act>div.rf-fila{flex-direction:row;align-items:center}
 html body #sht .rf-act .rf-fila>.btn{flex:1;min-width:0}
 html body #sht .rf-act .btn.rf-icono{flex:0 0 52px;width:52px;height:52px;min-height:52px;padding:0;align-self:center}
 html body #sht .rf-act .btn.rf-icono svg{margin:0}
+html body #sht .rf-act .bwa{display:none!important}
+html body #sht .rf-act .btn.rf-wa{background:#25d366!important;color:#06351a!important;-webkit-text-fill-color:#06351a!important;gap:10px;font-weight:700}
