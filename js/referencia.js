@@ -64,7 +64,7 @@
   /* ---------- tarjetas ---------- */
   function ratingRow(e) {
     var inner;
-    if (conCal()) inner = e.r ? "<b>★</b> " + e.r.toFixed(1) + " <span>(" + e.n + ")</span>" : "<b>★</b> <span>Nuevo</span>";
+    if (conCal()) inner = STAR + "<span>" + (e.r ? e.r.toFixed(1) + " (" + e.n + ")" : "Nuevo") + "</span>";
     else inner = STAR + "<span>Sin calificar</span>";
     return '<div class="rf-r">' + inner + "</div>";
   }
@@ -74,7 +74,7 @@
 
   function filaEmpleo(a, c) {
     var o = c.o, id = c.id;
-    var chips = "<span>" + esc(a.c) + "</span>" +
+    var chips = "<span>" + esc(a.l) + "</span><span>" + esc(a.c) + "</span>" +
       (a.disp && a.disp !== "Disponible" ? "<span>" + esc(a.disp) + "</span>" : "") +
       (a.promo ? '<span class="ok">Promocionado</span>' : "") +
       (c.mine ? '<span class="ok">TUYA</span>' : "");
@@ -83,10 +83,9 @@
     else btn = '<button type="button" class="rf-go" onclick="event.stopPropagation();act(\'' + id + "')\">" + esc(o.bt || "Postularme") + "</button>";
     return '<article class="rf-card rf-job" role="button" tabindex="0" data-id="' + esc(a.id) + '" onclick="det(\'' + id + "')\" onkeydown=\"if(event.key=='Enter')det('" + id + "')\">" +
       '<div class="rf-jh"><span class="rf-av" style="background:' + color(a.w) + '" aria-hidden="true">' + esc(iniciales(a.w)) + "</span>" +
-      '<div class="rf-id"><b>' + esc(a.t) + '</b><span class="rf-l2">' + esc(a.w) + (c.ver ? " ✓" : "") + '</span><span class="rf-l3">' + esc(a.l) + "</span></div>" + heart(id, c.on) + "</div>" +
+      '<div class="rf-id"><b>' + esc(a.t) + '</b><span class="rf-l2">' + esc(a.w) + (c.ver ? " ✓" : "") + "</span></div>" + heart(id, c.on) + "</div>" +
       '<div class="rf-chips">' + chips + "</div>" +
-      '<div class="rf-sal"><div class="rf-p">' + salario(a.p) + "</div></div>" +
-      '<div class="rf-jf"><small>' + esc(publicado(a)) + "</small>" + btn + "</div></article>";
+      '<div class="rf-jf"><div class="rf-sal"><div class="rf-p">' + salario(a.p) + "</div><small>" + esc(publicado(a)) + "</small></div>" + btn + "</div></article>";
   }
 
   function tarjeta(a) {
@@ -113,12 +112,10 @@
       : (k === "j" ? '<span class="rf-ini" aria-hidden="true">' + esc(iniciales(a.w)) + "</span>" : '<svg class="i" aria-hidden="true"><use href="#' + (o.ic || "bag") + '"/></svg>');
     var precio = money(a.p) || (typeof PF !== "undefined" ? PF[k] : "");
     var sub = k !== "p" ? '<div class="rf-s">' + esc(a.w) + " · " + esc(a.l) + "</div>" : "";
-    var pie = k !== "j" ? '<div class="rf-ft">' + ratingRow(c.e) + '<button type="button" class="rf-cal" onclick="event.stopPropagation();becCalificar(\'' + id + "')\">Calificar</button></div>" : "";
-    return '<article class="rf-card" role="button" tabindex="0" data-id="' + esc(a.id) + '" onclick="det(\'' + id + "')\" onkeydown=\"if(event.key=='Enter')det('" + id + "')\">" +
-      '<div class="rf-top"><div class="rf-tl">' + tags + "</div>" + heart(id, c.on) + "</div>" +
-      '<div class="rf-ph">' + foto + "</div>" +
+    return '<article class="rf-card rf-pc" role="button" tabindex="0" data-id="' + esc(a.id) + '" onclick="det(\'' + id + "')\" onkeydown=\"if(event.key=='Enter')det('" + id + "')\">" +
+      '<div class="rf-ph">' + foto + '<div class="rf-tl">' + tags + "</div>" + heart(id, c.on) + (k !== "j" ? ratingRow(c.e) : "") + "</div>" +
       '<div class="rf-n">' + esc(a.t) + (c.ver ? '<span class="rf-vf" aria-label="Verificado">✓</span>' : "") + "</div>" +
-      '<div class="rf-p">' + esc(precio) + (dto ? "<s>" + esc(money(a.op)) + "</s>" : "") + "</div>" + sub + pie + "</article>";
+      '<div class="rf-p">' + esc(precio) + (dto ? "<s>" + esc(money(a.op)) + "</s>" : "") + "</div>" + sub + "</article>";
   }
 
   var pcardAnt = window.pcard;
@@ -166,15 +163,16 @@
     var exp = aniosExp(p);
     var cv = false;
     try { cv = !!(email && typeof CV === "function" && CV(email).length); } catch (e) {}
-    var btn = cv ? '<button type="button" class="rf-go" onclick="event.stopPropagation();verCandCV(' + n + ')">Ver currículum</button>'
-      : '<button type="button" class="rf-go" onclick="event.stopPropagation();verCand(' + n + ')">Ver perfil</button>';
+    var btn = cv ? '<button type="button" class="rf-go rf-wide" onclick="event.stopPropagation();verCandCV(' + n + ')">Ver currículum</button>'
+      : '<button type="button" class="rf-go rf-wide" onclick="event.stopPropagation();verCand(' + n + ')">Ver perfil</button>';
     var a = d.createElement("div");
     a.innerHTML = '<article class="rf-card rf-cand" role="button" tabindex="0" onclick="verCand(' + n + ')" onkeydown="if(event.key==\'Enter\')verCand(' + n + ')">' +
       '<div class="rf-ch"><span class="rf-av" style="background:' + color(nombre) + '" aria-hidden="true">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : esc(iniciales(nombre))) + "</span>" +
       '<div class="rf-id"><b>' + esc(nombre) + (demo ? ' <span class="rf-sm">EJEMPLO</span>' : "") + "</b>" + (puesto ? '<span class="rf-l2">' + esc(puesto) + "</span>" : "") + (ciudad ? '<span class="rf-l3">' + esc(ciudad) + "</span>" : "") + "</div>" +
       '<button type="button" class="rf-hb pcd-ht' + (fav ? " on" : "") + '" data-ce="' + esc(email) + '" aria-label="' + (fav ? "Quitar de favoritos" : "Guardar en favoritos") + '" onclick="favCand(' + n + ',event)">' + corazon(fav) + "</button></div>" +
-      (chips ? '<div class="rf-chips">' + chips + "</div>" : "") + (exp ? '<p class="rf-exp">' + esc(exp) + "</p>" : "") +
-      '<div class="rf-jf"><small>' + esc(disp ? disp.replace(/^Disponibilidad inmediata$/i, "Disponible ya") : "") + "</small>" + btn + "</div></article>";
+      (chips ? '<div class="rf-chips">' + chips + "</div>" : "") +
+      '<div class="rf-meta">' + (disp ? '<span class="rf-okp">' + esc(disp.replace(/^Disponibilidad inmediata$/i, "Disponible ya")) + "</span>" : "<span></span>") + (exp ? '<span class="rf-ex">' + esc(exp) + "</span>" : "") + "</div>" +
+      btn + "</article>";
     return a.firstChild;
   }
   function pasadaCand() {
@@ -282,7 +280,7 @@
     }
     w.innerHTML = h;
     w.appendChild(caja(k === "j" ? "Descripción del empleo" : "Descripción", "<p>" + esc(desc) + "</p>"));
-    w.appendChild(caja(rol, "<div>" + esc(k === "j" ? a.w : a.w) + (ver ? " ✓" : "") + "</div><div>" + esc(a.l) + '</div><div class="rf-mu">' + esc(a.c) + "</div>"));
+    w.appendChild(caja(rol, '<div class="rf-sel"><span class="rf-av" style="background:' + color(a.w) + '" aria-hidden="true">' + esc(iniciales(a.w)) + '</span><div class="rf-id"><b>' + esc(a.w) + (ver ? " ✓" : "") + '</b><span class="rf-l3">' + esc(a.l) + " · " + esc(a.c) + "</span></div></div>"));
     marcarBotones(resto);
     var ac = d.createElement("div");
     ac.className = "rf-act";
@@ -357,6 +355,31 @@
   new MutationObserver(pronto).observe(d.body, { childList: true, subtree: true });
   var sht = d.getElementById("sht");
   if (sht) new MutationObserver(pasadaPantalla).observe(sht, { childList: true });
+
+  /* ---------- Inicio: solo servicios y productos (sin empleos ni candidatos) ---------- */
+  function armarInicio() {
+    var hf = d.getElementById("hf");
+    if (!hf || typeof HI === "undefined") return;
+    var todo = SEED.concat(L()).filter(function (x) { return x && x.k !== "j"; })
+      .sort(function (x, y) { return (y.promo ? 1 : 0) - (x.promo ? 1 : 0); });
+    var s = todo.filter(function (x) { return x.k === "s"; }), p = todo.filter(function (x) { return x.k === "p"; }), out = [];
+    for (var i = 0; out.length < 8 && (i < s.length || i < p.length); i++) {
+      if (s[i]) out.push(s[i]);
+      if (p[i] && out.length < 8) out.push(p[i]);
+    }
+    hf.className = out.length ? "feat pg" : "feat";
+    hf.innerHTML = out.length ? out.map(function (x) { return window.pcard(x); }).join("") : '<p class="em">Aún no hay publicaciones destacadas.</p>';
+    var ver = d.querySelector("#hom .sec a");
+    if (ver) ver.setAttribute("onclick", "location.hash='#/servicios'");
+  }
+  var drawHomeAnt = window.drawHome;
+  if (typeof drawHomeAnt === "function") {
+    window.drawHome = function () {
+      var r = drawHomeAnt.apply(this, arguments);
+      try { armarInicio(); pasadaCarrusel(); } catch (e) { console.warn("referencia:inicio", e); }
+      return r;
+    };
+  }
 
   /* ---------- redibujar lo que ya estaba en pantalla ---------- */
   try {
