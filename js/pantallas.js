@@ -337,10 +337,10 @@
     ".bdr-btn:active{background:rgba(127,127,127,.18)}" +
     ".bdr-btn:focus-visible,.bdr-row:focus-visible,.bdr-x:focus-visible,.bdr-seg button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}" +
     "html.m-ham .bdr-btn{display:inline-flex}" +
-    "html.m-ham .bdr-btn{left:-6px;width:38px}" +
-    "html.m-ham header .logo{margin-left:30px!important}" +
-    "html.m-ham header .htitle{margin-left:30px!important}" +
-    "html:not(.m-ham) header .logo{margin-left:-4px!important}" +
+    "html.m-ham .bdr-btn{left:4px;width:36px}" +
+    "html.m-ham header .logo{margin-left:34px!important;margin-right:auto!important}" +
+    "html.m-ham header .htitle{margin-left:34px!important}" +
+    "html:not(.m-ham) header .logo{margin-left:0!important}" +
     "html.bdr-open{overflow:hidden}" +
     ".bdr-ov{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}" +
     ".bdr-ov.on{opacity:1;visibility:visible;transition:opacity .25s ease}" +
@@ -542,10 +542,11 @@
   var d = document;
   var TIPOS = {
     personal: { texto: "Mis postulaciones", icono: "doc", re: /^\W*mis postulaciones/i },
-    emprendimiento: { texto: "Mis publicaciones", icono: "bag", re: /^\W*mis publicaciones/i },
+    emprendimiento: { texto: "Mis publicaciones", icono: "bag", re: /^\W*mis (publicaciones|productos)/i },
     empresa: { texto: "Mis empleos publicados", icono: "doc", re: /^\W*(mis )?empleos publicados/i }
   };
   var CLIC = "button,a,[onclick],[role=button],[role=tab]";
+  var originales = {};   // botón original de cada sección, si ya se dibujó en Cuenta
 
   function tipo() {
     var h = d.querySelector("header"), t = h ? h.textContent : "";
@@ -567,21 +568,49 @@
     if (!/^#\/cuenta/.test(location.hash)) return;
     Object.keys(TIPOS).forEach(function (k) {
       var b = buscar(TIPOS[k].re);
+      if (b) originales[k] = b;
       if (b && b.style.display !== "none") b.style.setProperty("display", "none", "important");
     });
   }
   window.becMiSeccion = function () { var k = tipo(); return k ? TIPOS[k] : null; };
+  function publicaciones(k) {
+    var u = me(), lista = [];
+    if (k === "personal") {
+      lista = Object.keys(u.acts || {}).filter(function (id) { return u.acts[id]; })
+        .map(function (id) { try { return jobBy(id); } catch (e) { return null; } })
+        .filter(function (a) { return a && a.k === "j"; });
+    } else {
+      lista = L().filter(function (a) { return a && a.own === u.email && (k !== "empresa" || a.k === "j"); });
+    }
+    return lista;
+  }
+  function pantallaPropia(k) {
+    var lista = publicaciones(k), vacio = {
+      personal: "Aún no te has postulado a ningún empleo.",
+      emprendimiento: "Aún no tienes publicaciones.",
+      empresa: "Aún no has publicado empleos."
+    }[k];
+    var html = "<h3>" + TIPOS[k].texto + '</h3><div class="bec-mia">' +
+      (lista.length ? lista.map(function (a) { return window.pcard(a); }).join("") : '<p class="em">' + vacio + "</p>") + "</div>";
+    var ov = d.getElementById("ov"), sh = d.getElementById("sht");
+    window.open_(html);
+    if (!sh.querySelector(".bec-mia")) sh.innerHTML = html;
+    ov.classList.add("on");
+  }
   window.becAbrirMiSeccion = function () {
-    var s = window.becMiSeccion(); if (!s) return;
-    location.hash = "#/cuenta";
-    var n = 0;
-    (function intentar() {
-      var b = buscar(s.re);
-      if (b) b.click();
-      else if (++n < 30) setTimeout(intentar, 100);
-      else if (typeof soon2 === "function") soon2("No se pudo abrir " + s.texto);
-    })();
+    var k = tipo(); if (!k) return;
+    var ov = d.getElementById("ov"), antes = location.hash, b = originales[k];
+    if (b && b.getAttribute("onclick")) {       // usa la pantalla original si abre sin ir a Cuenta
+      try { b.click(); } catch (e) {}
+      if (ov.classList.contains("on") && location.hash === antes) return;
+      if (location.hash !== antes) history.back();
+    }
+    try { pantallaPropia(k); }
+    catch (e) { console.warn("mi actividad", e); if (typeof soon2 === "function") soon2("No se pudo abrir " + TIPOS[k].texto); }
   };
+  var st = d.createElement("style");
+  st.textContent = ".bec-mia{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px 0;align-items:start}.bec-mia>.em{grid-column:1/-1;text-align:center}";
+  d.head.appendChild(st);
   ["vw", "mv"].forEach(function (id) {
     var n = d.getElementById(id);
     if (n) new MutationObserver(ocultar).observe(n, { childList: true, subtree: true });
@@ -722,7 +751,10 @@
     capa.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px"><button type="button" style="' + bt + '">Volver</button><b>Currículum</b><button type="button" style="' + bt + '">Descargar</button></div><div style="flex:1;overflow:auto;background:#e5e7eb;padding:10px"><div style="max-width:820px;margin:auto;height:100%"></div></div>';
     d.body.appendChild(capa);
     var b = capa.querySelectorAll("button"), c = capa.lastChild.firstChild;
-    b[0].onclick = cerrar; b[1].disabled = true;
+    var prev = history.state && history.state.becpg;
+    try { history.pushState({ becpg: prev, becv: 1 }, "", location.href); } catch (e) {}
+    b[0].onclick = function () { if (history.state && history.state.becv) history.back(); else cerrar(); };
+    b[1].disabled = true;
     aviso(c, "Abriendo…");
     datos.then(function (blob) {
       url = URL.createObjectURL(blob);
@@ -754,4 +786,44 @@
     if (a && esCV(a)) { ev.preventDefault(); ev.stopPropagation(); ver(a.href, a.getAttribute("download") || "curriculum.pdf"); }
   }, true);
   window.addEventListener("hashchange", cerrar);
+  window.addEventListener("popstate", cerrar);
+})();
+
+/* ===== Logo: la C del nombre igual que la B y la E ===== */
+(function () {
+  "use strict";
+  var s = document.createElement("style");
+  s.textContent = "html body header .bname .bc{font:inherit!important;font-variant:normal!important;text-transform:uppercase!important;letter-spacing:inherit!important;vertical-align:baseline!important;transform:none!important}";
+  document.head.appendChild(s);
+})();
+
+/* ===== Animaciones suaves ===== */
+(function () {
+  "use strict";
+  var d = document, curva = "cubic-bezier(.22,1,.36,1)";
+  function quieto() { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function entrar(el, cuadros, ms) {
+    if (el && !el.hidden && el.animate && !quieto()) el.animate(cuadros, { duration: ms, easing: curva });
+  }
+  var s = d.createElement("style");
+  s.textContent = "@media(prefers-reduced-motion:no-preference){" +
+    "html body .bdr{transition:transform .42s " + curva + ",visibility 0s linear .42s}" +
+    "html body .bdr.on{transition:transform .42s " + curva + "}" +
+    "html body .bdr-ov{transition:opacity .36s ease,visibility 0s linear .36s}" +
+    "html body .bdr-ov.on{transition:opacity .36s ease}" +
+    "html body #bar a svg.i{transition:background-color .3s ease,padding .3s " + curva + "}}";
+  d.head.appendChild(s);
+  function pantallas() {
+    window.becAnimPantalla = function (dir) {
+      var x = dir === "atras" ? -14 : 14;
+      entrar(d.getElementById("sht"), [{ opacity: 0, transform: "translateX(" + x + "px)" }, { opacity: 1, transform: "none" }], 340);
+    };
+  }
+  window.addEventListener("load", pantallas);
+  if (d.readyState === "complete") pantallas();
+  window.addEventListener("hashchange", function () {
+    requestAnimationFrame(function () {
+      ["hom", "vw", "mv"].forEach(function (id) { entrar(d.getElementById(id), [{ opacity: .3 }, { opacity: 1 }], 300); });
+    });
+  });
 })();
