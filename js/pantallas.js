@@ -231,6 +231,7 @@
     if (h.querySelector("[data-hdpill]")) return;
     var els = h.querySelectorAll("button,a,div,span"), i, t;
     for (i = 0; i < els.length; i++) {
+      if (els[i].id === "dtools" || els[i].id === "au") continue;
       t = (els[i].textContent || "").replace(/\s+/g, " ").trim();
       if (/^Cuenta (personal|de emprendimiento|de empresa)$/.test(t)) {
         els[i].setAttribute("data-hdpill", "1");   // el primero en el documento es el más externo
@@ -336,8 +337,10 @@
     ".bdr-btn:active{background:rgba(127,127,127,.18)}" +
     ".bdr-btn:focus-visible,.bdr-row:focus-visible,.bdr-x:focus-visible,.bdr-seg button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}" +
     "html.m-ham .bdr-btn{display:inline-flex}" +
-    "html.m-ham header .logo{margin-left:44px!important}" +
-    "html.m-ham header .htitle{margin-left:44px!important}" +
+    "html.m-ham .bdr-btn{left:-6px;width:38px}" +
+    "html.m-ham header .logo{margin-left:30px!important}" +
+    "html.m-ham header .htitle{margin-left:30px!important}" +
+    "html:not(.m-ham) header .logo{margin-left:-4px!important}" +
     "html.bdr-open{overflow:hidden}" +
     ".bdr-ov{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}" +
     ".bdr-ov.on{opacity:1;visibility:visible;transition:opacity .25s ease}" +
@@ -389,7 +392,9 @@
   function html() {
     var u = usuario(), s = "";
     if (u) {
+      var mio = window.becMiSeccion ? window.becMiSeccion() : null;
       s += '<p class="bdr-h">Mi actividad</p>' +
+        (mio ? fila("mio", mio.icono, mio.texto) : "") +
         fila("fav", "heart", "Favoritos") + fila("ord", "cal", "Agendados");
     } else {
       s += '<div class="bdr-guest"><strong>Bienvenido a BEC</strong><p>Entra para publicar, guardar favoritos, postularte y escribir mensajes.</p><div class="bdr-gb"><button type="button" class="p" data-a="login">Iniciar sesión</button><button type="button" data-a="reg">Crear cuenta</button></div></div>';
@@ -445,6 +450,7 @@
     cerrar: function () { cerrar(); },
     cuenta: function () { location.hash = "#/cuenta"; },
     login: function () { openAuth("login"); }, reg: function () { openAuth("reg"); },
+    mio: function () { window.becAbrirMiSeccion(); },
     fav: function () { myFav(); }, ord: function () { myOrd(); },
     ayuda: function () { doc_("a"); }, rep: function () { reportar(); }, share: function () { shareApp(); },
     t: function () { doc_("t"); }, p: function () { doc_("p"); }, l: function () { doc_("l"); },
@@ -517,7 +523,235 @@
   }
 
   /* el menú está disponible en celular y computadora (ahí viven las opciones de configuración) */
-  function mostrar() { H.classList.add("m-ham"); }
+  function mostrar() {
+    var enInicio = /^(#\/?(inicio)?)?$/i.test(location.hash);
+    H.classList.toggle("m-ham", enInicio);
+    if (!enInicio) cerrar(false);
+  }
+  window.addEventListener("hashchange", mostrar);
+  window.addEventListener("popstate", function () { setTimeout(mostrar, 0); });
 
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", montar); else montar();
+})();
+
+/* ===== Mi actividad en el menú lateral =====
+   "Mis publicaciones" (emprendimiento), "Mis postulaciones" (personal) y
+   "Mis empleos publicados" (empresa) se quitan de la pantalla Cuenta y se abren desde el menú. */
+(function () {
+  "use strict";
+  var d = document;
+  var TIPOS = {
+    personal: { texto: "Mis postulaciones", icono: "doc", re: /^\W*mis postulaciones/i },
+    emprendimiento: { texto: "Mis publicaciones", icono: "bag", re: /^\W*mis publicaciones/i },
+    empresa: { texto: "Mis empleos publicados", icono: "doc", re: /^\W*(mis )?empleos publicados/i }
+  };
+  var CLIC = "button,a,[onclick],[role=button],[role=tab]";
+
+  function tipo() {
+    var h = d.querySelector("header"), t = h ? h.textContent : "";
+    var m = /Cuenta (personal|de emprendimiento|de empresa|empresarial)/i.exec(t);
+    if (m) return /emprend/i.test(m[1]) ? "emprendimiento" : /empres/i.test(m[1]) ? "empresa" : "personal";
+    var u = null; try { u = me(); } catch (e) {}
+    if (!u) return null;
+    return u.coData ? "empresa" : u.empData ? "emprendimiento" : "personal";
+  }
+  function buscar(re) {
+    var xs = d.querySelectorAll("#vw " + CLIC.split(",").join(",#vw ") + ",#mv " + CLIC.split(",").join(",#mv "));
+    for (var i = 0; i < xs.length; i++) {
+      var t = xs[i].textContent.replace(/\s+/g, " ").trim();
+      if (t.length < 90 && re.test(t)) return xs[i];
+    }
+    return null;
+  }
+  function ocultar() {
+    if (!/^#\/cuenta/.test(location.hash)) return;
+    Object.keys(TIPOS).forEach(function (k) {
+      var b = buscar(TIPOS[k].re);
+      if (b && b.style.display !== "none") b.style.setProperty("display", "none", "important");
+    });
+  }
+  window.becMiSeccion = function () { var k = tipo(); return k ? TIPOS[k] : null; };
+  window.becAbrirMiSeccion = function () {
+    var s = window.becMiSeccion(); if (!s) return;
+    location.hash = "#/cuenta";
+    var n = 0;
+    (function intentar() {
+      var b = buscar(s.re);
+      if (b) b.click();
+      else if (++n < 30) setTimeout(intentar, 100);
+      else if (typeof soon2 === "function") soon2("No se pudo abrir " + s.texto);
+    })();
+  };
+  ["vw", "mv"].forEach(function (id) {
+    var n = d.getElementById(id);
+    if (n) new MutationObserver(ocultar).observe(n, { childList: true, subtree: true });
+  });
+  window.addEventListener("hashchange", function () { setTimeout(ocultar, 0); });
+  ocultar();
+})();
+
+/* ===== Computadora: botón de cuenta arriba a la derecha (sin etiqueta de tipo de cuenta) ===== */
+(function () {
+  "use strict";
+  var d = document;
+  var st = d.createElement("style");
+  st.textContent =
+    "#bec-cta{display:none}" +
+    "@media(min-width:900px){html header [data-hdpill]{display:none!important}" +
+    "#bec-cta{display:inline-flex;align-items:center;gap:8px;order:99;flex:none;height:42px;padding:0 14px 0 5px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:transparent;color:inherit;font:700 14px/1 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
+    "#bec-cta:hover{background:rgba(127,127,127,.12)}" +
+    "#bec-cta i{width:32px;height:32px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#1f4e79;color:#fff;font-style:normal;font-weight:800}" +
+    "#bec-cta i img{width:100%;height:100%;object-fit:cover}}";
+  d.head.appendChild(st);
+
+  function marcar(h) {
+    var els = h.querySelectorAll("button,a,div,span");
+    for (var i = 0; i < els.length; i++) {
+      if (/^(dtools|au|bec-cta)$/.test(els[i].id)) continue;
+      if (/^Cuenta (personal|de emprendimiento|de empresa|empresarial)$/i.test(els[i].textContent.replace(/\s+/g, " ").trim())) {
+        if (!els[i].hasAttribute("data-hdpill")) els[i].setAttribute("data-hdpill", "1");
+        return;
+      }
+    }
+  }
+  function pintar() {
+    var h = d.querySelector("header"), tools = d.getElementById("dtools");
+    if (!h || !tools) return;
+    marcar(h);
+    var u = null; try { u = me(); } catch (e) {}
+    var b = d.getElementById("bec-cta");
+    if (!u) { if (b) b.remove(); return; }
+    if (!b) {
+      b = d.createElement("button"); b.id = "bec-cta"; b.type = "button";
+      b.onclick = function () { location.hash = "#/cuenta"; };
+    }
+    var destino = tools.hidden ? h : tools;
+    if (b.parentNode !== destino) destino.appendChild(b);
+    b.style.marginLeft = destino === h ? "auto" : "";
+    var foto = d.querySelector("#barAcc .fbav img");
+    var clave = (u.nombre || "") + "|" + (foto ? foto.src : "");
+    if (b.getAttribute("data-k") === clave) return;
+    b.setAttribute("data-k", clave);
+    b.innerHTML = "<i></i><span>Mi cuenta</span>";
+    var i = b.firstChild;
+    if (foto) i.appendChild(foto.cloneNode()); else i.textContent = (u.nombre || "?").trim().charAt(0).toUpperCase();
+  }
+  var h = d.querySelector("header");
+  if (h) new MutationObserver(pintar).observe(h, { childList: true, subtree: true });
+  window.addEventListener("hashchange", function () { setTimeout(pintar, 0); });
+  window.addEventListener("storage", pintar);
+  window.addEventListener("load", pintar);
+  setTimeout(pintar, 0);
+})();
+
+/* ===== Menú de abajo: la pestaña activa conserva la forma de su icono ===== */
+(function () {
+  "use strict";
+  var s = document.createElement("style");
+  s.textContent =
+    "html body #bar#bar a svg.i use.o{display:inline!important;opacity:1!important;visibility:visible!important}" +
+    "html body #bar#bar a svg.i use.f{display:none!important}" +
+    "html body #bar#bar a svg.i{fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round;overflow:visible}" +
+    "html body #bar#bar a.on svg.i{stroke-width:2.3!important;background:rgba(127,127,127,.18);border-radius:999px;box-sizing:content-box;padding:3px 13px;margin-top:-3px;margin-bottom:-3px}";
+  document.head.appendChild(s);
+})();
+
+/* ===== Currículum: verlo en pantalla; descargar es opcional ===== */
+(function () {
+  "use strict";
+  var d = document, proto = HTMLAnchorElement.prototype, clicOrig = proto.click, envioOrig = proto.dispatchEvent, directo = false, capa = null, url = null;
+  var EXT = /\.(pdf|docx?|png|jpe?g|webp|html?|txt)$/i;
+
+  function esCV(a) {
+    if (directo || !a.hasAttribute("download")) return false;
+    var h = a.getAttribute("href") || "", n = a.getAttribute("download") || "";
+    return /^(blob:|data:)/.test(h) ? EXT.test(n) || /^data:(application\/pdf|image\/)/.test(h) : /\.pdf(\?|$)/i.test(h);
+  }
+  function script(src) {
+    return new Promise(function (ok, mal) {
+      var s = d.createElement("script"); s.src = src; s.onload = ok; s.onerror = mal; d.head.appendChild(s);
+    });
+  }
+  function cerrar() {
+    if (!capa) return;
+    capa.remove(); capa = null;
+    if (url) URL.revokeObjectURL(url); url = null;
+  }
+  function descargar(nombre) {
+    var a = d.createElement("a"); a.href = url; a.download = nombre;
+    directo = true; try { clicOrig.call(a); } finally { directo = false; }
+  }
+  function aviso(c, t) { c.innerHTML = '<p style="text-align:center;padding:30px 20px;color:#111"></p>'; c.firstChild.textContent = t; }
+
+  function pdf(blob, c) {
+    var base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+    return (window.pdfjsLib ? Promise.resolve() : script(base + "pdf.min.js")).then(function () {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.js";
+      return blob.arrayBuffer();
+    }).then(function (buf) { return pdfjsLib.getDocument({ data: buf }).promise; }).then(function (doc) {
+      c.innerHTML = "";
+      var cadena = Promise.resolve();
+      for (var i = 1; i <= doc.numPages; i++) (function (n) {
+        cadena = cadena.then(function () { return doc.getPage(n); }).then(function (pg) {
+          var v = pg.getViewport({ scale: 1.8 }), cv = d.createElement("canvas");
+          cv.width = v.width; cv.height = v.height;
+          cv.style.cssText = "display:block;width:100%;height:auto;background:#fff;margin:0 0 10px";
+          c.appendChild(cv);
+          return pg.render({ canvasContext: cv.getContext("2d"), viewport: v }).promise;
+        });
+      })(i);
+      return cadena;
+    });
+  }
+  function marco(html, c) {
+    c.innerHTML = "";
+    var f = d.createElement("iframe");
+    f.setAttribute("sandbox", ""); f.title = "Currículum";
+    f.style.cssText = "width:100%;height:100%;border:0;background:#fff";
+    f.srcdoc = '<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;margin:16px;line-height:1.5}img{max-width:100%}</style>' + html;
+    c.appendChild(f);
+  }
+
+  function ver(href, nombre) {
+    cerrar();
+    var datos = fetch(href).then(function (r) { return r.blob(); });   // se lee ya, antes de que se libere el enlace
+    capa = d.createElement("div");
+    capa.setAttribute("role", "dialog"); capa.setAttribute("aria-label", "Currículum");
+    capa.style.cssText = "position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:#111;color:#fff;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)";
+    var bt = "height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:700 14px system-ui,sans-serif;padding:0 16px;cursor:pointer";
+    capa.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px"><button type="button" style="' + bt + '">Volver</button><b>Currículum</b><button type="button" style="' + bt + '">Descargar</button></div><div style="flex:1;overflow:auto;background:#e5e7eb;padding:10px"><div style="max-width:820px;margin:auto;height:100%"></div></div>';
+    d.body.appendChild(capa);
+    var b = capa.querySelectorAll("button"), c = capa.lastChild.firstChild;
+    b[0].onclick = cerrar; b[1].disabled = true;
+    aviso(c, "Abriendo…");
+    datos.then(function (blob) {
+      url = URL.createObjectURL(blob);
+      b[1].disabled = false; b[1].onclick = function () { descargar(nombre); };
+      var t = blob.type, n = nombre.toLowerCase();
+      if (/pdf/.test(t) || /\.pdf$/.test(n)) return pdf(blob, c);
+      if (/^image\//.test(t)) { c.innerHTML = ""; var im = d.createElement("img"); im.src = url; im.alt = "Currículum"; im.style.width = "100%"; c.appendChild(im); return; }
+      if (/\.docx$/.test(n) || /wordprocessingml/.test(t))
+        return (window.mammoth ? Promise.resolve() : script("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"))
+          .then(function () { return blob.arrayBuffer(); })
+          .then(function (buf) { return mammoth.convertToHtml({ arrayBuffer: buf }); })
+          .then(function (r) { marco(r.value, c); });
+      if (/html/.test(t) || /\.html?$/.test(n)) return blob.text().then(function (x) { marco(x, c); });
+      if (/^text\/plain/.test(t) || /\.txt$/.test(n)) return blob.text().then(function (x) { marco("<pre style='white-space:pre-wrap'>" + x.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>", c); });
+      aviso(c, "Este formato (.doc) no se puede mostrar aquí. Puedes descargarlo.");
+    }).catch(function () { aviso(c, "No se pudo mostrar el currículum. Revisa tu conexión o descárgalo."); });
+  }
+
+  proto.click = function () {
+    if (esCV(this)) return ver(this.href, this.getAttribute("download") || "curriculum.pdf");
+    return clicOrig.apply(this, arguments);
+  };
+  proto.dispatchEvent = function (ev) {
+    if (ev && ev.type === "click" && esCV(this)) { ver(this.href, this.getAttribute("download") || "curriculum.pdf"); return true; }
+    return envioOrig.apply(this, arguments);
+  };
+  d.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a[download]");
+    if (a && esCV(a)) { ev.preventDefault(); ev.stopPropagation(); ver(a.href, a.getAttribute("download") || "curriculum.pdf"); }
+  }, true);
+  window.addEventListener("hashchange", cerrar);
 })();
