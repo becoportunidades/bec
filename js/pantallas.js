@@ -397,14 +397,14 @@
         (mio ? fila("mio", mio.icono, mio.texto) : "") +
         fila("fav", "heart", "Favoritos") + fila("ord", "cal", "Agendados");
     } else {
-      s += '<div class="bdr-guest"><strong>Bienvenido a BEC</strong><p>Entra para publicar, guardar favoritos, postularte y escribir mensajes.</p><div class="bdr-gb"><button type="button" class="p" data-a="login">Iniciar sesión</button><button type="button" data-a="reg">Crear cuenta</button></div></div>';
+      s += '<div class="bdr-guest"><strong>Bienvenido a BEC</strong><p>Entra para publicar, guardar favoritos y postularte.</p><div class="bdr-gb"><button type="button" class="p" data-a="login">Iniciar sesión</button><button type="button" data-a="reg">Crear cuenta</button></div></div>';
     }
     var p = pref(), seg = [["light", "Claro"], ["dark", "Oscuro"], ["auto", "Automático"]].map(function (t) {
       return '<button type="button" role="radio" aria-checked="' + (p === t[0]) + '" data-a="tema:' + t[0] + '">' + t[1] + "</button>";
     }).join("");
     var nt = false; try { nt = notifOn(); } catch (x) {}
     s += '<p class="bdr-h">Preferencias</p><div class="bdr-seg" role="radiogroup" aria-label="Apariencia">' + seg + "</div>" +
-      fila("notif", "bell", "Notificaciones", "Avisos de mensajes nuevos", { sw: nt }) +
+      fila("notif", "bell", "Notificaciones", "Avisos de actividad", { sw: nt }) +
       (instalada() ? "" : fila("app", "share", "Instalar BEC", "Úsala como una app"));
     s += '<p class="bdr-h">Ayuda</p>' +
       fila("ayuda", "help", "Centro de ayuda") + fila("rep", "flag", "Reportar un problema") + fila("share", "share", "Compartir BEC", "Envía el enlace a un amigo");
@@ -591,7 +591,7 @@
       empresa: "Aún no has publicado empleos."
     }[k];
     var html = "<h3>" + TIPOS[k].texto + '</h3><div class="bec-mia">' +
-      (lista.length ? lista.map(function (a) { return window.pcard(a); }).join("") : '<p class="em">' + vacio + "</p>") + "</div>";
+      (lista.length ? window.becGrupos(lista) : '<p class="em">' + vacio + "</p>") + "</div>";
     var ov = d.getElementById("ov"), sh = d.getElementById("sht");
     window.open_(html);
     if (!sh.querySelector(".bec-mia")) sh.innerHTML = html;
@@ -657,19 +657,36 @@
     var destino = tools.hidden ? h : tools;
     if (b.parentNode !== destino) destino.appendChild(b);
     b.style.marginLeft = destino === h ? "auto" : "";
-    var foto = d.querySelector("#barAcc .fbav img");
-    var clave = (u.nombre || "") + "|" + (foto ? foto.src : "");
+    // Primero se muestra la inicial; la foto solo la reemplaza si de verdad carga.
+    var fotos = fotosDe(u), clave = (u.nombre || "") + "|" + fotos.map(function (x) { return x.length + x.slice(-40); }).join("|");
     if (b.getAttribute("data-k") === clave) return;
     b.setAttribute("data-k", clave);
     b.innerHTML = "<i></i><span>Mi cuenta</span>";
     var i = b.firstChild;
-    if (foto) i.appendChild(foto.cloneNode()); else i.textContent = (u.nombre || "?").trim().charAt(0).toUpperCase();
+    i.textContent = (u.nombre || "?").trim().charAt(0).toUpperCase();
+    (function probar(n) {
+      if (n >= fotos.length) return;
+      var im = new Image();
+      im.alt = "";
+      im.onload = function () { if (b.getAttribute("data-k") === clave) { i.textContent = ""; i.appendChild(im); } };
+      im.onerror = function () { probar(n + 1); };
+      im.src = fotos[n];
+    })(0);
+  }
+  function fotosDe(u) {
+    var xs = [];
+    function mas(v) { if (typeof v === "string" && /^(data:image|blob:|https?:|\.?\/|img\/)/i.test(v) && xs.indexOf(v) < 0) xs.push(v); }
+    [].forEach.call(d.querySelectorAll("#barAcc .fbav img,#fbAccBtn img,#au img"), function (x) { mas(x.getAttribute("src")); });
+    [u, u.pcm, u.empData, u.coData].forEach(function (o) { if (o) ["foto", "avatar", "logo", "img"].forEach(function (k) { mas(o[k]); }); });
+    return xs;
   }
   var h = d.querySelector("header");
   if (h) new MutationObserver(pintar).observe(h, { childList: true, subtree: true });
   window.addEventListener("hashchange", function () { setTimeout(pintar, 0); });
   window.addEventListener("storage", pintar);
   window.addEventListener("load", pintar);
+  var barra = d.getElementById("barAcc");
+  if (barra) new MutationObserver(pintar).observe(barra, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
   setTimeout(pintar, 0);
 })();
 
@@ -826,4 +843,906 @@
       ["hom", "vw", "mv"].forEach(function (id) { entrar(d.getElementById(id), [{ opacity: .3 }, { opacity: 1 }], 300); });
     });
   });
+})();
+
+/* ===== Imágenes que no cargan y teclado ===== */
+(function () {
+  "use strict";
+  var d = document;
+  var AVATAR = ".fbav,.rf-av,.cvav,.pcd-i,#barAcc";
+  function arreglar(im) {
+    var src = im.getAttribute("src");
+    if (!src || im.closest("#splash,#bec-cta")) return;
+    setTimeout(function () {                       // deja que la app intente primero su propio reemplazo
+      if (!im.isConnected || im.getAttribute("src") !== src || (im.complete && im.naturalWidth > 0)) return;
+      var caja = im.closest(AVATAR);
+      if (caja) {
+        var u = null; try { u = me(); } catch (e) {}
+        var fila = im.closest(".rf-card,.rf-dt,.pcd"), n = fila && fila.querySelector("b,.pcd-n");
+        var nombre = n ? n.textContent : (u && u.nombre) || "?";
+        var t = d.createElement("span");
+        t.textContent = nombre.trim().charAt(0).toUpperCase() || "?";
+        im.replaceWith(t);
+      } else {
+        im.style.visibility = "hidden";            // evita el icono de imagen rota
+        im.addEventListener("load", function () { im.style.visibility = ""; }, { once: true });
+      }
+    }, 300);
+  }
+  d.addEventListener("error", function (ev) { if (ev.target && ev.target.tagName === "IMG") arreglar(ev.target); }, true);
+  [].forEach.call(d.images, function (im) {        // las que fallaron antes de cargar este archivo
+    if (im.complete && !im.naturalWidth && !/\.svg|image\/svg/i.test(im.getAttribute("src") || "")) arreglar(im);
+  });
+
+  d.addEventListener("keydown", function (ev) {
+    var t = ev.target;
+    if (ev.key === "Escape") {
+      var v = d.querySelector('[role=dialog][aria-label="Currículum"] button');
+      if (v) v.click();
+      return;
+    }
+    if ((ev.key !== "Enter" && ev.key !== " ") || !t.closest) return;
+    // Teclado sobre el corazón u otro botón de una tarjeta: que no abra además la tarjeta.
+    if (t.tagName === "BUTTON" && t.closest(".rf-card")) ev.stopPropagation();
+    else if (ev.key === " " && t.matches(".rf-card[role=button]")) { ev.preventDefault(); t.click(); }
+  }, true);
+})();
+
+/* ===== Calificar: estrellas y comentario ===== */
+(function () {
+  "use strict";
+  var d = document, CLAVE = "bec_rev";
+  function leer() { try { return JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch (e) { return {}; } }
+  function yo() { try { return me(); } catch (e) { return null; } }
+  function aviso(t) { if (typeof soon2 === "function") soon2(t); }
+  function lista(id) { var o = leer()[id] || {}; return Object.keys(o).map(function (k) { return o[k]; }); }
+  function media(xs) { return xs.reduce(function (a, x) { return a + x.n; }, 0) / xs.length; }
+  function el(tag, css, txt) { var e = d.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
+
+  function abrir(id) {
+    var u = yo();
+    if (!u) { if (typeof openAuth === "function") openAuth("login"); return; }
+    var a = null; try { a = jobBy(id); } catch (e) {}
+    if (a && a.own === u.email) return aviso("No puedes calificar tu propia publicación.");
+    var previa = (leer()[id] || {})[u.email], nota = previa ? previa.n : 0;
+    var oscuro = getComputedStyle(d.body).color.match(/\d+/g), claroTexto = oscuro && +oscuro[0] > 150;
+    var capa = el("div", "position:fixed;inset:0;z-index:9400;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px");
+    var caja = el("div", "width:100%;max-width:380px;border-radius:20px;padding:20px;font-family:inherit;" + (claroTexto ? "background:#1b1f24;color:#fff" : "background:#fff;color:#111"));
+    capa.setAttribute("role", "dialog"); capa.setAttribute("aria-label", "Calificar");
+    caja.appendChild(el("h3", "margin:0 0 4px;font-size:19px", "Tu calificación"));
+    caja.appendChild(el("p", "margin:0 0 10px;opacity:.7", a ? a.t : ""));
+    var fila = el("div", "display:flex;justify-content:center;gap:4px;margin:6px 0 12px"), estrellas = [];
+    function pintar() { estrellas.forEach(function (b, i) { b.textContent = i < nota ? "★" : "☆"; b.style.color = i < nota ? "#f5a623" : "inherit"; b.setAttribute("aria-pressed", i < nota); }); }
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      var b = el("button", "border:0;background:none;font-size:38px;line-height:1;cursor:pointer;padding:4px");
+      b.type = "button"; b.setAttribute("aria-label", n + (n === 1 ? " estrella" : " estrellas"));
+      b.onclick = function () { nota = n; pintar(); };
+      estrellas.push(b); fila.appendChild(b);
+    });
+    var txt = el("textarea", "width:100%;box-sizing:border-box;min-height:80px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;padding:10px;font:inherit;font-size:16px");
+    txt.placeholder = "Comentario (opcional)"; txt.maxLength = 300; txt.value = previa ? previa.t : "";
+    var pie = el("div", "display:flex;gap:10px;margin-top:14px");
+    function boton(t, principal) {
+      var b = el("button", "flex:1;height:44px;border-radius:999px;font:700 15px inherit;font-family:inherit;cursor:pointer;" + (principal ? "border:0;background:#1f4e79;color:#fff" : "border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit"), t);
+      b.type = "button"; pie.appendChild(b); return b;
+    }
+    function cerrar() { capa.remove(); window.removeEventListener("hashchange", cerrar); window.removeEventListener("popstate", cerrar); }
+    boton("Cancelar").onclick = cerrar;
+    boton("Enviar", true).onclick = function () {
+      if (!nota) return aviso("Elige de 1 a 5 estrellas.");
+      var r = leer(); r[id] = r[id] || {};
+      r[id][u.email] = { n: nota, t: txt.value.trim(), nombre: u.nombre || "Usuario", f: Date.now() };
+      try { localStorage.setItem(CLAVE, JSON.stringify(r)); } catch (e) { return aviso("No se pudo guardar."); }
+      cerrar(); mostrar(); aviso("Calificación guardada");
+    };
+    capa.onclick = function (ev) { if (ev.target === capa) cerrar(); };
+    window.addEventListener("hashchange", cerrar); window.addEventListener("popstate", cerrar);
+    caja.appendChild(fila); caja.appendChild(txt); caja.appendChild(pie); capa.appendChild(caja); d.body.appendChild(capa);
+    pintar();
+  }
+
+  function mostrar() {
+    var r = leer();
+    [].forEach.call(d.querySelectorAll(".rf-card[data-id]"), function (c) {
+      var rt = c.querySelector(".rf-rt"), id = c.getAttribute("data-id");
+      if (!rt || !r[id]) return;
+      var xs = lista(id), m = media(xs), k = m.toFixed(2) + "|" + xs.length;
+      if (rt.getAttribute("data-rev") === k) return;
+      rt.setAttribute("data-rev", k);
+      [].forEach.call(rt.querySelectorAll("svg"), function (s, i) { s.classList.toggle("f", i < Math.round(m)); });
+      var t = rt.querySelector("span"); if (t) t.textContent = m.toFixed(1).replace(".", ",");
+    });
+    var b = d.querySelector("#sht .rf-rate .rf-lk"), x = b && /becCalificar\('(.*)'\)/.exec(b.getAttribute("onclick") || "");
+    if (!x || !r[x[1]]) return;
+    var ys = lista(x[1]), k = JSON.stringify(ys), st = b.parentNode.querySelector(".rf-st");
+    if (!st || st.getAttribute("data-rev") === k) return;
+    st.setAttribute("data-rev", k);
+    st.textContent = "★ " + media(ys).toFixed(1).replace(".", ",") + " (" + ys.length + (ys.length === 1 ? " opinión)" : " opiniones)");
+    var vieja = d.querySelector("#sht .bec-ops"); if (vieja) vieja.remove();
+    var sec = el("section"); sec.className = "rf-box bec-ops";
+    sec.appendChild(el("h4", "", "Opiniones"));
+    ys.forEach(function (o) { sec.appendChild(el("p", "", "★ " + o.n + " · " + o.nombre + (o.t ? ": " + o.t : ""))); });
+    var fila = b.parentNode; fila.parentNode.insertBefore(sec, fila.nextSibling);
+  }
+
+  function instalar() { window.becCalificar = abrir; }   // referencia.js define la anterior; esta la sustituye
+  window.addEventListener("load", instalar);
+  if (d.readyState === "complete") instalar();
+  var raf = 0;
+  new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; mostrar(); }); })
+    .observe(d.body, { childList: true, subtree: true });
+})();
+
+/* ===== Buscador de Inicio: oculta el menú de abajo mientras se busca ===== */
+(function () {
+  "use strict";
+  var d = document, H = d.documentElement, campo = null, reloj = 0;
+  var st = d.createElement("style");
+  st.textContent = "html.bec-buscando #bar{display:none!important}";
+  d.head.appendChild(st);
+  function esBuscador(t) {
+    return t && t.tagName === "INPUT" && (t.type === "search" || /busc/i.test((t.placeholder || "") + " " + (t.getAttribute("aria-label") || "")));
+  }
+  function fin() { H.classList.remove("bec-buscando"); campo = null; clearInterval(reloj); }
+  function revisar() {
+    if (campo && (!campo.isConnected || !campo.getClientRects().length || (d.activeElement !== campo && !campo.value))) fin();
+  }
+  d.addEventListener("focusin", function (ev) {
+    if (!esBuscador(ev.target) || !/^(#\/?(inicio)?)?$/i.test(location.hash)) return;
+    campo = ev.target; H.classList.add("bec-buscando");
+    clearInterval(reloj); reloj = setInterval(revisar, 400);
+  });
+  d.addEventListener("focusout", function () { setTimeout(revisar, 200); });
+  window.addEventListener("hashchange", fin);
+})();
+
+/* ===== Sin mensajería; las notificaciones abren lo que anuncian ===== */
+(function () {
+  "use strict";
+  var d = document, CHAT = /^#\/?(mensajes|chat)/i;
+  var st = d.createElement("style");
+  st.textContent = 'a[href^="#/mensajes"],a[href^="#/chat"],#msgb{display:none!important}';
+  d.head.appendChild(st);
+  function sinChat() { if (CHAT.test(location.hash)) location.replace("#/"); }
+  window.addEventListener("hashchange", sinChat);
+  window.addEventListener("load", function () {
+    window.msgTo = function () { if (typeof soon2 === "function") soon2("La mensajería ya no está disponible."); };
+    sinChat();
+  });
+
+  function enAvisos(t) {
+    var caja = t.closest('[id*="notif" i],[class*="notif" i],[id*="ntf" i],[class*="ntf" i]');
+    if (caja && caja !== d.body && caja !== d.documentElement) return true;
+    var sh = t.closest("#sht"), h = sh && sh.querySelector("h2,h3,.pgbar b");
+    return !!(h && /notificaciones|avisos/i.test(h.textContent)) || /^#\/(notificaciones|avisos)/i.test(location.hash);
+  }
+  function destino(texto) {
+    var t = texto.toLowerCase(), a = null;
+    try {
+      a = SEED.concat(L()).filter(function (x) { return x && x.t && x.t.length > 3 && t.indexOf(x.t.toLowerCase()) >= 0; })
+        .sort(function (x, y) { return y.t.length - x.t.length; })[0];
+    } catch (e) {}
+    if (a && typeof det === "function") return function () { det(a.id); };
+    if (/pedido|orden|compra|reserv/.test(t) && typeof myOrd === "function") return function () { myOrd(); };
+    if (/postul|solicitud|currículum|empleo/.test(t) && window.becAbrirMiSeccion) return function () { window.becAbrirMiSeccion(); };
+    return function () {
+      var ov = d.getElementById("ov"), sh = d.getElementById("sht");
+      var html = '<h3>Notificación</h3><p class="bec-aviso" style="padding:16px 0;line-height:1.5"></p>';
+      window.open_(html);
+      if (!sh.querySelector(".bec-aviso")) sh.innerHTML = html;
+      sh.querySelector(".bec-aviso").textContent = texto;
+      ov.classList.add("on");
+    };
+  }
+  window.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t.closest || t.closest(".bec-aviso,#bec-cta,.bdr,#fbNotif,.nbell,input,label,select,textarea") || !enAvisos(t)) return;
+    var item = t.closest("li,article,a,button,[onclick],[role=button],[data-id]");
+    if (!item || item.matches("ul,ol,#sht,#vw,#mv,body")) return;
+    var texto = item.textContent.replace(/\s+/g, " ").trim();
+    // Los controles (cerrar, activar, borrar…) siguen haciendo lo suyo.
+    if (texto.length < 20 || /^(cerrar|volver|marcar|borrar|eliminar|activar|desactivar|limpiar|ver todas)/i.test(texto)) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    item.style.opacity = ".6";
+    try { destino(texto)(); } catch (e) { console.warn("notificación", e); }
+  }, true);
+})();
+
+/* ===== Inicio: solo el logo, sin el nombre ===== */
+(function () {
+  "use strict";
+  var s = document.createElement("style");
+  s.textContent = "html.m-ham body header .bname{display:none!important}";
+  document.head.appendChild(s);
+})();
+
+/* ===== Crear cuenta paso a paso =====
+   No sustituye el formulario de la app: lo reparte en pasos, así su botón final sigue funcionando.
+   Si no reconoce el formulario, lo deja como está. */
+(function () {
+  "use strict";
+  var d = document;
+  var st = d.createElement("style");
+  st.textContent = ".bec-oculto{display:none!important}" +
+    ".bec-paso h4{margin:6px 0 2px;font-size:20px}.bec-paso small{opacity:.65}" +
+    ".bec-campo{width:100%;box-sizing:border-box;height:48px;margin:8px 0;padding:0 14px;border-radius:12px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:16px}" +
+    ".bec-nav{display:flex;gap:10px;margin:14px 0}.bec-nav button{flex:1;height:46px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit}" +
+    ".bec-nav button.p{border:0;background:#1f4e79;color:#fff}.bec-error{color:#d14343;min-height:1.3em;margin:6px 0;font-weight:600}";
+  d.head.appendChild(st);
+
+  function todos(e, sel) { var r = [].slice.call(e.querySelectorAll(sel)); if (e.matches && e.matches(sel)) r.unshift(e); return r; }
+  function pista(c) {
+    var l = c.id && d.querySelector('label[for="' + CSS.escape(c.id) + '"]'), env = c.closest("label");
+    var prev = c.previousElementSibling;
+    return [c.placeholder, c.name, c.id, c.getAttribute("aria-label"), l && l.textContent, env && env.textContent,
+      prev && /^(LABEL|P|SPAN|SMALL)$/.test(prev.tagName) ? prev.textContent : ""].join(" ").toLowerCase();
+  }
+  function clase(c) {
+    var t = c.tagName, txt = (c.textContent || c.value || "").trim().toLowerCase(), oc = c.getAttribute("onclick") || "";
+    if (t === "BUTTON") {
+      if (/\b(cl|close|cerrar)\(\)/.test(oc) || c.closest(".pgbar") || /^(×|x|volver|atrás|cerrar)$/.test(txt)) return "";
+      if (/ya tengo|inicia|entrar/.test(txt)) return "nav";
+      if (/personal|emprend|empresa/.test(txt) && !/^crear/.test(txt)) return "tipo";
+      if (/crear|registr|continuar/.test(txt)) return "fin";
+      return "";
+    }
+    if (c.type === "hidden") return "";
+    if (c.type === "password") return "clave";
+    var h = pista(c);
+    if (c.type === "email" || /correo|e-?mail/.test(h)) return "correo";
+    if ((c.type === "radio" || t === "SELECT") && /tipo|personal|emprend|empresa|cuenta/.test(h + " " + txt)) return "tipo";
+    if (c.type === "checkbox") return "fin";
+    if (/nombre|apellido/.test(h) && !/empresa|negocio|emprendimiento|comercial/.test(h)) return "nombre";
+    return "extra";
+  }
+  var CONTROLES = "input,select,textarea,button";
+  function clases(e) {
+    var r = [];
+    todos(e, CONTROLES).forEach(function (c) { var k = clase(c); if (k && r.indexOf(k) < 0) r.push(k); });
+    return r;
+  }
+  function bloques(e, out, pend) {
+    [].forEach.call(e.children, function (h) {
+      if (h.matches("style,script,.pgbar,.x,.bec-paso,.bec-nav,.bec-error,.bec-campo")) return;
+      var k = clases(h);
+      if (k.length > 1) return bloques(h, out, pend);
+      if (!k.length) { if (!/^H[1-3]$/.test(h.tagName) && h.textContent.trim()) pend.push(h); return; }
+      pend.splice(0).forEach(function (x) { out.push({ el: x, k: k[0] }); });
+      out.push({ el: h, k: k[0] });
+    });
+    return out;
+  }
+  function raizDe(pass) {
+    for (var e = pass.parentElement; e && e !== d.body; e = e.parentElement) {
+      var k = clases(e);
+      if (k.indexOf("nombre") >= 0 && k.indexOf("correo") >= 0 && k.indexOf("fin") >= 0) return e;
+    }
+    return null;
+  }
+  function crear(tag, cls, txt) { var e = d.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+  function campo(tipo, texto, auto) {
+    var i = crear("input", "bec-campo"); i.type = tipo; i.placeholder = texto; i.setAttribute("aria-label", texto); i.autocomplete = auto; return i;
+  }
+  function escribir(c, v) { c.value = v; c.dispatchEvent(new Event("input", { bubbles: true })); }
+  function visible(e) { return e.getClientRects().length > 0; }
+
+  function montar(raiz) {
+    var pend = [], bs = bloques(raiz, [], pend);
+    pend.forEach(function (x) { bs.push({ el: x, k: "fin" }); });
+    var nombres = todos(raiz, "input").filter(function (c) { return clase(c) === "nombre"; });
+    var claves = todos(raiz, 'input[type="password"]');
+    var correo = todos(raiz, "input").filter(function (c) { return clase(c) === "correo"; })[0];
+    if (!bs.length || !nombres.length || !correo || !claves.length) return;
+    raiz.setAttribute("data-bec-pasos", "1");
+
+    function bloqueDe(c) { return bs.filter(function (b) { return b.el === c || b.el.contains(c); })[0]; }
+    function despues(c, nuevo, k) {
+      var b = bloqueDe(c); if (!b) return;
+      b.el.parentNode.insertBefore(nuevo, b.el.nextSibling);
+      bs.splice(bs.indexOf(b) + 1, 0, { el: nuevo, k: k });
+    }
+
+    // Nombre y apellido por separado si la app solo tiene un campo
+    var nom = null, ape = null;
+    if (nombres.length === 1) {
+      var orig = nombres[0], grupo = crear("div");
+      var partes = orig.value.trim().split(/\s+/);
+      nom = campo("text", "Nombre", "given-name"); ape = campo("text", "Apellido", "family-name");
+      nom.value = partes.shift() || ""; ape.value = partes.join(" ");
+      nom.oninput = ape.oninput = function () { escribir(orig, (nom.value.trim() + " " + ape.value.trim()).trim()); };
+      grupo.appendChild(nom); grupo.appendChild(ape);
+      despues(orig, grupo, "nombre");
+      var bo = bs.filter(function (b) { return b.el !== grupo && b.k === "nombre"; });
+      bo.forEach(function (b) { b.el.classList.add("bec-oculto"); bs.splice(bs.indexOf(b), 1); });
+    }
+    // Repetir contraseña
+    var repetir = claves[1];
+    if (!repetir) { repetir = campo("password", "Repite la contraseña", "new-password"); despues(claves[0], repetir, "clave"); }
+    // Ayuda para quien no tiene correo
+    var ayuda = crear("p");
+    var a = crear("a", "", "¿No tienes correo? Crea uno en Gmail");
+    a.href = "https://accounts.google.com/signup"; a.target = "_blank"; a.rel = "noopener";
+    ayuda.appendChild(a); despues(correo, ayuda, "correo");
+
+    var INFO = {
+      nombre: ["¿Cómo te llamas?", "Escribe tu nombre y apellido."],
+      correo: ["Tu correo", "Usa uno que ya tengas o crea uno nuevo."],
+      clave: ["Crea una contraseña", "Mínimo 6 caracteres. Escríbela dos veces."],
+      tipo: ["Elige tu tipo de cuenta", "Personal, emprendimiento o empresa."],
+      extra: ["Completa tus datos", "Ya casi terminas."]
+    };
+    var orden = ["nombre", "correo", "clave", "tipo", "extra"].filter(function (k) { return bs.some(function (b) { return b.k === k; }); });
+    var actual = 0;
+    var cab = crear("div", "bec-paso"), err = crear("p", "bec-error"), nav = crear("div", "bec-nav");
+    var atras = crear("button", "", "Atrás"), sig = crear("button", "p", "Continuar");
+    atras.type = sig.type = "button"; err.setAttribute("role", "alert");
+    nav.appendChild(atras); nav.appendChild(sig);
+    var primero = bs[0].el;
+    primero.parentNode.insertBefore(cab, primero);
+    var ultimo = bs[bs.length - 1].el;
+    ultimo.parentNode.insertBefore(err, ultimo.nextSibling);
+    ultimo.parentNode.insertBefore(nav, err.nextSibling);
+
+    function ver(n) {
+      actual = n;
+      var k = orden[n], final = n === orden.length - 1;
+      bs.forEach(function (b) { b.el.classList.toggle("bec-oculto", !(b.k === k || (b.k === "fin" && final) || (b.k === "nav" && n === 0))); });
+      cab.innerHTML = "";
+      cab.appendChild(crear("small", "", "Paso " + (n + 1) + " de " + orden.length));
+      cab.appendChild(crear("h4", "", INFO[k][0])); cab.appendChild(crear("p", "", INFO[k][1]));
+      atras.classList.toggle("bec-oculto", n === 0); sig.classList.toggle("bec-oculto", final);
+      nav.classList.toggle("bec-oculto", final && n === 0);
+      err.textContent = "";
+      var f = bs.filter(function (b) { return b.k === k; }).map(function (b) { return todos(b.el, "input,select").filter(visible)[0]; }).filter(Boolean)[0];
+      if (f && f.type !== "radio") f.focus({ preventScroll: true });
+    }
+    function falta() {
+      var k = orden[actual];
+      if (k === "nombre") {
+        var vacio = nom ? !nom.value.trim() || !ape.value.trim() : nombres.some(function (c) { return !c.value.trim(); });
+        return vacio ? "Escribe tu nombre y apellido." : "";
+      }
+      if (k === "correo") return /^\S+@\S+\.\S+$/.test(correo.value.trim()) ? "" : "Escribe un correo válido.";
+      if (k === "clave") {
+        if (claves[0].value.length < 6) return "La contraseña necesita al menos 6 caracteres.";
+        return claves[0].value === repetir.value ? "" : "Las contraseñas no coinciden.";
+      }
+      var cs = [];
+      bs.forEach(function (b) { if (b.k === k) cs = cs.concat(todos(b.el, "input,select,textarea").filter(visible)); });
+      var radios = cs.filter(function (c) { return c.type === "radio"; });
+      if (radios.length && !radios.some(function (c) { return c.checked; })) return "Elige una opción.";
+      return cs.some(function (c) { return c.required && !c.value; }) ? "Completa los campos." : "";
+    }
+    function avanzar() { var m = falta(); if (m) err.textContent = m; else if (actual < orden.length - 1) ver(actual + 1); }
+    sig.onclick = avanzar;
+    atras.onclick = function () { ver(actual - 1); };
+    raiz.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && ev.target.tagName === "INPUT" && actual < orden.length - 1) { ev.preventDefault(); ev.stopPropagation(); avanzar(); }
+    }, true);
+    // El botón final de la app solo actúa si las contraseñas coinciden
+    raiz.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button");
+      if (b && clase(b) === "fin" && claves[0].value !== repetir.value) {
+        ev.preventDefault(); ev.stopImmediatePropagation(); ver(orden.indexOf("clave")); err.textContent = "Las contraseñas no coinciden.";
+      }
+    }, true);
+    ver(0);
+  }
+  function revisar() {
+    [].forEach.call(d.querySelectorAll('input[type="password"]'), function (p) {
+      var r = raizDe(p);
+      if (r && !r.querySelector(".bec-paso") && visible(p)) {
+        try { montar(r); } catch (e) { console.warn("registro por pasos", e); todos(r, ".bec-oculto").forEach(function (x) { x.classList.remove("bec-oculto"); }); }
+      }
+    });
+  }
+  var raf = 0;
+  new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; revisar(); }); })
+    .observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+  revisar();
+})();
+
+/* ===== Editor de fotos: mover, ampliar, girar y recortar antes de subir ===== */
+(function () {
+  "use strict";
+  var d = document, listo = false;
+  function el(tag, css, txt) { var e = d.createElement(tag); if (css) e.style.cssText = css; if (txt) e.textContent = txt; return e; }
+  var BT = "height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 14px system-ui,sans-serif;padding:0 14px;cursor:pointer";
+  function boton(t, principal) { var b = el("button", BT + (principal ? ";background:#2563eb;border-color:#2563eb" : ""), t); b.type = "button"; return b; }
+
+  function editar(file) {                       // devuelve: archivo recortado, el original, o null si cancela
+    return new Promise(function (fin) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onerror = function () { URL.revokeObjectURL(url); fin(file); };
+      img.onload = function () {
+        var giro = 0, fuente, ratio = 0, zoom = 1, x = 0, y = 0, W = 0, H = 0, s = 1;
+        var capa = el("div", "position:fixed;inset:0;z-index:9800;background:#0b0b0c;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)");
+        capa.setAttribute("role", "dialog"); capa.setAttribute("aria-label", "Editar foto");
+        var cab = el("div", "display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px");
+        var no = boton("Cancelar"), si = boton("Usar foto", true);
+        cab.appendChild(no); cab.appendChild(el("b", "", "Editar foto")); cab.appendChild(si);
+        var zona = el("div", "flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px");
+        var marco = el("div", "position:relative;overflow:hidden;touch-action:none;cursor:grab;outline:2px solid #fff;background:#222");
+        zona.appendChild(marco);
+        var rango = el("input", "width:min(420px,86%);margin:8px auto"); rango.type = "range"; rango.min = 1; rango.max = 4; rango.step = .01; rango.value = 1; rango.setAttribute("aria-label", "Ampliar");
+        var pie = el("div", "display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px 10px 14px");
+        var formas = [["Original", 0], ["Cuadrada", 1], ["4:5", .8], ["4:3", 4 / 3], ["16:9", 16 / 9]].map(function (f) {
+          var b = boton(f[0]); b.onclick = function () { ratio = f[1]; marcar(b); ajustar(); }; pie.appendChild(b); return b;
+        });
+        var girar = boton("Girar ↻"); pie.appendChild(girar);
+        function marcar(b) { formas.forEach(function (o) { o.style.background = o === b ? "#fff" : "transparent"; o.style.color = o === b ? "#000" : "#fff"; }); }
+        function preparar() {
+          var k = Math.min(1, 2000 / Math.max(img.width, img.height)), w = img.width * k, h = img.height * k, c = el("canvas"), g;
+          c.width = giro % 2 ? h : w; c.height = giro % 2 ? w : h;
+          g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+          g.translate(c.width / 2, c.height / 2); g.rotate(giro * Math.PI / 2); g.drawImage(img, -w / 2, -h / 2, w, h);
+          c.style.cssText = "position:absolute;max-width:none;pointer-events:none";
+          fuente = c; marco.innerHTML = ""; marco.appendChild(c);
+        }
+        function limitar() {
+          var w = fuente.width * s, h = fuente.height * s;
+          x = Math.min(0, Math.max(W - w, x)); y = Math.min(0, Math.max(H - h, y));
+          fuente.style.width = w + "px"; fuente.style.height = h + "px"; fuente.style.left = x + "px"; fuente.style.top = y + "px";
+        }
+        function ajustar() {
+          var r = ratio || fuente.width / fuente.height, mw = zona.clientWidth - 16, mh = zona.clientHeight - 16;
+          W = Math.min(mw, mh * r); H = W / r; marco.style.width = W + "px"; marco.style.height = H + "px";
+          zoom = 1; rango.value = 1; s = Math.max(W / fuente.width, H / fuente.height);
+          x = (W - fuente.width * s) / 2; y = (H - fuente.height * s) / 2; limitar();
+        }
+        function ampliar(z, cx, cy) {
+          z = Math.min(4, Math.max(1, z));
+          var base = Math.max(W / fuente.width, H / fuente.height), ns = base * z;
+          x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns; zoom = z; rango.value = z; limitar();
+        }
+        var dedos = {};
+        function punto(ev) { var r = marco.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
+        marco.onpointerdown = function (ev) { marco.setPointerCapture(ev.pointerId); dedos[ev.pointerId] = punto(ev); };
+        marco.onpointermove = function (ev) {
+          var antes = dedos[ev.pointerId]; if (!antes) return;
+          var p = punto(ev), otro = Object.keys(dedos).filter(function (k) { return +k !== ev.pointerId; })[0];
+          if (otro) {                            // dos dedos: ampliar
+            var o = dedos[otro], d0 = Math.hypot(antes.x - o.x, antes.y - o.y), d1 = Math.hypot(p.x - o.x, p.y - o.y);
+            if (d0) ampliar(zoom * d1 / d0, (p.x + o.x) / 2, (p.y + o.y) / 2);
+          } else { x += p.x - antes.x; y += p.y - antes.y; limitar(); }
+          dedos[ev.pointerId] = p;
+        };
+        marco.onpointerup = marco.onpointercancel = function (ev) { delete dedos[ev.pointerId]; };
+        marco.onwheel = function (ev) { ev.preventDefault(); var p = punto(ev); ampliar(zoom * (ev.deltaY < 0 ? 1.08 : .93), p.x, p.y); };
+        rango.oninput = function () { ampliar(+rango.value, W / 2, H / 2); };
+        girar.onclick = function () { giro = (giro + 1) % 4; preparar(); ajustar(); };
+        function cerrar(r) { window.removeEventListener("resize", ajustar); capa.remove(); URL.revokeObjectURL(url); fin(r); }
+        no.onclick = function () { cerrar(null); };
+        si.onclick = function () {
+          var sw = W / s, sh = H / s, k = Math.min(1, 1280 / Math.max(sw, sh)), c = el("canvas");
+          c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+          c.getContext("2d").drawImage(fuente, -x / s, -y / s, sw, sh, 0, 0, c.width, c.height);
+          c.toBlob(function (b) { cerrar(b ? new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file); }, "image/jpeg", .86);
+        };
+        capa.appendChild(cab); capa.appendChild(zona); capa.appendChild(rango); capa.appendChild(pie); d.body.appendChild(capa);
+        marcar(formas[0]); preparar(); ajustar(); window.addEventListener("resize", ajustar);
+      };
+      img.src = url;
+    });
+  }
+
+  function esFoto(t) {
+    if (!t || t.tagName !== "INPUT" || t.type !== "file" || !t.files || !t.files.length) return false;
+    if (/pdf|doc/i.test(t.accept || "")) return false;       // currículum y documentos no se tocan
+    return [].every.call(t.files, function (f) { return /^image\/(?!gif|svg)/.test(f.type); });
+  }
+  function alCambiar(ev) {
+    var t = ev.target;
+    if (listo || !esFoto(t) || typeof DataTransfer !== "function") return;
+    ev.stopImmediatePropagation();
+    if (ev.type !== "change") return;
+    var files = [].slice.call(t.files), out = [], cadena = Promise.resolve();
+    files.forEach(function (f) { cadena = cadena.then(function () { return editar(f); }).then(function (r) { if (r) out.push(r); }); });
+    cadena.then(function () {
+      if (!out.length) { t.value = ""; return; }
+      var dt = new DataTransfer(); out.forEach(function (f) { dt.items.add(f); }); t.files = dt.files;
+      listo = true;
+      try { t.dispatchEvent(new Event("input", { bubbles: true })); t.dispatchEvent(new Event("change", { bubbles: true })); }
+      finally { listo = false; }
+    });
+  }
+  window.addEventListener("change", alCambiar, true);
+  window.addEventListener("input", alCambiar, true);
+  // Selectores de archivo creados por código, sin estar en la página
+  var clic = HTMLInputElement.prototype.click;
+  HTMLInputElement.prototype.click = function () {
+    if (this.type === "file" && !this.isConnected) { this.style.display = "none"; d.body.appendChild(this); }
+    return clic.apply(this, arguments);
+  };
+})();
+
+/* ===== Publicar: si el botón de la app no responde, se abre este formulario ===== */
+(function () {
+  "use strict";
+  var d = document, ultimoAviso = 0;
+  function yo() { try { return me(); } catch (e) { return null; } }
+  function aviso(t) { if (typeof soon2 === "function") soon2(t); }
+  window.addEventListener("load", function () {
+    var a = window.soon2;
+    if (typeof a === "function") window.soon2 = function () { ultimoAviso = Date.now(); return a.apply(this, arguments); };
+  });
+  function campoFoto() {                        // averigua en qué campo guarda la app la foto
+    var v = "data:image/png;base64,AAAA", ks = ["img", "foto", "photo", "image", "ph", "pic", "imagen", "imgs", "fotos"];
+    for (var i = 0; i < ks.length; i++) {
+      var a = { id: "__prueba", k: "p" }; a[ks[i]] = /s$/.test(ks[i]) ? [v] : v;
+      try { if (String(imgOf(a) || "").indexOf(v) >= 0) return ks[i]; } catch (e) {}
+    }
+    return "img";
+  }
+  function achicar(file) {
+    return new Promise(function (ok) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 900 / Math.max(im.width, im.height)), c = d.createElement("canvas");
+        c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", .8));
+      };
+      im.onerror = function () { ok(""); };
+      im.src = url;
+    });
+  }
+  function formulario() {
+    var u = yo(); if (!u) return;
+    var ov = d.getElementById("ov"), sh = d.getElementById("sht"); if (!ov || !sh) return;
+    var css = "width:100%;box-sizing:border-box;margin:6px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:16px";
+    var html = '<h3>Publicar</h3><div class="bec-pub">' +
+      '<select name="k" aria-label="Tipo"><option value="p">Producto</option><option value="s">Servicio</option><option value="j">Empleo</option></select>' +
+      '<input name="t" placeholder="Título" maxlength="80"><input name="p" placeholder="Precio o salario (RD$)">' +
+      '<select name="c" aria-label="Categoría"><option value="General">Categoría: General</option><option>Ropa</option><option>Calzado</option><option>Comida</option><option>Tecnología</option><option>Hogar</option><option>Belleza</option><option>Construcción</option><option>Otros</option></select><input name="l" placeholder="Ubicación">' +
+      '<input name="tel" type="tel" placeholder="WhatsApp"><textarea name="d" placeholder="Descripción" rows="4"></textarea>' +
+      '<label style="display:block;margin:6px 0">Foto<input name="f" type="file" accept="image/*"></label><img class="bec-vista" alt="" hidden style="width:100%;border-radius:12px">' +
+      '<p class="bec-err" role="alert" style="color:#d14343;font-weight:600"></p><button type="button" class="btn">Publicar ahora</button></div>';
+    window.open_(html);
+    if (!sh.querySelector(".bec-pub")) sh.innerHTML = html;
+    ov.classList.add("on");
+    var f = sh.querySelector(".bec-pub"), foto = "";
+    [].forEach.call(f.querySelectorAll("input,select,textarea"), function (c) { c.style.cssText = css; });
+    var q = function (n) { return f.querySelector('[name="' + n + '"]'); };
+    var perfil = u.coData || u.empData || u.pcm || {};
+    q("tel").value = perfil.tel || "";
+    if (u.coData) q("k").value = "j";
+    q("f").addEventListener("change", function () {
+      var a = q("f").files[0]; if (!a) return;
+      achicar(a).then(function (x) { foto = x; var v = f.querySelector(".bec-vista"); v.src = x; v.hidden = !x; });
+    });
+    f.querySelector("button.btn").onclick = function () {
+      var v = function (n) { return q(n).value.trim(); }, err = f.querySelector(".bec-err");
+      if (!v("t") || !v("l")) { err.textContent = "Escribe al menos el título y la ubicación."; return; }
+      var ahora = Date.now(), a = { id: "u" + ahora, k: v("k"), t: v("t"), p: v("p"), c: v("c") || "General", l: v("l"), d: v("d"),
+        tel: v("tel"), w: perfil.empresa || perfil.negocio || perfil.nombre || u.nombre || "Anunciante", own: u.email, ts: ahora, at: ahora };
+      if (foto) { var k = campoFoto(); a[k] = /s$/.test(k) ? [foto] : foto; }
+      try {
+        var lista = JSON.parse(localStorage.getItem("bec_l") || "[]"); lista.unshift(a);
+        localStorage.setItem("bec_l", JSON.stringify(lista));
+      } catch (e) { err.textContent = "No hay espacio para guardar. Prueba con una foto más pequeña."; return; }
+      if (typeof cl === "function") cl(); else ov.classList.remove("on");
+      try { if (typeof drawHome === "function") drawHome(); if (d.getElementById("vl") && typeof drawL === "function") drawL(); } catch (e) {}
+      aviso("Publicado");
+    };
+  }
+  function esPublicar(t) {
+    var b = t.closest && t.closest("button,a,[role=button]");
+    if (!b || b.closest("#sht,.bec-pub")) return false;
+    if (b.id === "fbPlus") return true;
+    var n = (b.getAttribute("aria-label") || b.textContent || "").replace(/[+＋]/g, "").trim();
+    return /^publicar( empleo| producto| servicio| ahora)?$/i.test(n);
+  }
+  window.addEventListener("click", function (ev) {
+    var u = yo();
+    if (!u || !(u.coData || u.empData) || !esPublicar(ev.target)) return;
+    var ov = d.getElementById("ov"), sh = d.getElementById("sht"), t0 = Date.now();
+    function foto() { return location.hash + "|" + (ov && ov.classList.contains("on")) + "|" + (sh ? sh.innerHTML.length : 0) + "|" + d.querySelectorAll("[role=dialog]").length; }
+    var antes = foto();
+    setTimeout(function () { if (foto() === antes && ultimoAviso < t0) formulario(); }, 600);
+  }, true);
+})();
+
+/* ===== Favoritos y Mis publicaciones: las mismas tarjetas de Inicio ===== */
+(function () {
+  "use strict";
+  var d = document;
+  var TITULOS = /favorit|guardad|mis publicaciones|mis productos|mis servicios|empleos publicados|mis empleos|mis postulaciones/i;
+  var GRUPOS = [["p", "Productos"], ["s", "Servicios"], ["j", "Empleos"]];
+  var st = d.createElement("style");
+  st.textContent = ".bec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start;margin:8px 0 16px}" +
+    ".bec-grid.j{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.bec-grupo{margin:14px 0 4px;font-size:17px}" +
+    "html body .bec-mia{display:block}.bec-extra{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}";
+  d.head.appendChild(st);
+
+  function tarjeta(a) {
+    window.becFilaEmpleo = true;
+    try { return window.pcard(a); } finally { window.becFilaEmpleo = false; }
+  }
+  window.becGrupos = function (lista) {
+    var varios = GRUPOS.filter(function (g) { return lista.some(function (a) { return a.k === g[0]; }); }).length > 0;
+    return GRUPOS.map(function (g) {
+      var xs = lista.filter(function (a) { return a.k === g[0]; });
+      if (!xs.length) return "";
+      return (varios ? '<h4 class="bec-grupo">' + g[1] + "</h4>" : "") + '<div class="bec-grid ' + g[0] + '">' + xs.map(tarjeta).join("") + "</div>";
+    }).join("");
+  };
+
+  // Convierte en tarjetas las filas de las pantallas propias de la app, sin tocar lo demás (p. ej. candidatos guardados)
+  function idDe(n) {
+    var x = /\b(?:det|fav)\(\s*'([^']+)'|\b(?:det|fav)\(\s*(\d+)/.exec(n.getAttribute("onclick") || "");
+    return x ? x[1] || x[2] : null;
+  }
+  function ids(n) {
+    var r = [];
+    [n].concat([].slice.call(n.querySelectorAll("[onclick]"))).forEach(function (e) { var i = idDe(e); if (i !== null && r.indexOf(i) < 0) r.push(i); });
+    return r;
+  }
+  function convertir() {
+    var sh = d.getElementById("sht"); if (!sh || sh.querySelector(".bec-mia")) return;
+    var h = sh.querySelector("h2,h3,.pgbar b");
+    if (!h || !TITULOS.test(h.textContent)) return;
+    var hechas = [];
+    [].forEach.call(sh.querySelectorAll("[onclick]"), function (n) {
+      if (!n.isConnected || n.closest(".rf-card,.bec-grid,.pgbar")) return;
+      var id = idDe(n), a = null;
+      if (id === null) return;
+      try { a = jobBy(id); } catch (e) {}
+      if (!a || !/^[psj]$/.test(a.k)) return;
+      var fila = n;                               // la fila completa de esta publicación
+      while (fila.parentElement && fila.parentElement !== sh && ids(fila.parentElement).length === 1 &&
+             !fila.parentElement.querySelector("h2,h3,h4,.rf-card")) fila = fila.parentElement;
+      if (hechas.indexOf(fila) >= 0) return;
+      var caja = d.createElement("div");
+      caja.innerHTML = tarjeta(a);
+      var extra = d.createElement("div"); extra.className = "bec-extra";
+      // Se conservan los botones de la fila (editar, eliminar, etc.)
+      [].forEach.call(fila.querySelectorAll("button"), function (b) {
+        if (!/\b(det|fav)\(/.test(b.getAttribute("onclick") || "") && b.textContent.trim()) extra.appendChild(b);
+      });
+      if (extra.children.length) caja.appendChild(extra);
+      hechas.push(caja);
+      var ant = fila.previousElementSibling;
+      if (ant && ant.classList.contains("bec-grid") && ant.getAttribute("data-k") === a.k) { ant.appendChild(caja); fila.remove(); }
+      else {
+        var g = d.createElement("div"); g.className = "bec-grid " + a.k; g.setAttribute("data-k", a.k);
+        g.appendChild(caja); fila.replaceWith(g);
+      }
+    });
+  }
+  var sht = d.getElementById("sht"), raf = 0;
+  if (sht) new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { convertir(); } catch (e) { console.warn("tarjetas", e); } }); })
+    .observe(sht, { childList: true, subtree: true });
+})();
+
+/* ===== Publicar: datos obligatorios, tallas de ropa y filtro por talla ===== */
+(function () {
+  "use strict";
+  var d = document, ROPA = /\b(ropa|moda|vestimenta)\b/i;
+  var TALLAS = ["XS", "S", "M", "L", "XL", "XXL", "28", "30", "32", "34", "36", "38", "40", "Única"];
+  function yo() { try { return me(); } catch (e) { return null; } }
+  function guardadas() { try { return JSON.parse(localStorage.getItem("bec_l") || "[]"); } catch (e) { return []; } }
+  function el(tag, cls, txt) { var e = d.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  var st = d.createElement("style");
+  st.textContent = ".bec-tallas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.bec-tallas>b,.bec-tallas>p{width:100%;margin:0}" +
+    ".bec-tallas button{min-width:44px;height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}" +
+    ".bec-tallas button[aria-pressed=true]{background:#1f4e79;border-color:#1f4e79;color:#fff}" +
+    ".bec-falta{outline:2px solid #d14343!important}.bec-msg{color:#d14343;font-weight:700;margin:8px 0}" +
+    ".bec-nuevo{width:100%;box-sizing:border-box;margin:6px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:16px}" +
+    ".bec-sintalla{display:none!important}";
+  d.head.appendChild(st);
+
+  /* ---------- formulario de publicar (el de la app o el de respaldo) ---------- */
+  function pista(c) {
+    var l = c.id && d.querySelector('label[for="' + CSS.escape(c.id) + '"]'), env = c.closest("label"), ant = c.previousElementSibling;
+    return [c.placeholder, c.name, c.id, c.getAttribute("aria-label"), l && l.textContent,
+      env && env !== c && env.firstChild && env.firstChild.textContent,
+      ant && /^(LABEL|P|SPAN|SMALL|B)$/.test(ant.tagName) ? ant.textContent : ""].join(" ").toLowerCase();
+  }
+  function campos(sh) { return [].slice.call(sh.querySelectorAll("input,select,textarea")).filter(function (c) { return !/^(file|hidden|checkbox)$/.test(c.type); }); }
+  function campo(sh, re, extra) { return campos(sh).filter(function (c) { return (extra && extra(c)) || re.test(pista(c)); })[0]; }
+  var F = {
+    titulo: function (sh) { return campo(sh, /t[ií]tulo|puesto|cargo|nombre del|\bt\b/); },
+    lugar: function (sh) { return campo(sh, /ubicaci|lugar|ciudad|provincia|direcci|municipio/); },
+    wa: function (sh) { return campo(sh, /whats|tel[eé]fono|celular|\btel\b/, function (c) { return c.type === "tel"; }); },
+    desc: function (sh) { return campo(sh, /descripci/, function (c) { return c.tagName === "TEXTAREA"; }); },
+    cat: function (sh) { return campo(sh, /categor/); }
+  };
+  function texto(c) { return !c ? "" : c.tagName === "SELECT" ? (c.selectedIndex >= 0 ? c.options[c.selectedIndex].text : "") : c.value; }
+  function botonPublicar(b) { return b && /^(publicar|publicar (ahora|empleo|producto|servicio)|guardar cambios)$/i.test(b.textContent.replace(/[+＋]/g, "").trim()); }
+  function formulario() {
+    var sh = d.getElementById("sht"); if (!sh) return null;
+    var b = [].filter.call(sh.querySelectorAll("button,input[type=submit]"), function (x) { return botonPublicar(x.tagName === "INPUT" ? { textContent: x.value } : x); })[0];
+    return b && campos(sh).length >= 2 ? { sh: sh, boton: b } : null;
+  }
+  var chip = "";                                  // categoría elegida con botones
+  function tipo(sh) {
+    var s = sh.querySelector('select[name="k"],select[name="tipo"],input[name="k"]:checked,input[name="tipo"]:checked');
+    var h = sh.querySelector("h3,h2,.pgbar b");
+    var t = ((s ? s.value + " " + texto(s) : "") || (h && h.textContent) || "").toLowerCase();
+    if (/^j\b|empleo|vacante/.test(t)) return "j";
+    if (/^s\b|servicio/.test(t)) return "s";
+    if (/^p\b|producto|art[ií]culo|ropa/.test(t)) return "p";
+    return F.wa(sh) && !campo(sh, /salario|sueldo/) ? "p" : campo(sh, /salario|sueldo|puesto|cargo/) ? "j" : "p";
+  }
+  function esRopa(sh) { return tipo(sh) === "p" && (ROPA.test(texto(F.cat(sh))) || ROPA.test(chip)); }
+
+  function nuevoCampo(f, tag, nombre, ph) {
+    var c = el(tag, "bec-nuevo"); c.name = nombre; c.placeholder = ph; c.setAttribute("aria-label", ph);
+    if (tag === "input" && nombre === "tel") c.type = "tel";
+    if (tag === "textarea") c.rows = 4;
+    f.boton.parentNode.insertBefore(c, f.boton);
+    return c;
+  }
+  function preparar() {
+    var f = formulario(); if (!f) return;
+    var sh = f.sh, k = tipo(sh), u = yo() || {}, perfil = u.coData || u.empData || u.pcm || {};
+    if (k === "j") {
+      if (!F.lugar(sh)) nuevoCampo(f, "input", "ubicacion", "Ubicación del trabajo (obligatorio)");
+      if (!F.desc(sh)) nuevoCampo(f, "textarea", "descripcion", "Descripción del empleo (obligatorio)");
+    } else if (!F.wa(sh)) nuevoCampo(f, "input", "tel", "WhatsApp (obligatorio)").value = perfil.tel || "";
+    if (k === "p" && !F.cat(sh) && !sh.querySelector(".bec-escat")) {
+      var lab = el("label", "bec-escat"), ch = el("input"); ch.type = "checkbox"; ch.style.marginRight = "8px";
+      lab.appendChild(ch); lab.appendChild(d.createTextNode("Es ropa"));
+      ch.onchange = function () { chip = ch.checked ? "Ropa" : ""; preparar(); };
+      f.boton.parentNode.insertBefore(lab, f.boton);
+    }
+    var caja = sh.querySelector(".bec-tallas.form");
+    if (!esRopa(sh)) { if (caja) caja.remove(); return; }
+    if (caja) return;
+    caja = el("div", "bec-tallas form");
+    caja.appendChild(el("b", "", "Tallas disponibles (obligatorio)"));
+    var t = F.titulo(sh), previa = t && t.value ? guardadas().filter(function (a) { return a.own === u.email && a.t === t.value; })[0] : null;
+    TALLAS.forEach(function (n) {
+      var b = el("button", "", n); b.type = "button";
+      b.setAttribute("aria-pressed", !!(previa && (previa.tallas || []).indexOf(n) >= 0));
+      b.onclick = function () { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); };
+      caja.appendChild(b);
+    });
+    var c = F.cat(sh) || sh.querySelector(".bec-escat");
+    if (c && c.parentNode) c.parentNode.insertBefore(caja, c.nextSibling); else f.boton.parentNode.insertBefore(caja, f.boton);
+  }
+  function elegidas(sh) { return [].map.call(sh.querySelectorAll('.bec-tallas.form button[aria-pressed="true"]'), function (b) { return b.textContent; }); }
+
+  function validar(f) {
+    var sh = f.sh, k = tipo(sh), faltas = [];
+    function exigir(c, mal, msg) { if (c) c.classList.toggle("bec-falta", mal); if (mal) faltas.push({ c: c, msg: msg }); }
+    if (k === "j") {
+      var l = F.lugar(sh), ds = F.desc(sh);
+      exigir(l, !l || !l.value.trim(), "la ubicación del trabajo");
+      exigir(ds, !ds || !ds.value.trim(), "la descripción del empleo");
+    } else {
+      var w = F.wa(sh);
+      exigir(w, !w || w.value.replace(/\D/g, "").length < 10, "un número de WhatsApp de 10 dígitos");
+      if (esRopa(sh)) exigir(sh.querySelector(".bec-tallas.form"), !elegidas(sh).length, "al menos una talla");
+    }
+    var m = sh.querySelector(".bec-msg"); if (m) m.remove();
+    if (!faltas.length) return true;
+    m = el("p", "bec-msg", "Para publicar falta " + faltas.map(function (x) { return x.msg; }).join(" y ") + ".");
+    m.setAttribute("role", "alert");
+    f.boton.parentNode.insertBefore(m, f.boton);
+    if (faltas[0].c) faltas[0].c.scrollIntoView({ block: "center", behavior: "smooth" });
+    return false;
+  }
+  // Tras publicar, añade a la publicación lo que la app no guarda por sí sola
+  function completar(f) {
+    var sh = f.sh, u = yo(); if (!u) return;
+    var k = tipo(sh), datos = {};
+    if (k !== "j") datos.tel = F.wa(sh).value.trim();
+    else datos.l = F.lugar(sh).value.trim();
+    var ds = F.desc(sh); if (ds && ds.value.trim()) datos.d = ds.value.trim();
+    if (esRopa(sh)) datos.tallas = elegidas(sh);
+    var tit = F.titulo(sh), titulo = tit ? tit.value.trim() : "";
+    var antes = {}; guardadas().forEach(function (a) { antes[a.id] = JSON.stringify(a); });
+    var n = 0;
+    (function mirar() {
+      var lista = guardadas(), hecho = false;
+      lista.forEach(function (a) {
+        if (a.own !== u.email || antes[a.id] === JSON.stringify(a)) return;
+        if (titulo && a.t !== titulo && antes[a.id]) return;
+        Object.keys(datos).forEach(function (c) { a[c] = datos[c]; });
+        hecho = true;
+      });
+      if (hecho) {
+        try { localStorage.setItem("bec_l", JSON.stringify(lista)); } catch (e) {}
+        chip = "";
+        try { if (typeof drawHome === "function") drawHome(); if (d.getElementById("vl") && typeof drawL === "function") drawL(); } catch (e) {}
+      } else if (++n < 30) setTimeout(mirar, 300);
+    })();
+  }
+  window.addEventListener("click", function (ev) {
+    var t = ev.target.closest && ev.target.closest("button,input[type=submit],[role=button],label");
+    if (!t) return;
+    var sh = t.closest("#sht");
+    if (sh && !t.closest(".bec-tallas") && t.textContent.trim().length < 30) {
+      if (ROPA.test(t.textContent)) { chip = "Ropa"; setTimeout(preparar, 50); }
+      else if (/^(producto|servicio|empleo|comida|tecnolog|hogar|otros|calzado|belleza)/i.test(t.textContent.trim())) { chip = ""; setTimeout(preparar, 50); }
+    }
+    var f = formulario();
+    if (!f || t !== f.boton) return;
+    preparar();
+    if (!validar(f)) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+    completar(f);
+  }, true);
+  window.addEventListener("submit", function (ev) {
+    var f = formulario();
+    if (f && ev.target.contains(f.boton) && !validar(f)) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+  }, true);
+  d.addEventListener("change", function (ev) { if (ev.target.closest && ev.target.closest("#sht")) setTimeout(preparar, 0); });
+
+  /* ---------- ropa: elegir talla ---------- */
+  var talla = "", abierto = false, activaClic = false;
+  function marcada(e) { return e.getAttribute("aria-pressed") === "true" || e.getAttribute("aria-selected") === "true" || /(^|\s)(on|act|active|sel|selected)(\s|$)/.test(e.className); }
+  function enRopa() {
+    var v = d.getElementById("vw"); if (!v || v.hidden) return false;
+    if (/ropa|moda/i.test(decodeURIComponent(location.hash))) return true;
+    if ([].some.call(v.querySelectorAll("select"), function (s) { return ROPA.test(texto(s)); })) return true;
+    var xs = [].filter.call(v.querySelectorAll("button,a,[role=button],[role=tab]"), function (e) { return !e.closest(".rf-card,.bec-tallas") && e.textContent.trim().length < 25 && ROPA.test(e.textContent); });
+    return xs.some(marcada) || (activaClic && xs.length > 0);
+  }
+  window.addEventListener("click", function (ev) {
+    var t = ev.target.closest && ev.target.closest("#vw button,#vw a,#vw [role=button],#vw [role=tab]");
+    if (!t || t.closest(".rf-card,.bec-tallas")) return;
+    activaClic = ROPA.test(t.textContent) && t.textContent.trim().length < 25;
+    setTimeout(filtrar, 80);
+  }, true);
+  function filtrar() {
+    var v = d.getElementById("vw"); if (!v) return;
+    var barra = d.getElementById("bec-filtro-talla");
+    if (!enRopa()) {
+      if (barra) barra.remove();
+      talla = ""; abierto = false;
+      [].forEach.call(d.querySelectorAll(".bec-sintalla"), function (c) { c.classList.remove("bec-sintalla"); });
+      return;
+    }
+    var lista = d.getElementById("vl") || v.querySelector(".rf-card");
+    if (!lista) lista = v.lastElementChild;
+    if (lista && lista.classList.contains("rf-card")) lista = lista.parentNode;
+    if (!lista) return;
+    if (!barra) {
+      barra = el("div", "bec-tallas"); barra.id = "bec-filtro-talla";
+      lista.parentNode.insertBefore(barra, lista);
+    }
+    var clave = talla + "|" + abierto;
+    if (barra.getAttribute("data-k") !== clave) {
+      barra.setAttribute("data-k", clave); barra.innerHTML = "";
+      var p = el("button", "", talla ? "Talla: " + talla + " ▾" : "Elige tu talla ▾"); p.type = "button";
+      p.setAttribute("aria-pressed", !!talla);
+      p.onclick = function () { abierto = !abierto; filtrar(); };
+      barra.appendChild(p);
+      if (abierto) [""].concat(TALLAS).forEach(function (n) {
+        var b = el("button", "", n || "Todas"); b.type = "button"; b.setAttribute("aria-pressed", n === talla);
+        b.onclick = function () { talla = n; abierto = false; filtrar(); };
+        barra.appendChild(b);
+      });
+    }
+    var porId = {}; guardadas().forEach(function (a) { porId[a.id] = a; });
+    var visibles = 0, cards = lista.querySelectorAll(".rf-card[data-id]");
+    [].forEach.call(cards, function (c) {
+      var a = porId[c.getAttribute("data-id")], fuera = !!talla && !(a && (a.tallas || []).indexOf(talla) >= 0);
+      c.classList.toggle("bec-sintalla", fuera); if (!fuera) visibles++;
+    });
+    var vacio = barra.querySelector("p");
+    if (talla && !visibles) { if (!vacio) barra.appendChild(el("p", "", "No hay ropa publicada en talla " + talla + ".")); }
+    else if (vacio) vacio.remove();
+  }
+  window.addEventListener("hashchange", function () { activaClic = false; setTimeout(filtrar, 100); });
+
+  /* ---------- tallas en la pantalla del producto ---------- */
+  function enDetalle() {
+    var sh = d.getElementById("sht"), dt = sh && sh.querySelector(".rf-dt");
+    if (!dt || dt.querySelector(".bec-disp")) return;
+    var b = dt.querySelector('[onclick*="becCalificar"]'), m = b && /becCalificar\('(.*)'\)/.exec(b.getAttribute("onclick"));
+    var a = m && guardadas().filter(function (x) { return String(x.id) === m[1]; })[0];
+    if (!a || !a.tallas || !a.tallas.length) return;
+    var p = el("p", "bec-disp", "Tallas disponibles: " + a.tallas.join(", ")); p.style.fontWeight = "700";
+    b.parentNode.parentNode.insertBefore(p, b.parentNode.nextSibling);
+  }
+  var raf = 0;
+  new MutationObserver(function () {
+    if (!raf) raf = requestAnimationFrame(function () {
+      raf = 0;
+      try { if (!d.querySelector("#sht .bec-nuevo,#sht .bec-tallas.form")) preparar(); filtrar(); enDetalle(); }
+      catch (e) { console.warn("ropa", e); }
+    });
+  }).observe(d.body, { childList: true, subtree: true });
 })();

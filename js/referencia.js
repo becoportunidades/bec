@@ -96,7 +96,7 @@
       mine: !!(s && a.own && a.own == s.email),
       ver: !!(e.v || a.ver)
     };
-    if (k === "j" && enLista()) return filaEmpleo(a, c);
+    if (k === "j" && (enLista() || window.becFilaEmpleo)) return filaEmpleo(a, c);
 
     var tags = '<span class="rf-ty">' + esc(TYL(a)) + "</span>" +
       (a.promo ? '<span class="rf-sm">Promocionado</span>' : "") +
@@ -244,7 +244,7 @@
       var t = u && ((u.empData || {}).tel || (u.coData || {}).tel || (u.pcm || {}).tel);
       if (!t) return;
       var lista = JSON.parse(localStorage.getItem("bec_l") || "[]"), cambio = false;
-      lista.forEach(function (x) { if (x.own === u.email && x.tel !== t) { x.tel = t; cambio = true; } });
+      lista.forEach(function (x) { if (x.own === u.email && !x.tel) { x.tel = t; cambio = true; } });
       if (cambio) localStorage.setItem("bec_l", JSON.stringify(lista));
     } catch (e) {}
   }
