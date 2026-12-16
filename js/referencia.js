@@ -90,7 +90,7 @@
   function carro(k, id) {
     if (k !== "p") return "";
     return '<button type="button" class="rf-cart" aria-label="Añadir al carrito" onclick="event.stopPropagation();becCarrito(\'' + id + '\')">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></button>';
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>';
   }
 
   function tarjeta(a) {

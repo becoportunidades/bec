@@ -1776,10 +1776,12 @@
   var st = d.createElement("style");
   st.textContent =
     ".rf-pc .rf-ph{position:relative}" +
-    "html body .rf-cart{position:absolute;right:12px;bottom:12px;z-index:3;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:transparent;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,background-color .2s ease}" +
-    "html body .rf-cart svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
-    "html body .rf-cart:active{transform:scale(.9);background:rgba(255,255,255,.18)}" +
-    "html body .rf-cart.ok{background:rgba(255,255,255,.22)}" +
+    "html body .rf-cart{position:absolute;right:10px;bottom:10px;z-index:3;width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;border:0;" +
+    "background:var(--bec-glass,rgba(0,0,0,.38));-webkit-backdrop-filter:var(--bec-glass-blur,blur(6px));backdrop-filter:var(--bec-glass-blur,blur(6px));" +
+    "color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,background-color .2s ease}" +
+    "html body .rf-cart svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}" +
+    "html body .rf-cart:active{transform:scale(.9)}" +
+    "html body .rf-cart.ok{background:var(--bec-glass-ok,rgba(0,0,0,.55))}" +
     // foto de perfil en el menú de abajo: redonda, y sin el icono de persona detrás
     "html[data-theme] body #bar#bar #barAcc.rf-conf>svg.i{display:none!important}" +
     "html[data-theme] body #bar#bar #barAcc .fbav{display:grid!important;place-items:center;width:28px!important;height:28px!important;min-width:28px;border-radius:50%!important;overflow:hidden;box-sizing:border-box;border:2px solid transparent;margin:0 auto}" +
@@ -1791,6 +1793,25 @@
     ".bec-car-q{display:flex;align-items:center;gap:8px}.bec-car-q button{width:32px;height:32px;border-radius:50%;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;font:inherit;font-size:18px;cursor:pointer}" +
     ".bec-car-v{margin:16px 0 4px;font-size:16px}.bec-car-wa{display:block;width:100%;height:46px;margin:8px 0;border-radius:999px;border:0;background:#1f8f4e;color:#fff;font:inherit;font-weight:700;cursor:pointer}";
   d.head.appendChild(st);
+  // El botón de agregar copia el fondo semitransparente del corazón de favoritos
+  (function () {
+    var H = d.documentElement, hecho = false;
+    function copiar() {
+      if (hecho) return;
+      var h = d.querySelector(".rf-hb"); if (!h) return;
+      var g = getComputedStyle(h), bg = g.backgroundColor, m = /rgba?\(([^)]+)\)/.exec(bg);
+      if (!m) return;
+      var p = m[1].split(",").map(function (x) { return parseFloat(x); });
+      if (p.length < 4 || !(p[3] > 0.05 && p[3] < 0.95)) return;        // solo si es de verdad semitransparente
+      H.style.setProperty("--bec-glass", bg);
+      H.style.setProperty("--bec-glass-ok", "rgba(" + p[0] + "," + p[1] + "," + p[2] + "," + Math.min(0.85, p[3] + 0.18) + ")");
+      var bf = g.backdropFilter || g.webkitBackdropFilter;
+      if (bf && bf !== "none") H.style.setProperty("--bec-glass-blur", bf);
+      hecho = true;
+    }
+    new MutationObserver(function () { copiar(); }).observe(d.body, { childList: true, subtree: true });
+    setTimeout(copiar, 300);
+  })();
 
   function leer() { try { return JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch (e) { return {}; } }
   function guardar(c) { try { localStorage.setItem(CLAVE, JSON.stringify(c)); } catch (e) {} }
@@ -2187,40 +2208,68 @@
   pedir();
 })();
 
-/* ===== Menú de abajo pegado al borde de la pantalla (como Facebook) =====
-   Solo cambia su forma y su posición; el comportamiento de esconderse al deslizar es el que ya tenía la app. */
+/* ===== Menú de abajo pegado al borde de la pantalla y que se esconde al deslizar (como Facebook) =====
+   - Queda fijo abajo, de lado a lado, sin esquinas redondeadas ni separación del borde.
+   - Al deslizar hacia abajo el menú baja junto con el dedo; al deslizar hacia arriba vuelve a subir.
+   - Si se suelta a medias, termina de esconderse o de aparecer con una animación suave.
+   - No toca los iconos ni sus formas. */
 (function () {
   "use strict";
-  var d = document, raf = 0, hecho = false;
+  var d = document, H = d.documentElement;
   var st = d.createElement("style");
   st.textContent =
-    "html body #bar#bar.bec-dock{left:0!important;right:0!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;" +
+    "html body #bar#bar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;" +
+    "width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;transform:none!important;" +
+    "translate:0 var(--bec-bar-y,0px)!important;will-change:translate;" +
     "border-radius:0!important;border-width:1px 0 0!important;border-style:solid!important;border-color:rgba(127,127,127,.28)!important;box-shadow:none!important;" +
     "padding-bottom:env(safe-area-inset-bottom,0px)!important}" +
-    "html body #bar#bar.bec-dock a{border-radius:0}";
+    "html body #bar#bar a{border-radius:0}" +
+    "html body #bec-fab{translate:0 var(--bec-bar-y,0px)}";      // el botón del carrito baja y sube junto con el menú
   d.head.appendChild(st);
 
-  function visible(r) { return r.height > 0 && r.top < innerHeight - 1 && r.bottom <= innerHeight + 40; }
-  function pegar() {
-    var bar = d.getElementById("bar");
-    if (!bar || !bar.getClientRects().length) return;
-    var antes = bar.getBoundingClientRect();
-    if (!visible(antes) && !hecho) return reintentar();            // escondido: se mide cuando vuelva a verse
-    if (!bar.classList.contains("bec-dock")) bar.classList.add("bec-dock");
-    bar.style.removeProperty("translate");
-    var r = bar.getBoundingClientRect();
-    if (!visible(r)) { return reintentar(); }
-    var dx = -r.left, dy = innerHeight - r.bottom;
-    if (Math.abs(dx) > .5 || Math.abs(dy) > .5) bar.style.setProperty("translate", dx + "px " + dy + "px");
-    hecho = true;
+  var off = 0,            // cuánto ha bajado el menú (0 = visible del todo)
+      y0 = null,          // última posición de scroll vista
+      idle = 0,           // temporizador para terminar de abrir/cerrar al dejar de deslizar
+      anim = 0;           // animación en curso
+
+  function barra() { var b = d.getElementById("bar"); return b && b.offsetHeight ? b : null; }
+  function poner(v) { off = v; H.style.setProperty("--bec-bar-y", v.toFixed(1) + "px"); }
+  function parar() { if (anim) { cancelAnimationFrame(anim); anim = 0; } }
+  function ir(hasta) {
+    parar();
+    var desde = off, t0 = null, ms = 240;
+    if (Math.abs(hasta - desde) < 0.5) { poner(hasta); return; }
+    function paso(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);   // salida suave
+      poner(desde + (hasta - desde) * e);
+      anim = k < 1 ? requestAnimationFrame(paso) : 0;
+    }
+    anim = requestAnimationFrame(paso);
   }
-  function reintentar() { clearTimeout(reintentar.t); reintentar.t = setTimeout(pedir, 400); }
-  function pedir() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { pegar(); } catch (e) { console.warn("menú pegado", e); } }); }
-  ["resize", "orientationchange", "load", "hashchange"].forEach(function (n) { window.addEventListener(n, function () { hecho = false; setTimeout(pedir, 60); }); });
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { hecho = false; pedir(); });
-  new MutationObserver(function (m) {
-    var bar = d.getElementById("bar"); if (!bar) return;
-    if (!bar.classList.contains("bec-dock") || !hecho) pedir();
-  }).observe(d.body, { childList: true, subtree: false });
-  setTimeout(pedir, 100); setTimeout(pedir, 900);
+  function asentar() {
+    var b = barra(); if (!b) return;
+    var max = b.offsetHeight;
+    if (off <= 0 || off >= max) return;
+    ir(off > max / 2 ? max : 0);
+  }
+  function alDeslizar(e) {
+    var t = e.target;
+    if (t !== d && t !== d.documentElement && t !== d.body && t !== window) return;    // solo el scroll de la página
+    var y = window.pageYOffset || H.scrollTop || 0;
+    if (y0 === null) { y0 = y; return; }
+    var dy = y - y0; y0 = y;
+    var b = barra(); if (!b) return;
+    var tope = H.scrollHeight - innerHeight;
+    if (y <= 0) { clearTimeout(idle); ir(0); return; }                // arriba del todo: siempre visible
+    if (y > tope + 1 || dy === 0) return;                             // rebote al final de la página
+    parar();
+    poner(Math.max(0, Math.min(b.offsetHeight, off + dy)));           // sigue al dedo
+    clearTimeout(idle); idle = setTimeout(asentar, 140);
+  }
+  window.addEventListener("scroll", alDeslizar, { passive: true, capture: true });
+
+  // al cambiar de pantalla, el menú vuelve a mostrarse
+  window.addEventListener("hashchange", function () { clearTimeout(idle); y0 = null; ir(0); });
+  ["resize", "orientationchange"].forEach(function (n) { window.addEventListener(n, function () { y0 = null; poner(0); }); });
 })();
