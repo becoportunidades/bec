@@ -1069,7 +1069,7 @@
     ".bec-paso h4{margin:6px 0 2px;font-size:20px}.bec-paso small{opacity:.65}" +
     ".bec-campo{width:100%;box-sizing:border-box;height:48px;margin:8px 0;padding:0 14px;border-radius:12px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:16px}" +
     ".bec-nav{display:flex;gap:10px;margin:14px 0}.bec-nav button{flex:1;height:46px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit}" +
-    ".bec-nav button.p{border:0;background:#1f4e79;color:#fff}.bec-error{color:#d14343;min-height:1.3em;margin:6px 0;font-weight:600}";
+    ".bec-nav button.p{border:0;background:var(--ink,#111);color:var(--surf,#fff)}.bec-error{color:#d14343;min-height:1.3em;margin:6px 0;font-weight:600}";
   d.head.appendChild(st);
 
   function todos(e, sel) { var r = [].slice.call(e.querySelectorAll(sel)); if (e.matches && e.matches(sel)) r.unshift(e); return r; }
@@ -1173,7 +1173,7 @@
       tipo: ["Elige tu tipo de cuenta", "Personal, emprendimiento o empresa."],
       extra: ["Completa tus datos", "Ya casi terminas."]
     };
-    var orden = ["nombre", "correo", "clave", "tipo", "extra"].filter(function (k) { return bs.some(function (b) { return b.k === k; }); });
+    var orden = ["tipo", "nombre", "correo", "clave", "extra"].filter(function (k) { return bs.some(function (b) { return b.k === k; }); });
     var actual = 0;
     var cab = crear("div", "bec-paso"), err = crear("p", "bec-error"), nav = crear("div", "bec-nav");
     var atras = crear("button", "", "Atrás"), sig = crear("button", "p", "Continuar");
@@ -1196,7 +1196,7 @@
       nav.classList.toggle("bec-oculto", final && n === 0);
       err.textContent = "";
       var f = bs.filter(function (b) { return b.k === k; }).map(function (b) { return todos(b.el, "input,select").filter(visible)[0]; }).filter(Boolean)[0];
-      if (f && f.type !== "radio") f.focus({ preventScroll: true });
+      if (f && f.type !== "radio" && k !== "tipo") f.focus({ preventScroll: true });
     }
     function falta() {
       var k = orden[actual];
@@ -1781,7 +1781,7 @@
     "color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,background-color .2s ease}" +
     "html body .rf-cart svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}" +
     "html body .rf-cart:active{transform:scale(.9)}" +
-    "html body .rf-cart.ok{background:var(--bec-glass-ok,rgba(0,0,0,.55))}" +
+    "html body .rf-cart.ok,html body .rf-cart.en{background:var(--bec-glass-ok,rgba(0,0,0,.55))}" +
     // foto de perfil en el menú de abajo: redonda, y sin el icono de persona detrás
     "html[data-theme] body #bar#bar #barAcc.rf-conf>svg.i{display:none!important}" +
     "html[data-theme] body #bar#bar #barAcc .fbav{display:grid!important;place-items:center;width:28px!important;height:28px!important;min-width:28px;border-radius:50%!important;overflow:hidden;box-sizing:border-box;border:2px solid transparent;margin:0 auto}" +
@@ -1843,14 +1843,34 @@
     for (var i = 0; i < nombres.length; i++) if (typeof window[nombres[i]] === "function" && !window[nombres[i]].becMio) return window[nombres[i]];
     return null;
   }
-  function duplicar(id) { var c = leer(); c[id] = (c[id] || 0) + 1; guardar(c); }
+  function duplicar(id) { var c = leer(); c[id] = c[id] || 1; guardar(c); }
+  var YA = "Ya está en tu carrito. Cambia la cantidad desde el carrito.";
+  var CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', MAS = '<path d="M12 5.5v13M5.5 12h13"/>';
+  function marcar() {                          // el botón de la tarjeta muestra ✓ si el producto ya está en el carrito
+    var c = leer();
+    [].forEach.call(d.querySelectorAll(".rf-card .rf-cart"), function (b) {
+      var card = b.closest(".rf-card"), id = card && card.getAttribute("data-id"), en = !!(id && c[id]);
+      if (b.classList.contains("en") === en) return;
+      b.classList.toggle("en", en);
+      var sv = b.querySelector("svg"); if (sv) sv.innerHTML = en ? CHECK : MAS;
+      b.setAttribute("aria-label", en ? "Ya está en el carrito" : "Añadir al carrito");
+    });
+  }
+  window.becMarcarCarro = marcar;
+  var rafM = 0;
+  new MutationObserver(function () { if (!rafM) rafM = requestAnimationFrame(function () { rafM = 0; marcar(); }); }).observe(d.body, { childList: true, subtree: true });
+  window.addEventListener("load", marcar); window.addEventListener("storage", marcar); setInterval(marcar, 900);
   PROPIO.forEach(function (n) {              // el carrito de la app tampoco acepta servicios ni empleos
     window.addEventListener("load", function () {
       var f = window[n]; if (typeof f !== "function" || f.becMio) return;
       var g = function (x) {
         var a = x && typeof x === "object" ? x : pub(x);
         if (a && a.k && a.k !== "p") return aviso("Al carrito solo se añaden productos de la tienda.");
-        return f.apply(this, arguments);
+        var cid = a && a.id != null ? a.id : (typeof x === "string" || typeof x === "number" ? x : null);
+        if (cid != null && leer()[cid]) return aviso(YA);
+        var r = f.apply(this, arguments);
+        if (cid != null) { duplicar(cid); marcar(); if (window.becPintarCarro) window.becPintarCarro(); }
+        return r;
       };
       g.becMio = false; window[n] = g;
     });
@@ -1859,14 +1879,13 @@
     var a = pub(id), u = null; try { u = me(); } catch (e) {}
     if (!a) return;
     if (a.k !== "p") return aviso("Al carrito solo se añaden productos de la tienda.");
-    var suyo = existente(PROPIO);
-    if (suyo) { try { suyo(id); duplicar(id); return; } catch (e) { console.warn("carrito de la app", e); } }
     if (u && a.own === u.email) return aviso("Esta publicación es tuya.");
-    var c = leer(); c[id] = (c[id] || 0) + 1; guardar(c);
-    aviso("Añadido al carrito (" + c[id] + ")");
-    [].forEach.call(d.querySelectorAll('.rf-card[data-id="' + String(id).replace(/"/g, "") + '"] .rf-cart'), function (b) {
-      b.classList.add("ok"); setTimeout(function () { b.classList.remove("ok"); }, 700);
-    });
+    if (leer()[id]) return aviso(YA);                      // un producto solo se añade una vez; la cantidad se cambia dentro del carrito
+    var suyo = existente(PROPIO);
+    if (suyo) { try { suyo(id); duplicar(id); aviso("Añadido al carrito"); marcar(); if (window.becPintarCarro) window.becPintarCarro(); return; } catch (e) { console.warn("carrito de la app", e); } }
+    var c = leer(); c[id] = 1; guardar(c);
+    aviso("Añadido al carrito");
+    marcar(); if (window.becPintarCarro) window.becPintarCarro();
   };
 
   function html() {
@@ -1897,7 +1916,7 @@
   }
   function pintar() { var sh = d.getElementById("sht"), z = sh && sh.querySelector(".bec-car"); if (z) z.outerHTML = html().replace(/^<h3>.*?<\/h3>/, ""); }
   window.becCarMas = function (id, n) {
-    var c = leer(); c[id] = (c[id] || 0) + n; if (c[id] <= 0) delete c[id]; guardar(c); pintar();
+    var c = leer(); c[id] = Math.min(99, (c[id] || 0) + n); if (c[id] <= 0) delete c[id]; guardar(c); pintar(); marcar(); if (window.becPintarCarro) window.becPintarCarro();
   };
   window.becPedir = function (i) {
     var x = (window.becGruposCarro || [])[i]; if (!x) return;
@@ -1943,8 +1962,8 @@
     d.body.appendChild(b);
   }
   function altura() {                           // queda justo encima del menú de abajo, o en la esquina si no hay menú
-    var bar = d.getElementById("bar"), r = bar && bar.getClientRects().length ? bar.getBoundingClientRect() : null;
-    return r && r.height ? Math.round(innerHeight - r.top + 14) : 24;
+    var bar = d.getElementById("bar");
+    return bar && bar.getClientRects().length && bar.offsetHeight ? bar.offsetHeight + 14 : 24;
   }
   function pintar() {
     if (!b) crear();
@@ -2272,4 +2291,103 @@
   // al cambiar de pantalla, el menú vuelve a mostrarse
   window.addEventListener("hashchange", function () { clearTimeout(idle); y0 = null; ir(0); });
   ["resize", "orientationchange"].forEach(function (n) { window.addEventListener(n, function () { y0 = null; poner(0); }); });
+})();
+
+/* ===== Inicio de sesión y crear cuenta: nombre sobre cada casilla y sin "rápido y fácil" ===== */
+(function () {
+  "use strict";
+  var d = document, H = d.documentElement, raf = 0, n = 0;
+  var TIPOS = /^(text|email|password|tel|number|url)$/i;
+  function vis(e) { return !!(e && e.getClientRects().length); }
+  function conPass(e) { return [].some.call(e.querySelectorAll('input[type="password"]'), vis); }
+  function esCampo(c) {
+    return c.tagName === "INPUT" && TIPOS.test(c.type) && !/^(k|tipo)$/i.test(c.name || "") &&
+      !c.closest("header,#bar,.bdr,[role=search],.bec-sinlab");
+  }
+  function nCampos(e) { return [].filter.call(e.querySelectorAll("input"), esCampo).length; }
+  function enAcceso(f) {                         // ¿está en una pantalla con contraseña (entrar / crear cuenta)?
+    if (f.type === "password") return true;
+    var e = f;
+    for (var i = 0; i < 5 && e.parentElement && e.parentElement !== d.body; i++) {
+      e = e.parentElement;
+      if (conPass(e) && nCampos(e) <= 8) return true;
+    }
+    return false;
+  }
+  function conTexto(p) {
+    return [].some.call(p.querySelectorAll("button,[role=button],a"), function (x) { return /[A-Za-zÁ-úñÑ]{2,}/.test(x.textContent || ""); });
+  }
+  function bloque(f) {                           // la caja completa de la casilla (incluye el ojito de la contraseña)
+    var e = f;
+    for (var i = 0; i < 3; i++) {
+      var p = e.parentElement;
+      if (!p || p === d.body || p === H) break;
+      if (nCampos(p) !== 1 || p.querySelector("h1,h2,h3,h4,input[type=checkbox],input[type=radio],.pgbar") || conTexto(p)) break;
+      e = p;
+    }
+    return e;
+  }
+  function texto(f, k) {
+    var t = (f.getAttribute("data-bec-ph") || f.getAttribute("placeholder") || f.getAttribute("aria-label") || "").trim();
+    if (/@|^ej\b|\.\.\./i.test(t)) t = "";
+    if (f.type === "password") return t || (k > 0 ? "Repite la contraseña" : "Contraseña");
+    if (f.type === "email" || /mail|correo/i.test((f.name || "") + " " + (f.id || "") + " " + (f.autocomplete || ""))) return t || "Correo electrónico";
+    return t || (f.name || "").replace(/[-_]+/g, " ").replace(/^./, function (c) { return c.toUpperCase(); });
+  }
+  function etiquetar(f, k) {
+    var g = f._becLab;                           // si el sistema general ya mostró su etiqueta, no se duplica
+    if (g && g.isConnected && !g.hasAttribute("data-auth") && g.offsetHeight > 0 && getComputedStyle(g).visibility !== "hidden") return;
+    var t = texto(f, k); if (!t) return;
+    var ph = f.getAttribute("placeholder");
+    if (ph) { f.setAttribute("data-bec-ph", ph); if (!f.getAttribute("aria-label")) f.setAttribute("aria-label", ph); f.setAttribute("placeholder", ""); }
+    var b = bloque(f), l = f._becAuth;
+    if (!l || !l.isConnected) {
+      l = d.createElement("label"); l.className = "bec-lab"; l.setAttribute("data-auth", "1"); f._becAuth = l;
+      [["display", "block"], ["visibility", "visible"], ["position", "static"], ["height", "auto"], ["max-height", "none"], ["clip", "auto"], ["transform", "none"]]
+        .forEach(function (x) { l.style.setProperty(x[0], x[1], "important"); });
+    }
+    if (l.parentNode !== b.parentNode || l.nextSibling !== b) b.parentNode.insertBefore(l, b);
+    if (!f.id) f.id = "bec-a" + (++n);
+    if (l.htmlFor !== f.id) l.htmlFor = f.id;
+    if (l.textContent !== t) l.textContent = t;
+  }
+  function etiquetas() {
+    var ps = [].filter.call(d.querySelectorAll("input"), function (c) { return esCampo(c) && vis(c); });
+    var claves = 0;
+    ps.forEach(function (f) { if (enAcceso(f)) etiquetar(f, f.type === "password" ? claves++ : 0); });
+    [].forEach.call(d.querySelectorAll("label[data-auth]"), function (l) {   // etiquetas de pasos que ya no se ven
+      var f = l.htmlFor && d.getElementById(l.htmlFor), v = !!(f && vis(f));
+      var ahora = l.style.getPropertyValue("display");
+      if (v && ahora !== "block") l.style.setProperty("display", "block", "important");
+      if (!v && ahora !== "none") l.style.setProperty("display", "none", "important");
+    });
+  }
+
+  // Quita "rápido y fácil" de la pantalla de crear cuenta
+  var FRASE = /[\s·•|\-–—,.:]*\br[aá]pid[oa]\s*(?:y|e|&|,)\s*f[aá]cil(?:es)?\b[\s.!]*/i;
+  function enRegistro(nodo) {
+    var e = nodo.parentElement;
+    for (var i = 0; i < 8 && e && e !== d.body; i++, e = e.parentElement) if (conPass(e) || e.querySelector('input[type="password"]')) return true;
+    return false;
+  }
+  function frases() {
+    var w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, null), x, lista = [];
+    while ((x = w.nextNode())) {
+      if (x.nodeValue.length < 200 && FRASE.test(x.nodeValue) && x.parentNode && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(x.parentNode.tagName) && enRegistro(x)) lista.push(x);
+    }
+    lista.forEach(function (x) {
+      var v = x.nodeValue.replace(FRASE, " ").replace(/\s{2,}/g, " ");
+      x.nodeValue = v.trim() ? v : "";
+      if (v.trim()) return;
+      var e = x.parentElement, marca = null;     // oculta el elemento que solo tenía esa frase
+      while (e && e !== d.body && !e.textContent.trim() && !e.querySelector("input,button,img,svg,select,textarea")) { marca = e; e = e.parentElement; }
+      if (marca) marca.style.setProperty("display", "none", "important");
+    });
+  }
+
+  function pasada() { raf = 0; try { etiquetas(); frases(); } catch (e) { console.warn("acceso", e); } }
+  function pedir() { if (!raf) raf = requestAnimationFrame(function () { setTimeout(pasada, 30); }); }
+  new MutationObserver(pedir).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "type"] });
+  window.addEventListener("hashchange", pedir);
+  pedir();
 })();
