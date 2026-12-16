@@ -87,6 +87,12 @@
       '<div class="rf-jf"><div class="rf-sal"><div class="rf-p">' + salario(a.p) + "</div><small>" + esc(publicado(a)) + "</small></div>" + btn + "</div></article>";
   }
 
+  function carro(k, id) {
+    if (k !== "p") return "";
+    return '<button type="button" class="rf-cart" aria-label="Añadir al carrito" onclick="event.stopPropagation();becCarrito(\'' + id + '\')">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></button>';
+  }
+
   function tarjeta(a) {
     var k = a.k, o = META[k] || {}, e = DM[a.id] || {}, s = me(), id = qid(a.id);
     var c = {
@@ -113,7 +119,7 @@
       '<div class="rf-ph">' + foto + '<div class="rf-tl">' + tags + "</div>" + heart(id, c.on) +
       '<div class="rf-ov"><div class="rf-n">' + esc(a.t) + (c.ver ? '<span class="rf-vf" aria-label="Verificado">✓</span>' : "") + '</div>' +
       '<div class="rf-d">' + esc(desc) + "</div>" + (k !== "j" ? starsRow(c.e) : "") +
-      '<div class="rf-p">' + esc(precio) + "</div></div></div></article>";
+      '<div class="rf-p">' + esc(precio) + "</div></div>" + carro(k, id) + "</div></article>";
   }
 
   var pcardAnt = window.pcard;
