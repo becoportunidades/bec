@@ -358,8 +358,8 @@ html[data-theme] body .crn{color:var(--mut)}
 html[data-theme] body{padding-bottom:calc(96px + var(--sa-b,0px))!important}
 html[data-theme] body #fabs{bottom:calc(var(--sa-b,0px) + 100px)!important}
 html[data-theme] body .wrap>header{background:var(--bg)!important;border:0!important}
-html[data-theme] body #bar#bar#bar#bar{left:14px!important;right:14px!important;bottom:calc(12px + var(--sa-b,0px))!important;width:auto!important;padding:6px 8px!important;border:1px solid var(--line)!important;border-radius:32px!important;background:var(--bg)!important;box-shadow:0 12px 32px rgba(0,0,0,.14)!important}
-html[data-theme=dark] body #bar#bar#bar#bar{box-shadow:0 12px 32px rgba(0,0,0,.6)!important}
+html[data-theme] body #bar#bar#bar#bar{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;padding:0 2px var(--sa-b,0px)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:var(--bg)!important;box-shadow:none!important}
+html[data-theme=dark] body #bar#bar#bar#bar{box-shadow:none!important}
 html[data-theme] body #bar#bar#bar#bar a.on::before{display:none!important}
 html[data-theme] body #bar#bar#bar#bar a.on::after{background:var(--surf2)!important}
 html[data-theme] body #bar#bar#bar#bar a:not(.on),html[data-theme] body #bar#bar#bar#bar a:not(.on) :is(svg,span,use){color:var(--mut)!important}
