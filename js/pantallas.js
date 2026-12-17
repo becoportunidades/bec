@@ -1058,192 +1058,6 @@
   document.head.appendChild(s);
 })();
 
-/* ===== Crear cuenta paso a paso =====
-   No sustituye el formulario de la app: lo reparte en pasos, así su botón final sigue funcionando.
-   Si no reconoce el formulario, lo deja como está. */
-(function () {
-  "use strict";
-  var d = document;
-  var st = d.createElement("style");
-  st.textContent = ".bec-oculto{display:none!important}" +
-    ".bec-paso h4{margin:6px 0 2px;font-size:20px}.bec-paso small{opacity:.65}" +
-    ".bec-campo{width:100%;box-sizing:border-box;height:48px;margin:8px 0;padding:0 14px;border-radius:12px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-size:16px}" +
-    ".bec-nav{display:flex;gap:10px;margin:14px 0}.bec-nav button{flex:1;height:46px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit}" +
-    ".bec-nav button.p{border:0;background:#1f4e79;color:#fff}.bec-error{color:#d14343;min-height:1.3em;margin:6px 0;font-weight:600}";
-  d.head.appendChild(st);
-
-  function todos(e, sel) { var r = [].slice.call(e.querySelectorAll(sel)); if (e.matches && e.matches(sel)) r.unshift(e); return r; }
-  function pista(c) {
-    var l = c.id && d.querySelector('label[for="' + CSS.escape(c.id) + '"]'), env = c.closest("label");
-    var prev = c.previousElementSibling;
-    return [c.placeholder, c.name, c.id, c.getAttribute("aria-label"), l && l.textContent, env && env.textContent,
-      prev && /^(LABEL|P|SPAN|SMALL)$/.test(prev.tagName) ? prev.textContent : ""].join(" ").toLowerCase();
-  }
-  function clase(c) {
-    var t = c.tagName, txt = (c.textContent || c.value || "").trim().toLowerCase(), oc = c.getAttribute("onclick") || "";
-    if (t === "BUTTON") {
-      if (/\b(cl|close|cerrar)\(\)/.test(oc) || c.closest(".pgbar") || /^(×|x|volver|atrás|cerrar)$/.test(txt)) return "";
-      if (/ya tengo|inicia|entrar/.test(txt)) return "nav";
-      if (/personal|emprend|empresa/.test(txt) && !/^crear/.test(txt)) return "tipo";
-      if (/crear|registr|continuar/.test(txt)) return "fin";
-      return "";
-    }
-    if (c.type === "hidden") return "";
-    if (c.type === "password") return "clave";
-    var h = pista(c);
-    if (c.type === "email" || /correo|e-?mail/.test(h)) return "correo";
-    if ((c.type === "radio" || t === "SELECT") && /tipo|personal|emprend|empresa|cuenta/.test(h + " " + txt)) return "tipo";
-    if (c.type === "checkbox") return "fin";
-    if (/nombre|apellido/.test(h) && !/empresa|negocio|emprendimiento|comercial/.test(h)) return "nombre";
-    return "extra";
-  }
-  var CONTROLES = "input,select,textarea,button";
-  function clases(e) {
-    var r = [];
-    todos(e, CONTROLES).forEach(function (c) { var k = clase(c); if (k && r.indexOf(k) < 0) r.push(k); });
-    return r;
-  }
-  function bloques(e, out, pend) {
-    [].forEach.call(e.children, function (h) {
-      if (h.matches("style,script,.pgbar,.x,.bec-paso,.bec-nav,.bec-error,.bec-campo")) return;
-      var k = clases(h);
-      if (k.length > 1) return bloques(h, out, pend);
-      if (!k.length) { if (!/^H[1-3]$/.test(h.tagName) && h.textContent.trim()) pend.push(h); return; }
-      pend.splice(0).forEach(function (x) { out.push({ el: x, k: k[0] }); });
-      out.push({ el: h, k: k[0] });
-    });
-    return out;
-  }
-  function raizDe(pass) {
-    for (var e = pass.parentElement; e && e !== d.body; e = e.parentElement) {
-      var k = clases(e);
-      if (k.indexOf("nombre") >= 0 && k.indexOf("correo") >= 0 && k.indexOf("fin") >= 0) return e;
-    }
-    return null;
-  }
-  function crear(tag, cls, txt) { var e = d.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
-  function campo(tipo, texto, auto) {
-    var i = crear("input", "bec-campo"); i.type = tipo; i.placeholder = texto; i.setAttribute("aria-label", texto); i.autocomplete = auto; return i;
-  }
-  function escribir(c, v) { c.value = v; c.dispatchEvent(new Event("input", { bubbles: true })); }
-  function visible(e) { return e.getClientRects().length > 0; }
-
-  function montar(raiz) {
-    var pend = [], bs = bloques(raiz, [], pend);
-    pend.forEach(function (x) { bs.push({ el: x, k: "fin" }); });
-    var nombres = todos(raiz, "input").filter(function (c) { return clase(c) === "nombre"; });
-    var claves = todos(raiz, 'input[type="password"]');
-    var correo = todos(raiz, "input").filter(function (c) { return clase(c) === "correo"; })[0];
-    if (!bs.length || !nombres.length || !correo || !claves.length) return;
-    raiz.setAttribute("data-bec-pasos", "1");
-
-    function bloqueDe(c) { return bs.filter(function (b) { return b.el === c || b.el.contains(c); })[0]; }
-    function despues(c, nuevo, k) {
-      var b = bloqueDe(c); if (!b) return;
-      b.el.parentNode.insertBefore(nuevo, b.el.nextSibling);
-      bs.splice(bs.indexOf(b) + 1, 0, { el: nuevo, k: k });
-    }
-
-    // Nombre y apellido por separado si la app solo tiene un campo
-    var nom = null, ape = null;
-    if (nombres.length === 1) {
-      var orig = nombres[0], grupo = crear("div");
-      var partes = orig.value.trim().split(/\s+/);
-      nom = campo("text", "Nombre", "given-name"); ape = campo("text", "Apellido", "family-name");
-      nom.value = partes.shift() || ""; ape.value = partes.join(" ");
-      nom.oninput = ape.oninput = function () { escribir(orig, (nom.value.trim() + " " + ape.value.trim()).trim()); };
-      grupo.appendChild(nom); grupo.appendChild(ape);
-      despues(orig, grupo, "nombre");
-      var bo = bs.filter(function (b) { return b.el !== grupo && b.k === "nombre"; });
-      bo.forEach(function (b) { b.el.classList.add("bec-oculto"); bs.splice(bs.indexOf(b), 1); });
-    }
-    // Repetir contraseña
-    var repetir = claves[1];
-    if (!repetir) { repetir = campo("password", "Repite la contraseña", "new-password"); despues(claves[0], repetir, "clave"); }
-    // Ayuda para quien no tiene correo
-    var ayuda = crear("p");
-    var a = crear("a", "", "¿No tienes correo? Crea uno en Gmail");
-    a.href = "https://accounts.google.com/signup"; a.target = "_blank"; a.rel = "noopener";
-    ayuda.appendChild(a); despues(correo, ayuda, "correo");
-
-    var INFO = {
-      nombre: ["¿Cómo te llamas?", "Escribe tu nombre y apellido."],
-      correo: ["Tu correo", "Usa uno que ya tengas o crea uno nuevo."],
-      clave: ["Crea una contraseña", "Mínimo 6 caracteres. Escríbela dos veces."],
-      tipo: ["Elige tu tipo de cuenta", "Personal, emprendimiento o empresa."],
-      extra: ["Completa tus datos", "Ya casi terminas."]
-    };
-    var orden = ["nombre", "correo", "clave", "tipo", "extra"].filter(function (k) { return bs.some(function (b) { return b.k === k; }); });
-    var actual = 0;
-    var cab = crear("div", "bec-paso"), err = crear("p", "bec-error"), nav = crear("div", "bec-nav");
-    var atras = crear("button", "", "Atrás"), sig = crear("button", "p", "Continuar");
-    atras.type = sig.type = "button"; err.setAttribute("role", "alert");
-    nav.appendChild(atras); nav.appendChild(sig);
-    var primero = bs[0].el;
-    primero.parentNode.insertBefore(cab, primero);
-    var ultimo = bs[bs.length - 1].el;
-    ultimo.parentNode.insertBefore(err, ultimo.nextSibling);
-    ultimo.parentNode.insertBefore(nav, err.nextSibling);
-
-    function ver(n) {
-      actual = n;
-      var k = orden[n], final = n === orden.length - 1;
-      bs.forEach(function (b) { b.el.classList.toggle("bec-oculto", !(b.k === k || (b.k === "fin" && final) || (b.k === "nav" && n === 0))); });
-      cab.innerHTML = "";
-      cab.appendChild(crear("small", "", "Paso " + (n + 1) + " de " + orden.length));
-      cab.appendChild(crear("h4", "", INFO[k][0])); cab.appendChild(crear("p", "", INFO[k][1]));
-      atras.classList.toggle("bec-oculto", n === 0); sig.classList.toggle("bec-oculto", final);
-      nav.classList.toggle("bec-oculto", final && n === 0);
-      err.textContent = "";
-      var f = bs.filter(function (b) { return b.k === k; }).map(function (b) { return todos(b.el, "input,select").filter(visible)[0]; }).filter(Boolean)[0];
-      if (f && f.type !== "radio") f.focus({ preventScroll: true });
-    }
-    function falta() {
-      var k = orden[actual];
-      if (k === "nombre") {
-        var vacio = nom ? !nom.value.trim() || !ape.value.trim() : nombres.some(function (c) { return !c.value.trim(); });
-        return vacio ? "Escribe tu nombre y apellido." : "";
-      }
-      if (k === "correo") return /^\S+@\S+\.\S+$/.test(correo.value.trim()) ? "" : "Escribe un correo válido.";
-      if (k === "clave") {
-        if (claves[0].value.length < 6) return "La contraseña necesita al menos 6 caracteres.";
-        return claves[0].value === repetir.value ? "" : "Las contraseñas no coinciden.";
-      }
-      var cs = [];
-      bs.forEach(function (b) { if (b.k === k) cs = cs.concat(todos(b.el, "input,select,textarea").filter(visible)); });
-      var radios = cs.filter(function (c) { return c.type === "radio"; });
-      if (radios.length && !radios.some(function (c) { return c.checked; })) return "Elige una opción.";
-      return cs.some(function (c) { return c.required && !c.value; }) ? "Completa los campos." : "";
-    }
-    function avanzar() { var m = falta(); if (m) err.textContent = m; else if (actual < orden.length - 1) ver(actual + 1); }
-    sig.onclick = avanzar;
-    atras.onclick = function () { ver(actual - 1); };
-    raiz.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter" && ev.target.tagName === "INPUT" && actual < orden.length - 1) { ev.preventDefault(); ev.stopPropagation(); avanzar(); }
-    }, true);
-    // El botón final de la app solo actúa si las contraseñas coinciden
-    raiz.addEventListener("click", function (ev) {
-      var b = ev.target.closest("button");
-      if (b && clase(b) === "fin" && claves[0].value !== repetir.value) {
-        ev.preventDefault(); ev.stopImmediatePropagation(); ver(orden.indexOf("clave")); err.textContent = "Las contraseñas no coinciden.";
-      }
-    }, true);
-    ver(0);
-  }
-  function revisar() {
-    [].forEach.call(d.querySelectorAll('input[type="password"]'), function (p) {
-      var r = raizDe(p);
-      if (r && !r.querySelector(".bec-paso") && visible(p)) {
-        try { montar(r); } catch (e) { console.warn("registro por pasos", e); todos(r, ".bec-oculto").forEach(function (x) { x.classList.remove("bec-oculto"); }); }
-      }
-    });
-  }
-  var raf = 0;
-  new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; revisar(); }); })
-    .observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
-  revisar();
-})();
-
 /* ===== Editor de fotos: mover, ampliar, girar y recortar antes de subir ===== */
 (function () {
   "use strict";
@@ -1252,12 +1066,12 @@
   var BT = "height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 14px system-ui,sans-serif;padding:0 14px;cursor:pointer";
   function boton(t, principal) { var b = el("button", BT + (principal ? ";background:#2563eb;border-color:#2563eb" : ""), t); b.type = "button"; return b; }
 
-  function editar(file) {                       // devuelve: archivo recortado, el original, o null si cancela
+  function editar(file, ratio0) {                       // devuelve: archivo recortado, el original, o null si cancela
     return new Promise(function (fin) {
       var url = URL.createObjectURL(file), img = new Image();
       img.onerror = function () { URL.revokeObjectURL(url); fin(file); };
       img.onload = function () {
-        var giro = 0, fuente, ratio = 0, zoom = 1, x = 0, y = 0, W = 0, H = 0, s = 1;
+        var giro = 0, fuente, ratio = ratio0 || 0, zoom = 1, x = 0, y = 0, W = 0, H = 0, s = 1;
         var capa = el("div", "position:fixed;inset:0;z-index:9800;background:#0b0b0c;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)");
         capa.setAttribute("role", "dialog"); capa.setAttribute("aria-label", "Editar foto");
         var cab = el("div", "display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px");
@@ -1322,7 +1136,7 @@
           c.toBlob(function (b) { cerrar(b ? new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file); }, "image/jpeg", .86);
         };
         capa.appendChild(cab); capa.appendChild(zona); capa.appendChild(rango); capa.appendChild(pie); d.body.appendChild(capa);
-        marcar(formas[0]); preparar(); ajustar(); window.addEventListener("resize", ajustar);
+        marcar(formas[ratio0 === 1 ? 1 : 0]); preparar(); ajustar(); window.addEventListener("resize", ajustar);
       };
       img.src = url;
     });
@@ -1339,7 +1153,7 @@
     ev.stopImmediatePropagation();
     if (ev.type !== "change") return;
     var files = [].slice.call(t.files), out = [], cadena = Promise.resolve();
-    files.forEach(function (f) { cadena = cadena.then(function () { return editar(f); }).then(function (r) { if (r) out.push(r); }); });
+    files.forEach(function (f) { cadena = cadena.then(function () { return editar(f, +t.getAttribute("data-bec-ratio") || 0); }).then(function (r) { if (r) out.push(r); }); });
     cadena.then(function () {
       if (!out.length) { t.value = ""; return; }
       var dt = new DataTransfer(); out.forEach(function (f) { dt.items.add(f); }); t.files = dt.files;
@@ -1792,8 +1606,10 @@
     ".bec-car-v{margin:16px 0 4px;font-size:16px}.bec-car-wa{display:block;width:100%;height:46px;margin:8px 0;border-radius:999px;border:0;background:#1f8f4e;color:#fff;font:inherit;font-weight:700;cursor:pointer}";
   d.head.appendChild(st);
 
-  function leer() { try { return JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch (e) { return {}; } }
-  function guardar(c) { try { localStorage.setItem(CLAVE, JSON.stringify(c)); } catch (e) {} }
+  function usuario() { try { return me(); } catch (e) { return null; } }
+  function llave() { var u = usuario(); return u && u.email ? CLAVE + ":" + u.email : ""; }   // cada cuenta tiene su carrito
+  function leer() { var k = llave(); if (!k) return {}; try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+  function guardar(c) { var k = llave(); if (!k) return; try { localStorage.setItem(k, JSON.stringify(c)); } catch (e) {} }
   function aviso(t) { if (typeof soon2 === "function") soon2(t); }
   function pub(id) { try { return jobBy(id); } catch (e) { return null; } }
   function precio(a) { var n = parseFloat(String(a.p == null ? "" : a.p).replace(/[^\d.]/g, "")); return isNaN(n) ? 0 : n; }
@@ -1801,19 +1617,7 @@
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   window.becTieneCarro = function () { return !!existente(ABRIR) || !!d.querySelector('a[href="#/carrito"],[onclick*="Cart("],[onclick*="carrito" i]'); };
   function cuentaPropia() { var c = leer(); return Object.keys(c).reduce(function (n, k) { return n + c[k]; }, 0); }
-  function cuentaApp() {                       // cantidad que guarda el carrito propio de la app, si se reconoce
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i); if (!/cart|carr/i.test(k) || k === CLAVE) continue;
-        var v = JSON.parse(localStorage.getItem(k)), n = 0;
-        if (Array.isArray(v)) n = v.reduce(function (t, x) { return t + (x && typeof x === "object" ? +(x.q || x.qty || x.n || x.cant || x.cantidad || 1) : 1); }, 0);
-        else if (v && typeof v === "object") n = Object.keys(v).reduce(function (t, id) { var x = v[id]; return t + (typeof x === "number" ? x : x && typeof x === "object" ? +(x.q || x.qty || x.n || x.cant || x.cantidad || 1) : 1); }, 0);
-        if (n > 0) return n;
-      }
-    } catch (e) {}
-    return 0;
-  }
-  window.becNCarro = function () { return cuentaApp() || cuentaPropia(); };
+  window.becNCarro = function () { return cuentaPropia(); };
 
   // Si la app ya trae su carrito, se usa ese (por nombre de función conocido); si no, el de respaldo de abajo.
   var PROPIO = ["addToCart", "addCart", "cartAdd", "agregarCarrito", "agregarAlCarrito", "anadirCarrito", "carritoAdd", "addCarrito"];
@@ -1822,11 +1626,37 @@
     for (var i = 0; i < nombres.length; i++) if (typeof window[nombres[i]] === "function" && !window[nombres[i]].becMio) return window[nombres[i]];
     return null;
   }
+  // Sin sesión: se pregunta si quiere iniciar sesión o crear una cuenta
+  function pedirCuenta() {
+    var viejo = d.getElementById("bec-pedir"); if (viejo) viejo.remove();
+    var oscuro = (d.documentElement.getAttribute("data-theme") || "") === "dark";
+    var capa = d.createElement("div"); capa.id = "bec-pedir"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true"); capa.setAttribute("aria-label", "Inicia sesión");
+    capa.style.cssText = "position:fixed;inset:0;z-index:9600;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);padding:0 0 env(safe-area-inset-bottom,0px)";
+    var caja = d.createElement("div");
+    caja.style.cssText = "width:100%;max-width:420px;box-sizing:border-box;padding:22px 20px 20px;border-radius:24px 24px 0 0;font-family:inherit;text-align:center;" + (oscuro ? "background:#1a1d21;color:#fff" : "background:#fff;color:#111");
+    caja.innerHTML = '<h3 style="margin:0 0 6px;font-size:20px">Necesitas una cuenta</h3><p style="margin:0 0 16px;opacity:.7;line-height:1.4">Inicia sesión o crea tu cuenta para usar el carrito.</p>';
+    function boton(t, principal, accion) {
+      var b = d.createElement("button"); b.type = "button"; b.textContent = t;
+      b.style.cssText = "display:block;width:100%;height:48px;margin:8px 0;border-radius:999px;font:700 16px inherit;font-family:inherit;cursor:pointer;" + (principal ? (oscuro ? "border:0;background:#fff;color:#111" : "border:0;background:#111;color:#fff") : "border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit");
+      b.onclick = accion; caja.appendChild(b); return b;
+    }
+    function cerrar() { capa.remove(); d.removeEventListener("keydown", tecla, true); }
+    function tecla(ev) { if (ev.key === "Escape") cerrar(); }
+    function ir(modo) { cerrar(); if (typeof openAuth === "function") openAuth(modo); else location.hash = "#/cuenta"; }
+    var primero = boton("Iniciar sesión", true, function () { ir("login"); });
+    boton("Crear cuenta", false, function () { ir("reg"); });
+    boton("Ahora no", false, cerrar).style.border = "0";
+    capa.onclick = function (ev) { if (ev.target === capa) cerrar(); };
+    d.addEventListener("keydown", tecla, true);
+    capa.appendChild(caja); d.body.appendChild(capa); primero.focus();
+  }
+  window.becPedirCuenta = pedirCuenta;
   function duplicar(id) { var c = leer(); c[id] = (c[id] || 0) + 1; guardar(c); }
   PROPIO.forEach(function (n) {              // el carrito de la app tampoco acepta servicios ni empleos
     window.addEventListener("load", function () {
       var f = window[n]; if (typeof f !== "function" || f.becMio) return;
       var g = function (x) {
+        if (!usuario()) return pedirCuenta();
         var a = x && typeof x === "object" ? x : pub(x);
         if (a && a.k && a.k !== "p") return aviso("Al carrito solo se añaden productos de la tienda.");
         return f.apply(this, arguments);
@@ -1835,7 +1665,8 @@
     });
   });
   window.becCarrito = function (id) {
-    var a = pub(id), u = null; try { u = me(); } catch (e) {}
+    var a = pub(id), u = usuario();
+    if (!u) return pedirCuenta();
     if (!a) return;
     if (a.k !== "p") return aviso("Al carrito solo se añaden productos de la tienda.");
     var suyo = existente(PROPIO);
@@ -1888,6 +1719,7 @@
     window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
   };
   window.becVerCarrito = function () {
+    if (!usuario()) return pedirCuenta();
     var suyo = existente(ABRIR);
     if (suyo) { try { return suyo(); } catch (e) { console.warn("carrito de la app", e); } }
     var h = html(), sh = d.getElementById("sht"), ov = d.getElementById("ov");
@@ -1912,6 +1744,12 @@
     "#bec-fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
     "#bec-fab b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#e5484d;color:#fff;border:2px solid #fff;font:800 12px/18px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center}" +
     "html[data-theme=light] #bec-fab{background:#111;}" +
+    "#bec-top{display:none}" +
+    "@media(min-width:900px){#bec-fab{display:none!important}" +
+    "#bec-top{order:98;flex:none;position:relative;width:42px;height:42px;padding:0;border:1px solid rgba(127,127,127,.3);border-radius:50%;background:transparent;color:inherit;cursor:pointer;place-items:center;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease,transform .2s ease}" +
+    "#bec-top.on{display:inline-grid}#bec-top:hover{background:rgba(127,127,127,.14)}#bec-top:active{transform:scale(.93)}" +
+    "#bec-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
+    "#bec-top b{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e5484d;color:#fff;font:800 11px/16px system-ui,sans-serif;text-align:center;border:2px solid var(--bg,#fff)}}" +
     "@media(prefers-reduced-motion:reduce){#bec-fab,#bec-fab.on{transition:none}#bec-fab.sube{animation:none}}";
   d.head.appendChild(st);
 
@@ -1925,11 +1763,27 @@
     var bar = d.getElementById("bar"), r = bar && bar.getClientRects().length ? bar.getBoundingClientRect() : null;
     return r && r.height ? Math.round(innerHeight - r.top + 14) : 24;
   }
+  var top = null;
+  function pintarArriba(n, ver) {                 // computadora: el carrito va a la derecha de la barra de arriba, no junto a una pestaña
+    if (!top) {
+      top = d.createElement("button"); top.id = "bec-top"; top.type = "button";
+      top.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg><b></b>';
+      top.onclick = function () { window.becVerCarrito(); };
+    }
+    var cta = d.getElementById("bec-cta"), caja = cta ? cta.parentNode : (d.getElementById("dtools") || d.querySelector("header"));
+    if (caja && (top.parentNode !== caja || (cta && top.nextSibling !== cta))) caja.insertBefore(top, cta && cta.parentNode === caja ? cta : null);
+    top.classList.toggle("on", ver);
+    top.setAttribute("aria-label", "Ver carrito, " + n + (n === 1 ? " producto" : " productos"));
+    top.querySelector("b").textContent = n > 99 ? "99+" : n;
+  }
   function pintar() {
     if (!b) crear();
     var n = window.becNCarro ? window.becNCarro() : 0, ov = d.getElementById("ov");
-    var tapado = (ov && ov.classList.contains("on")) || d.querySelector('[role=dialog]');
-    var ver = n > 0 && !tapado;
+    var tapado = (ov && ov.classList.contains("on")) || [].some.call(d.querySelectorAll("[role=dialog]"), function (x) {
+      return x.getAttribute("aria-hidden") !== "true" && !x.hasAttribute("inert") && x.getClientRects().length > 0;   // el menú lateral cerrado no cuenta
+    });
+    var ver = n > 0 && !tapado && !!(window.me && (function () { try { return me(); } catch (e) { return null; } })());
+    pintarArriba(n, ver);
     b.classList.toggle("on", ver);
     b.style.bottom = "calc(" + altura() + "px + env(safe-area-inset-bottom,0px)" + (d.getElementById("bar") && d.getElementById("bar").getClientRects().length ? " - env(safe-area-inset-bottom,0px)" : "") + ")";
     b.setAttribute("aria-label", "Ver carrito, " + n + (n === 1 ? " producto" : " productos"));
@@ -2214,4 +2068,220 @@
   }
   window.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(revisar); }, { passive: true });
   ["hashchange", "focusin", "resize", "orientationchange"].forEach(function (n) { window.addEventListener(n, function () { acum = 0; ult = Math.max(0, window.pageYOffset || 0); poner(false); }); });
+})();
+
+/* ===== Iniciar sesión y crear cuenta: nombres de las casillas y registro por pasos ===== */
+(function () {
+  "use strict";
+  var d = document;
+  var st = d.createElement("style");
+  st.textContent = ".bec-oculto{display:none!important}" +
+    ".bec-reg-cab small{display:block;opacity:.65;font-weight:700;font-size:12.5px;margin:2px 0 6px}.bec-reg-cab h2{margin:0 0 4px;font-size:22px;line-height:1.2}.bec-reg-cab p{margin:0 0 12px;opacity:.75;line-height:1.4}" +
+    ".bec-reg-nav{display:flex;flex-direction:column;gap:10px;margin-top:18px}.bec-reg-nav .btn{margin:0}" +
+    ".bec-foto{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0 4px}" +
+    ".bec-foto .vista{width:132px;height:132px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:rgba(127,127,127,.18);border:2px dashed rgba(127,127,127,.5);font-size:44px;color:rgba(127,127,127,.9)}" +
+    ".bec-foto .vista img{width:100%;height:100%;object-fit:cover;display:block}.bec-foto .vista.ok{border-style:solid}" +
+    ".bec-foto input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.bec-omitir{background:none;border:0;color:inherit;opacity:.7;text-decoration:underline;cursor:pointer;font:inherit}" +
+    ".bec-ayuda{margin:8px 2px 0;font-size:13.5px}";
+  d.head.appendChild(st);
+
+  function el(tag, cls, txt) { var e = d.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function aviso(t) { if (typeof err === "function") err(t); else { var e = d.getElementById("er"); if (e) e.textContent = t; } }
+  function tipo() { return window.TIPO || ""; }
+
+  /* ---- 1) Nombres de las casillas del login y del registro (arriba, no dentro) ---- */
+  var ROT = { e: "Correo electrónico", p: "Contraseña", p2: "Confirmar contraseña" };
+  function etiquetar(form) {
+    Object.keys(ROT).forEach(function (id) {
+      var c = d.getElementById(id); if (!c || c.form !== form) return;
+      var l = d.querySelector('label.fl[for="' + id + '"]');
+      if (!l) {
+        l = el("label", "fl", ROT[id]); l.htmlFor = id;
+        var caja = c.closest(".pw") && c.closest(".pw").parentNode === c.parentNode.parentNode ? c.closest(".pw") : c;
+        caja.parentNode.insertBefore(l, caja);
+      }
+      c.setAttribute("aria-label", ROT[id]); c.setAttribute("placeholder", "");
+    });
+  }
+
+  /* ---- 2) Registro por pasos ---- */
+  var PASOS = ["tipo", "nombre", "foto", "correo", "clave", "fin"];
+  var TITULOS = {
+    tipo: ["¿Qué tipo de cuenta quieres crear?", "Elige una opción para continuar."],
+    nombre: null,
+    foto: ["Pon tu foto de perfil", "Ayuda a que te reconozcan."],
+    correo: ["¿Cuál es tu correo?", "Usa uno que ya tengas o crea uno nuevo."],
+    clave: ["Crea tu contraseña", "Mínimo 8 caracteres. Escríbela dos veces."],
+    fin: ["Todo listo", "Acepta los términos y crea tu cuenta."]
+  };
+  var est = { nombre: "", apellido: "", negocio: "", foto: "" };
+
+  function pasoDe(e) {
+    if (e.id === "n" || e.querySelector("#n")) return "nombre";
+    if (e.id === "e" || e.querySelector("#e")) return "correo";
+    if (/^p2?$/.test(e.id) || e.querySelector("#p,#p2")) return "clave";
+    if (e.matches(".ck") || e.querySelector("#t1,.ck") || e.id === "t1" || e.matches("button[type=submit]") || e.querySelector("button[type=submit]")) return "fin";
+    if (e.matches(".tp,.tpi,.tph") || e.querySelector(".tpi")) return "tipo";
+    if (e.matches("label[for]")) { var f = e.getAttribute("for"); return f === "n" ? "nombre" : f === "e" ? "correo" : /^p2?$/.test(f) ? "clave" : f === "t1" ? "fin" : null; }
+    if (e.matches(".er") || e.id === "er") return "siempre";
+    return null;
+  }
+  function paradas(e) {                                   // ¿contiene varios pasos a la vez?
+    var s = {}; [].forEach.call(e.children, function (h) { var p = pasoDe(h); if (p && p !== "siempre") s[p] = 1; });
+    return Object.keys(s).length > 1;
+  }
+  function recoger(raiz, out, pend) {
+    [].forEach.call(raiz.children, function (h) {
+      if (h.classList.contains("bec-reg") || h.matches("script,style")) return;
+      var p = pasoDe(h);
+      if (p && paradas(h) && !/^(p|p2|n|e)$/.test(h.id)) return recoger(h, out, pend);
+      if (!p) { pend.push(h); return; }
+      pend.splice(0).forEach(function (x) { out.push({ el: x, paso: p === "siempre" ? "siempre" : p }); });
+      out.push({ el: h, paso: p });
+    });
+    return out;
+  }
+
+  function montar(form) {
+    var lgc = form.closest(".lgc") || form.parentNode, pend = [], bs = recoger(form, [], pend);
+    pend.forEach(function (x) { bs.push({ el: x, paso: "fin" }); });
+    form.setAttribute("data-bec-pasos", "1");
+    // tipo de cuenta fuera del formulario, y accesos extra (Google, "ya tengo cuenta")
+    var fuera = [];
+    [].forEach.call(lgc.children, function (h) {
+      if (h === form || h.matches("h1,p.sub,#rv,.bec-reg")) return;
+      if (h.matches(".tp,.tpi") || h.querySelector(".tpi")) bs.push({ el: h, paso: "tipo" });
+      else fuera.push(h);
+    });
+    var cab = el("div", "bec-reg bec-reg-cab"), nav = el("div", "bec-reg bec-reg-nav");
+    var sig = el("button", "btn", "Continuar"), atras = el("button", "btn o2", "Atrás");
+    sig.type = atras.type = "button"; nav.appendChild(sig); nav.appendChild(atras);
+    form.insertBefore(cab, form.firstChild); form.appendChild(nav);
+
+    // bloque propio del nombre (según el tipo de cuenta) y de la foto
+    var bn = el("div", "bec-reg"), bf = el("div", "bec-reg bec-foto");
+    form.insertBefore(bn, nav); form.insertBefore(bf, nav);
+    bs.forEach(function (b) { if (b.paso === "nombre") b.el.classList.add("bec-oculto-fijo"); });
+    st.textContent += ".bec-oculto-fijo{display:none!important}";
+    bs.push({ el: bn, paso: "nombre" }); bs.push({ el: bf, paso: "foto" });
+
+    function campo(id, texto, valor, auto, cb) {
+      var l = el("label", "fl", texto); l.htmlFor = id;
+      var i = el("input", "in"); i.id = id; i.type = "text"; i.value = valor || ""; i.autocomplete = auto; i.setAttribute("aria-label", texto);
+      i.oninput = function () { cb(i.value); sincronizar(); };
+      bn.appendChild(l); bn.appendChild(i); return i;
+    }
+    function sincronizar() {
+      var n = d.getElementById("n"); if (!n) return;
+      n.value = tipo() === "personal" ? (est.nombre.trim() + " " + est.apellido.trim()).trim() : est.negocio.trim();
+      n.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    function pintarNombre() {
+      bn.innerHTML = ""; var t = tipo();
+      if (t === "personal") { campo("bec-nom", "Nombre", est.nombre, "given-name", function (v) { est.nombre = v; }); campo("bec-ape", "Apellido", est.apellido, "family-name", function (v) { est.apellido = v; }); }
+      else campo("bec-neg", t === "empresa" ? "Nombre de la empresa" : "Nombre del emprendimiento", est.negocio, "organization", function (v) { est.negocio = v; });
+    }
+    function pintarFoto() {
+      bf.innerHTML = "";
+      var vista = el("div", "vista" + (est.foto ? " ok" : ""), est.foto ? "" : "📷");
+      if (est.foto) { var im = el("img"); im.src = est.foto; im.alt = "Tu foto de perfil"; vista.appendChild(im); }
+      var inp = el("input"); inp.type = "file"; inp.accept = "image/*"; inp.id = "bec-foto"; inp.setAttribute("data-bec-ratio", "1");
+      var lab = el("label", "btn o2", est.foto ? "Cambiar foto" : "Elegir foto"); lab.htmlFor = "bec-foto"; lab.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:auto;padding:0 22px;cursor:pointer";
+      inp.addEventListener("change", function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        var u = URL.createObjectURL(f), im = new Image();
+        im.onload = function () {
+          var k = Math.min(1, 512 / Math.max(im.width, im.height)), c = el("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); est.foto = c.toDataURL("image/jpeg", .85); URL.revokeObjectURL(u); pintarFoto();
+        };
+        im.onerror = function () { URL.revokeObjectURL(u); aviso("Elige una imagen válida."); }; im.src = u;
+      });
+      bf.appendChild(vista); bf.appendChild(inp); bf.appendChild(lab);
+      var om = el("button", "bec-omitir", est.foto ? "Quitar foto" : "Omitir por ahora"); om.type = "button";
+      om.onclick = function () { if (est.foto) { est.foto = ""; pintarFoto(); } else avanzar(true); };
+      bf.appendChild(om);
+    }
+
+    var actual = 0;
+    function ver(n) {
+      actual = Math.max(0, Math.min(PASOS.length - 1, n)); var k = PASOS[actual];
+      if (k === "nombre") pintarNombre(); if (k === "foto") pintarFoto();
+      bs.forEach(function (b) {
+        var v = b.paso === "siempre" || b.paso === k; b.el.classList.toggle("bec-oculto", !v);
+      });
+      fuera.forEach(function (h) { h.classList.toggle("bec-oculto", k !== "tipo"); });
+      var t = TITULOS[k] || [tipo() === "personal" ? "¿Cómo te llamas?" : tipo() === "empresa" ? "¿Cómo se llama tu empresa?" : "¿Cómo se llama tu emprendimiento?", tipo() === "personal" ? "Escribe tu nombre y apellido." : "Este nombre se mostrará en tu perfil."];
+      cab.innerHTML = ""; cab.appendChild(el("small", "", "Paso " + (actual + 1) + " de " + PASOS.length)); cab.appendChild(el("h2", "", t[0])); cab.appendChild(el("p", "", t[1]));
+      atras.classList.toggle("bec-oculto", actual === 0); sig.classList.toggle("bec-oculto", k === "fin");
+      aviso("");
+      if (k === "correo" && !form.querySelector(".bec-ayuda")) {
+        var ay = el("p", "bec-ayuda"), a = el("a", "", "¿No tienes correo? Crea uno en Gmail"); a.href = "https://accounts.google.com/signup"; a.target = "_blank"; a.rel = "noopener"; ay.appendChild(a);
+        var ce = d.getElementById("e"); if (ce) ce.insertAdjacentElement("afterend", ay);
+      }
+      var foco = k === "nombre" ? bn.querySelector("input") : k === "correo" ? d.getElementById("e") : k === "clave" ? d.getElementById("p") : null;
+      if (foco) setTimeout(function () { try { foco.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
+    function falta() {
+      var k = PASOS[actual];
+      if (k === "tipo") return tipo() ? "" : "Elige un tipo de cuenta para continuar.";
+      if (k === "nombre") {
+        if (tipo() === "personal") return est.nombre.trim().length < 2 || est.apellido.trim().length < 2 ? "Escribe tu nombre y tu apellido." : "";
+        return est.negocio.trim().length < 2 ? (tipo() === "empresa" ? "Escribe el nombre de la empresa." : "Escribe el nombre de tu emprendimiento.") : "";
+      }
+      if (k === "correo") { var c = d.getElementById("e"); return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((c && c.value || "").trim()) ? "" : "Escribe un correo válido, por ejemplo nombre@correo.com."; }
+      if (k === "clave") {
+        var p = (d.getElementById("p") || {}).value || "", p2 = (d.getElementById("p2") || {}).value || "";
+        return p.length < 8 ? "La contraseña debe tener al menos 8 caracteres." : p !== p2 ? "Las contraseñas no coinciden." : "";
+      }
+      return "";
+    }
+    function avanzar(saltar) { var m = saltar === true ? "" : falta(); if (m) aviso(m); else if (actual < PASOS.length - 1) { sincronizar(); ver(actual + 1); } }
+    sig.onclick = function () { avanzar(); };
+    atras.onclick = function () { ver(actual - 1); };
+    form.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && ev.target.tagName === "INPUT" && ev.target.type !== "checkbox" && PASOS[actual] !== "fin") { ev.preventDefault(); ev.stopPropagation(); avanzar(); }
+    }, true);
+    form.addEventListener("click", function (ev) {                 // elegir un tipo de cuenta
+      if (PASOS[actual] === "tipo" && ev.target.closest(".tpi")) setTimeout(function () { aviso(""); }, 0);
+    });
+    // Solo se envía desde el último paso; antes, Enter o el botón del formulario avanzan
+    window.addEventListener("submit", function (ev) {
+      if (ev.target !== form) return;
+      if (PASOS[actual] !== "fin") { ev.preventDefault(); ev.stopImmediatePropagation(); avanzar(); }
+      else { sincronizar(); recordarFoto(); }
+    }, true);
+    ver(0);
+  }
+
+  /* La foto se guarda en la cuenta cuando esta ya existe (en personal al terminar; en las demás, tras la verificación) */
+  var cola = null;
+  function recordarFoto() {
+    var c = d.getElementById("e"); if (!c || !est.foto) return;
+    cola = { email: c.value.trim().toLowerCase(), foto: est.foto, hasta: Date.now() + 10 * 60 * 1000 };
+  }
+  setInterval(function () {
+    if (!cola) return;
+    if (Date.now() > cola.hasta) { cola = null; return; }
+    var u = null; try { u = me(); } catch (e) {}
+    if (u && u.email === cola.email && typeof mod === "function") {
+      try { var f = cola.foto; mod(function (w) { w.foto = f; }); } catch (e) { console.warn("foto de perfil", e); }
+      cola = null;
+    }
+  }, 700);
+
+  function revisar() {
+    var lgp = d.getElementById("lgp"); if (!lgp || lgp.hidden) return;
+    var f = lgp.querySelector(".lgc form"); if (!f) return;
+    etiquetar(f);
+    if (d.getElementById("n") && d.getElementById("n").form === f && !f.hasAttribute("data-bec-pasos")) { try { montar(f); } catch (e) { console.warn("registro por pasos", e); [].forEach.call(f.querySelectorAll(".bec-oculto,.bec-oculto-fijo"), function (x) { x.classList.remove("bec-oculto", "bec-oculto-fijo"); }); } }
+    // en la verificación (empresa / emprendimiento) ya se conoce el nombre: se rellena
+    var cn = d.getElementById("cn") || d.getElementById("en");
+    if (cn && !cn.value && est.negocio) cn.value = est.negocio;
+  }
+  var raf = 0;
+  function pedir() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; revisar(); }); }
+  var lgp0 = d.getElementById("lgp");
+  new MutationObserver(pedir).observe(lgp0 || d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  window.addEventListener("hashchange", function () { est = { nombre: "", apellido: "", negocio: "", foto: "" }; setTimeout(pedir, 50); });
+  pedir();
 })();
