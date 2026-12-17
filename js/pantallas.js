@@ -1631,8 +1631,8 @@
   var st = d.createElement("style");
   st.textContent =
     ".rf-pc .rf-ph{position:relative}" +
-    "html body .rf-cart{position:absolute;right:12px;bottom:12px;z-index:3;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(17,17,17,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.28);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,background-color .2s ease}" +
-    "html body .rf-cart svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
+    "html body .rf-cart{position:absolute;right:8px;bottom:8px;z-index:3;width:28px;height:28px;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(17,17,17,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.28);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,background-color .2s ease}" +
+    "html body .rf-cart svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
     "html body .rf-cart:active{transform:scale(.9);background:rgba(17,17,17,.75)}" +
     "html body .rf-cart.ok{background:rgba(17,17,17,.8)}" +
     // foto de perfil en el menú de abajo: redonda, y sin el icono de persona detrás
@@ -1776,15 +1776,15 @@
   var d = document, b = null, ultimo = -1;
   var st = d.createElement("style");
   st.textContent =
-    "#bec-fab{position:fixed;right:16px;bottom:24px;z-index:900;width:56px;height:56px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#16191d;color:#fff;" +
+    "#bec-fab{position:fixed;right:16px;bottom:24px;z-index:900;width:48px;height:48px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#16191d;color:#fff;" +
     "box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.14);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transform:translateY(14px) scale(.8);visibility:hidden;" +
     "transition:opacity .3s ease,transform .38s cubic-bezier(.22,1,.36,1),bottom .3s cubic-bezier(.22,1,.36,1),visibility 0s linear .38s}" +
     "#bec-fab.on{opacity:1;transform:none;visibility:visible;transition:opacity .3s ease,transform .38s cubic-bezier(.22,1,.36,1),bottom .3s cubic-bezier(.22,1,.36,1)}" +
     "#bec-fab:active{transform:scale(.93)}#bec-fab.sube{animation:becfab .45s cubic-bezier(.22,1,.36,1)}" +
     "@keyframes becfab{40%{transform:scale(1.14)}100%{transform:none}}" +
-    "#bec-fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
-    "#bec-fab b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#e5484d;color:#fff;border:2px solid #fff;font:800 12px/18px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center}" +
-    "html[data-theme=light] #bec-fab{background:#111;}" +
+    "#bec-fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
+    "#bec-fab b{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e5484d;color:#fff;border:2px solid #fff;font:800 11px/15px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center}" +
+    "html[data-theme=light] body #bec-fab{background:#fff!important;color:#111!important;box-shadow:0 6px 18px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.1)!important}" +
     "#bec-top{display:none}" +
     "@media(min-width:900px){#bec-fab{display:none!important}" +
     "#bec-top{order:98;flex:none;position:relative;width:42px;height:42px;padding:0;border:1px solid rgba(127,127,127,.3);border-radius:50%;background:transparent;color:inherit;cursor:pointer;place-items:center;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease,transform .2s ease}" +
@@ -2232,7 +2232,8 @@
     }
     function pintarFoto() {
       bf.innerHTML = "";
-      var vista = el("div", "vista" + (est.foto ? " ok" : ""), est.foto ? "" : "📷");
+      var vista = el("div", "vista" + (est.foto ? " ok" : ""));
+      if (!est.foto) vista.innerHTML = '<svg viewBox="0 0 24 24" width="62" height="62" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>';
       if (est.foto) { var im = el("img"); im.src = est.foto; im.alt = "Tu foto de perfil"; vista.appendChild(im); }
       var inp = el("input"); inp.type = "file"; inp.accept = "image/*"; inp.id = "bec-foto"; inp.setAttribute("data-bec-ratio", "1");
       var lab = el("label", "btn o2", est.foto ? "Cambiar foto" : "Elegir foto"); lab.htmlFor = "bec-foto"; lab.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:auto;padding:0 22px;cursor:pointer";
