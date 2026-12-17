@@ -190,3 +190,8 @@ html body #sht .rf-act .btn.rf-icono{flex:0 0 52px;width:52px;height:52px;min-he
 html body #sht .rf-act .btn.rf-icono svg{margin:0}
 html body #sht .rf-act .bwa{display:none!important}
 html body #sht .rf-act .btn.rf-wa{background:#25d366!important;color:#06351a!important;-webkit-text-fill-color:#06351a!important;gap:10px;font-weight:700}
+
+/* Botones con bordes redondeados en toda la app */
+html[data-theme][data-theme] body :is(.btn,.hv-go,.chp,.chip,.fvb,.lgx,.eye,.seg3,.seg3 button,.bdr-seg,.bdr-seg button),
+html[data-theme][data-theme] body #lgp .lgf .lgc :is(.btn,.lgx),
+html[data-theme][data-theme] body #sht form .btn{border-radius:999px!important}
