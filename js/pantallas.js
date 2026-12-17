@@ -776,6 +776,12 @@
     b[1].disabled = true;
     aviso(c, "Abriendo…");
     datos.then(function (blob) {
+      return blob.slice(0, 5).text().then(function (ini) {
+        if (ini === "%PDF-") return new Blob([blob], { type: "application/pdf" });
+        if (ini.slice(0, 2) === "PK" && !/\.docx$/i.test(nombre)) nombre += ".docx";
+        return blob;
+      });
+    }).then(function (blob) {
       url = URL.createObjectURL(blob);
       b[1].disabled = false; b[1].onclick = function () { descargar(nombre); };
       var t = blob.type, n = nombre.toLowerCase();
@@ -792,7 +798,42 @@
     }).catch(function () { aviso(c, "No se pudo mostrar el currículum. Revisa tu conexión o descárgalo."); });
   }
 
+  /* El botón "Ver currículum" (viewData) abre el visor, sin descargar */
+  var CAMPOS = /^(data:(?!,)|blob:|https?:\/\/)/i;
+  function buscar(doc) {
+    if (typeof doc === "string") return CAMPOS.test(doc) ? { href: doc, nombre: "curriculum" } : null;
+    if (!doc || typeof doc !== "object") return null;
+    var href = "", nombre = "";
+    Object.keys(doc).forEach(function (k) {
+      var v = doc[k];
+      if (typeof v !== "string") return;
+      if (!href && CAMPOS.test(v)) href = v;
+      else if (!nombre && EXT.test(v)) nombre = v;
+    });
+    return href ? { href: href, nombre: nombre || "curriculum" } : null;
+  }
+  var espera = 0;   // si viewData busca el archivo por su cuenta, se captura lo que intente abrir
+  function enEspera(h) { return !directo && Date.now() < espera && CAMPOS.test(h || ""); }
+  function envolver() {
+    var orig = window.viewData;
+    if (typeof orig !== "function" || orig.becVisor) return;
+    var nuevo = function (doc) {
+      var x = buscar(doc);
+      if (x) return ver(x.href, x.nombre);
+      espera = Date.now() + 8000;
+      return orig.apply(this, arguments);
+    };
+    nuevo.becVisor = true; window.viewData = nuevo;
+  }
+  envolver(); window.addEventListener("load", envolver);
+  var abrirOrig = window.open;
+  window.open = function (h) {
+    if (enEspera(String(h || ""))) { espera = 0; ver(String(h), "curriculum"); return null; }
+    return abrirOrig.apply(window, arguments);
+  };
+
   proto.click = function () {
+    if (enEspera(this.href)) { espera = 0; return ver(this.href, this.getAttribute("download") || "curriculum"); }
     if (esCV(this)) return ver(this.href, this.getAttribute("download") || "curriculum.pdf");
     return clicOrig.apply(this, arguments);
   };
@@ -1590,10 +1631,10 @@
   var st = d.createElement("style");
   st.textContent =
     ".rf-pc .rf-ph{position:relative}" +
-    "html body .rf-cart{position:absolute;right:12px;bottom:12px;z-index:3;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:transparent;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,background-color .2s ease}" +
+    "html body .rf-cart{position:absolute;right:12px;bottom:12px;z-index:3;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(17,17,17,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.28);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,background-color .2s ease}" +
     "html body .rf-cart svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
-    "html body .rf-cart:active{transform:scale(.9);background:rgba(255,255,255,.18)}" +
-    "html body .rf-cart.ok{background:rgba(255,255,255,.22)}" +
+    "html body .rf-cart:active{transform:scale(.9);background:rgba(17,17,17,.75)}" +
+    "html body .rf-cart.ok{background:rgba(17,17,17,.8)}" +
     // foto de perfil en el menú de abajo: redonda, y sin el icono de persona detrás
     "html[data-theme] body #bar#bar #barAcc.rf-conf>svg.i{display:none!important}" +
     "html[data-theme] body #bar#bar #barAcc .fbav{display:grid!important;place-items:center;width:28px!important;height:28px!important;min-width:28px;border-radius:50%!important;overflow:hidden;box-sizing:border-box;border:2px solid transparent;margin:0 auto}" +
