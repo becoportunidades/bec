@@ -1863,6 +1863,7 @@
     return t.replace(/\s*\((obligatorio)\)\s*$/i, " (obligatorio)").trim();
   }
   function aplicar(c) {
+    if (/^(e|p|p2)$/.test(c.id) && c.closest(".lgc")) return;   // login y registro: sus nombres se ponen más abajo
     if (EXCLUIR.test(c.type) || esTipo(c) || c.closest("header,#bar,.bdr,.rf-chips,[role=search],.bec-sinlab")) return;
     var zona = c.closest("#sht,#ov") || (c.form && c.form.querySelector('input[type=password]') ? c.form : null) ||
                (c.type === "password" || c.closest("[class*=auth i],[id*=auth i],[class*=login i],[class*=reg i]") ? d.body : null);
@@ -2116,7 +2117,13 @@
   "use strict";
   var d = document;
   var st = d.createElement("style");
-  st.textContent = ".bec-oculto{display:none!important}" +
+  st.textContent = "html body form label.bec-lab{display:block!important;position:static!important;visibility:visible!important;opacity:1!important;width:auto!important;height:auto!important;clip:auto!important;transform:none!important;margin:12px 2px 6px!important;font-size:14px!important;font-weight:700!important;line-height:1.3!important;text-align:left!important;color:inherit!important}" +
+    "html body form label.bec-lab-vieja{display:none!important}html body form label.bec-lab.bec-oculto{display:none!important}" +
+    // crear cuenta: sin textos de más y con desplazamiento para ver todas las opciones
+    ".lgc:has(form[data-bec-pasos])>h1,.lgc:has(form[data-bec-pasos])>p.sub,.bec-texto-extra{display:none!important}" +
+    "html body #lgp:not([hidden]){max-height:100vh!important;max-height:100dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;justify-content:safe center!important;align-content:safe center!important;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}" +
+    "html body #lgp .lgc{height:auto!important;max-height:none!important;overflow:visible!important;flex-shrink:0!important}" +
+    ".bec-oculto{display:none!important}" +
     ".bec-reg-cab small{display:block;opacity:.65;font-weight:700;font-size:12.5px;margin:2px 0 6px}.bec-reg-cab h2{margin:0 0 4px;font-size:22px;line-height:1.2}.bec-reg-cab p{margin:0 0 12px;opacity:.75;line-height:1.4}" +
     ".bec-reg-nav{display:flex;flex-direction:column;gap:10px;margin-top:18px}.bec-reg-nav .btn{margin:0}" +
     ".bec-foto{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0 4px}" +
@@ -2135,11 +2142,12 @@
   function etiquetar(form) {
     Object.keys(ROT).forEach(function (id) {
       var c = d.getElementById(id); if (!c || c.form !== form) return;
-      var l = d.querySelector('label.fl[for="' + id + '"]');
-      if (!l) {
-        l = el("label", "fl", ROT[id]); l.htmlFor = id;
-        var caja = c.closest(".pw") && c.closest(".pw").parentNode === c.parentNode.parentNode ? c.closest(".pw") : c;
+      if (!form.querySelector('label.bec-lab[for="' + id + '"]')) {
+        var l = el("label", "bec-lab", ROT[id]); l.htmlFor = id;
+        var caja = c.closest(".pw") || c, m = c.parentNode;      // si la casilla tiene botón de "ver", el nombre va encima de todo
+        if (caja === c && m !== form && m.querySelector("button") && m.querySelectorAll("input").length === 1) caja = m;
         caja.parentNode.insertBefore(l, caja);
+        [].forEach.call(form.querySelectorAll('label[for="' + id + '"]:not(.bec-lab)'), function (v) { v.classList.add("bec-lab-vieja"); });
       }
       c.setAttribute("aria-label", ROT[id]); c.setAttribute("placeholder", "");
     });
@@ -2148,7 +2156,7 @@
   /* ---- 2) Registro por pasos ---- */
   var PASOS = ["tipo", "nombre", "foto", "correo", "clave", "fin"];
   var TITULOS = {
-    tipo: ["¿Qué tipo de cuenta quieres crear?", "Elige una opción para continuar."],
+    tipo: ["Tipo de cuenta", ""],
     nombre: null,
     foto: ["Pon tu foto de perfil", "Ayuda a que te reconozcan."],
     correo: ["¿Cuál es tu correo?", "Usa uno que ya tengas o crea uno nuevo."],
@@ -2252,7 +2260,7 @@
       });
       fuera.forEach(function (h) { h.classList.toggle("bec-oculto", k !== "tipo"); });
       var t = TITULOS[k] || [tipo() === "personal" ? "¿Cómo te llamas?" : tipo() === "empresa" ? "¿Cómo se llama tu empresa?" : "¿Cómo se llama tu emprendimiento?", tipo() === "personal" ? "Escribe tu nombre y apellido." : "Este nombre se mostrará en tu perfil."];
-      cab.innerHTML = ""; cab.appendChild(el("small", "", "Paso " + (actual + 1) + " de " + PASOS.length)); cab.appendChild(el("h2", "", t[0])); cab.appendChild(el("p", "", t[1]));
+      cab.innerHTML = ""; cab.appendChild(el("small", "", "Paso " + (actual + 1) + " de " + PASOS.length)); cab.appendChild(el("h2", "", t[0])); if (t[1]) cab.appendChild(el("p", "", t[1]));
       atras.classList.toggle("bec-oculto", actual === 0); sig.classList.toggle("bec-oculto", k === "fin");
       aviso("");
       if (k === "correo" && !form.querySelector(".bec-ayuda")) {
@@ -2314,6 +2322,9 @@
     var lgp = d.getElementById("lgp"); if (!lgp || lgp.hidden) return;
     var f = lgp.querySelector(".lgc form"); if (!f) return;
     etiquetar(f);
+    if (f.hasAttribute("data-bec-pasos") || d.getElementById("n")) [].forEach.call(f.closest(".lgc").querySelectorAll("h1,h2,h3,p,small,span,div"), function (x) {
+      if (!x.children.length && !x.closest(".bec-reg") && /elige tu tipo de cuenta|elige una opci[oó]n para continuar|cambiar de cuenta/i.test(x.textContent)) x.classList.add("bec-texto-extra");
+    });
     if (d.getElementById("n") && d.getElementById("n").form === f && !f.hasAttribute("data-bec-pasos")) { try { montar(f); } catch (e) { console.warn("registro por pasos", e); [].forEach.call(f.querySelectorAll(".bec-oculto,.bec-oculto-fijo"), function (x) { x.classList.remove("bec-oculto", "bec-oculto-fijo"); }); } }
     // en la verificación (empresa / emprendimiento) ya se conoce el nombre: se rellena
     var cn = d.getElementById("cn") || d.getElementById("en");
