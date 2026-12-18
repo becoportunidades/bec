@@ -1656,7 +1656,7 @@
   function precio(a) { var n = parseFloat(String(a.p == null ? "" : a.p).replace(/[^\d.]/g, "")); return isNaN(n) ? 0 : n; }
   function rd(n) { return "RD$ " + n.toLocaleString("es-DO"); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  window.becTieneCarro = function () { return !!existente(ABRIR) || !!d.querySelector('a[href="#/carrito"],[onclick*="Cart("],[onclick*="carrito" i]'); };
+  window.becTieneCarro = function () { return !!existente(ABRIR) || !!d.querySelector('a[href="#/carrito"]'); };
   function cuentaPropia() { var c = leer(); return Object.keys(c).reduce(function (n, k) { return n + c[k]; }, 0); }
   window.becNCarro = function () { return cuentaPropia(); };
 
