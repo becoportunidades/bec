@@ -1640,11 +1640,48 @@
     "html[data-theme] body #bar#bar #barAcc .fbav{display:grid!important;place-items:center;width:28px!important;height:28px!important;min-width:28px;border-radius:50%!important;overflow:hidden;box-sizing:border-box;border:2px solid transparent;margin:0 auto}" +
     "html[data-theme] body #bar#bar #barAcc.on .fbav{border-color:var(--fb-active,var(--ac))}" +
     "html[data-theme] body #bar#bar #barAcc .fbav img,html[data-theme] body #bar#bar #barAcc img.fbav{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%!important;display:block}" +
-    ".bec-car-fila{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.25)}" +
-    ".bec-car-fila img,.bec-car-fila .ph{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover;background:rgba(127,127,127,.25)}" +
-    ".bec-car-fila .t{flex:1;min-width:0}.bec-car-fila .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-    ".bec-car-q{display:flex;align-items:center;gap:8px}.bec-car-q button{width:32px;height:32px;border-radius:50%;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;font:inherit;font-size:18px;cursor:pointer}" +
-    ".bec-car-v{margin:16px 0 4px;font-size:16px}.bec-car-wa{display:block;width:100%;height:46px;margin:8px 0;border-radius:999px;border:0;background:#1f8f4e;color:#fff;font:inherit;font-weight:700;cursor:pointer}";
+    "html body #sht .bec-car{display:flex;flex-direction:column;gap:14px;padding:4px 0 8px;color:var(--rf-ink,#111)}" +
+    "html body #sht .bec-car .bcr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--rf-mu,#6b6f76)}" +
+    "html body #sht .bec-car .bcr-link{border:0;background:none;color:var(--rf-mu,#6b6f76);font:inherit;font-weight:600;font-size:14px;padding:8px;border-radius:10px;cursor:pointer}" +
+    "html body #sht .bec-car .bcr-link:hover{color:var(--rf-red,#e11d48)}" +
+    "html body #sht .bec-car .bcr-g{background:var(--rf-box,#fff);border:1px solid var(--rf-line,#e3e3e6);border-radius:24px;padding:4px 16px 16px}" +
+    "html body #sht .bec-car .bcr-gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 0 4px}" +
+    "html body #sht .bec-car .bcr-gh b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    "html body #sht .bec-car .bcr-gh span{font-size:13px;color:var(--rf-mu,#6b6f76);white-space:nowrap}" +
+    "html body #sht .bec-car .bcr-i{display:grid;grid-template-columns:84px 1fr;gap:14px;padding:14px 0;animation:bcrin .22s ease both}" +
+    "html body #sht .bec-car .bcr-i+.bcr-i{border-top:1px solid var(--rf-line,#e3e3e6)}" +
+    "html body #sht .bec-car .bcr-img{width:84px;height:84px;border-radius:18px;object-fit:cover;background:var(--rf-ph,#e3e8f0);display:block}" +
+    "html body #sht .bec-car .bcr-t{min-width:0;display:flex;flex-direction:column;gap:4px}" +
+    "html body #sht .bec-car .bcr-n{font-size:15px;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}" +
+    "html body #sht .bec-car .bcr-p{font-size:15px;font-weight:700}" +
+    "html body #sht .bec-car .bcr-nota{font-size:12.5px;color:var(--rf-mu,#6b6f76)}" +
+    "html body #sht .bec-car .bcr-r{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}" +
+    "html body #sht .bec-car .bcr-q{display:inline-flex;align-items:center;background:var(--rf-chip2,#e7e9ed);border-radius:999px}" +
+    "html body #sht .bec-car .bcr-q button{width:36px;height:36px;border:0;background:none;border-radius:50%;font:inherit;font-size:18px;font-weight:600;color:inherit;cursor:pointer}" +
+    "html body #sht .bec-car .bcr-q button:disabled{opacity:.3;cursor:default}" +
+    "html body #sht .bec-car .bcr-q output{min-width:24px;text-align:center;font-weight:700;font-size:14px}" +
+    "html body #sht .bec-car .bcr-x{border:0;background:none;color:var(--rf-mu,#6b6f76);font:inherit;font-size:13px;font-weight:600;padding:8px;border-radius:10px;cursor:pointer}" +
+    "html body #sht .bec-car .bcr-x:hover{color:var(--rf-red,#e11d48)}" +
+    "html body #sht .bec-car .bcr-b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:999px;background:var(--rf-btn,#111);color:var(--rf-btnt,#fff);font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:transform .12s ease,opacity .12s ease}" +
+    "html body #sht .bec-car .bcr-b:active{transform:scale(.98)}" +
+    "html body #sht .bec-car .bcr-wa{background:#1f8f4e;color:#fff;margin-top:10px}" +
+    "html body #sht .bec-car .bcr-b svg{width:20px;height:20px;fill:currentColor;flex:none}" +
+    "html body #sht .bec-car .bcr-bar{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:10px;background:var(--rf-bg,#f6f6f7);border-top:1px solid var(--rf-line,#e3e3e6);border-radius:24px 24px 0 0;padding:14px 4px calc(12px + env(safe-area-inset-bottom,0px))}" +
+    "html body #sht .bec-car .bcr-sum{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--rf-mu,#6b6f76)}" +
+    "html body #sht .bec-car .bcr-sum b{font-size:20px;color:var(--rf-ink,#111)}" +
+    "html body #sht .bec-car .bcr-hint{margin:0;text-align:center;font-size:13px;color:var(--rf-mu,#6b6f76);line-height:1.4}" +
+    "html body #sht .bec-car .bcr-vacio{margin:10vh auto 0;max-width:320px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}" +
+    "html body #sht .bec-car .bcr-c{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--rf-box,#fff);border:1px solid var(--rf-line,#e3e3e6)}" +
+    "html body #sht .bec-car .bcr-c svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}" +
+    "html body #sht .bec-car .bcr-vacio h4{margin:4px 0 0;font-size:20px}" +
+    "html body #sht .bec-car .bcr-vacio p{margin:0;font-size:15px;line-height:1.45;color:var(--rf-mu,#6b6f76)}" +
+    "html body #sht .bec-car .bcr-vacio .bcr-b{width:auto;padding:0 28px;margin-top:6px}" +
+    "#bec-car-sn{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:9800;transform:translate(-50%,14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:min(92vw,460px);padding:12px 12px 12px 20px;border-radius:999px;background:#16191d;color:#fff;font:600 14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:opacity .2s ease,transform .2s ease}" +
+    "#bec-car-sn.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}" +
+    "#bec-car-sn button{border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:700;font-size:13px;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}" +
+    "html body #sht .bec-car button:focus-visible,#bec-car-sn button:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}" +
+    "@keyframes bcrin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
+    "@media(prefers-reduced-motion:reduce){html body #sht .bec-car .bcr-i{animation:none}#bec-car-sn,html body #sht .bec-car .bcr-b{transition:none}}";
   d.head.appendChild(st);
 
   function usuario() { try { return me(); } catch (e) { return null; } }
@@ -1720,45 +1757,122 @@
     });
   };
 
-  function html() {
-    var c = leer(), grupos = {}, hay = false;
-    Object.keys(c).forEach(function (id) {
-      var a = pub(id); if (!a) return; hay = true;
-      var vend = a.w || "Vendedor", g = grupos[vend] = grupos[vend] || { tel: a.tel || "", xs: [] };
-      if (!g.tel && a.tel) g.tel = a.tel;
-      g.xs.push({ a: a, n: c[id], id: id });
-    });
-    var out = "<h3>Mi carrito</h3><div class=\"bec-car\">";
-    if (!hay) return out + '<p class="em">Tu carrito está vacío.</p></div>';
-    Object.keys(grupos).forEach(function (v, i) {
-      var g = grupos[v], total = 0;
-      out += '<h4 class="bec-car-v">' + esc(v) + "</h4>";
-      g.xs.forEach(function (x) {
-        var im = ""; try { im = imgOf(x.a) || ""; } catch (e) {}
-        total += precio(x.a) * x.n;
-        out += '<div class="bec-car-fila">' + (im ? '<img alt="" src="' + esc(im) + '">' : '<span class="ph"></span>') +
-          '<div class="t"><b>' + esc(x.a.t) + "</b><small>" + (precio(x.a) ? rd(precio(x.a)) : "") + "</small></div>" +
-          '<div class="bec-car-q"><button type="button" aria-label="Quitar uno" onclick="becCarMas(\'' + esc(x.id) + "',-1)\">−</button><b>" + x.n +
-          '</b><button type="button" aria-label="Añadir uno" onclick="becCarMas(\'' + esc(x.id) + "',1)\">+</button></div></div>";
-      });
-      out += "<p><b>Total: " + rd(total) + '</b></p><button type="button" class="bec-car-wa" onclick="becPedir(' + i + ')">Pedir por WhatsApp</button>';
-    });
-    window.becGruposCarro = Object.keys(grupos).map(function (v) { return { v: v, g: grupos[v] }; });
-    return out + "</div>";
+  var WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z"/></svg>';
+  var BOLSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg>';
+  var snT = 0;
+  function snack(txt, accion, fn) {                 // aviso con botón (por ejemplo "Deshacer")
+    var s = d.getElementById("bec-car-sn");
+    if (!s) { s = d.createElement("div"); s.id = "bec-car-sn"; s.setAttribute("role", "status"); s.setAttribute("aria-live", "polite"); d.body.appendChild(s); }
+    s.innerHTML = "<span></span>" + (accion ? '<button type="button"></button>' : "");
+    s.firstChild.textContent = txt;
+    var b = s.querySelector("button");
+    if (b) { b.textContent = accion; b.onclick = function () { s.classList.remove("on"); clearTimeout(snT); fn(); }; }
+    s.classList.add("on"); clearTimeout(snT);
+    snT = setTimeout(function () { s.classList.remove("on"); }, accion ? 5500 : 3000);
   }
-  function pintar() { var sh = d.getElementById("sht"), z = sh && sh.querySelector(".bec-car"); if (z) z.outerHTML = html().replace(/^<h3>.*?<\/h3>/, ""); }
+  function refrescar() { try { if (window.becPintarCarro) window.becPintarCarro(); } catch (e) {} }
+
+  function datos() {
+    var c = leer(), grupos = {}, orden = [], fuera = [], n = 0, total = 0;
+    Object.keys(c).forEach(function (id) {
+      var q = c[id]; if (!(q > 0)) return;
+      var a = pub(id);
+      if (!a) { fuera.push({ id: id, n: q }); return; }
+      var vend = a.w || "Vendedor", g = grupos[vend];
+      if (!g) { g = grupos[vend] = { v: vend, tel: a.tel || "", xs: [], total: 0, n: 0 }; orden.push(vend); }
+      if (!g.tel && a.tel) g.tel = a.tel;
+      g.xs.push({ a: a, n: q, id: id }); g.n += q; g.total += precio(a) * q;
+      n += q; total += precio(a) * q;
+    });
+    orden.sort(function (x, y) { return x.localeCompare(y, "es"); });   // el orden de los vendedores no cambia al quitar o deshacer
+    return { gs: orden.map(function (v) { return grupos[v]; }), fuera: fuera, total: total, n: n };
+  }
+  function fila(x) {
+    var a = x.a, im = "", p = precio(a);
+    try { im = imgOf(a) || ""; } catch (e) {}
+    return '<div class="bcr-i" data-id="' + esc(x.id) + '">' +
+      (im ? '<img class="bcr-img" alt="" src="' + esc(im) + '">' : '<span class="bcr-img"></span>') +
+      '<div class="bcr-t"><b class="bcr-n">' + esc(a.t) + "</b>" +
+      '<span class="bcr-p">' + (p ? rd(p) : "Precio a convenir") + "</span>" +
+      '<div class="bcr-r"><div class="bcr-q" role="group" aria-label="Cantidad">' +
+      '<button type="button" data-bcar="menos" aria-label="Quitar una unidad">−</button><output aria-live="polite">' + x.n + "</output>" +
+      '<button type="button" data-bcar="mas" aria-label="Añadir una unidad"' + (x.n >= 99 ? " disabled" : "") + ">+</button></div>" +
+      '<button type="button" class="bcr-x" data-bcar="quitar">Quitar</button></div></div></div>';
+  }
+  function filaFuera(x) {
+    return '<div class="bcr-i" data-id="' + esc(x.id) + '"><span class="bcr-img"></span><div class="bcr-t">' +
+      '<b class="bcr-n">Publicación no disponible</b><span class="bcr-nota">El vendedor la quitó. No se incluye en el pedido.</span>' +
+      '<div class="bcr-r"><span></span><button type="button" class="bcr-x" data-bcar="quitar">Quitar</button></div></div></div>';
+  }
+  function cuerpo(r) {
+    var o = '<div class="bec-car">';
+    if (!r.gs.length && !r.fuera.length) {
+      window.becGruposCarro = [];
+      return o + '<div class="bcr-vacio"><div class="bcr-c">' + BOLSA + "</div><h4>Tu carrito está vacío</h4>" +
+        "<p>Cuando añadas productos de la tienda, aparecerán aquí para que hagas tu pedido.</p>" +
+        '<button type="button" class="bcr-b" data-bcar="cerrar">Ver la tienda</button></div></div>';
+    }
+    o += '<div class="bcr-top"><span>' + (r.n === 1 ? "1 producto" : r.n + " productos") + '</span><button type="button" class="bcr-link" data-bcar="vaciar">Vaciar carrito</button></div>';
+    r.gs.forEach(function (g, i) {
+      o += '<section class="bcr-g"><div class="bcr-gh"><b>' + esc(g.v) + "</b><span>" + (g.total ? rd(g.total) : "A convenir") + "</span></div>" +
+        g.xs.map(fila).join("") +
+        (r.gs.length > 1 ? '<button type="button" class="bcr-b bcr-wa" data-bcar="pedir" data-g="' + i + '">' + WA + "Pedir a " + esc(g.v) + "</button>" : "") +
+        "</section>";
+    });
+    if (r.fuera.length) o += '<section class="bcr-g"><div class="bcr-gh"><b>No disponibles</b></div>' + r.fuera.map(filaFuera).join("") + "</section>";
+    window.becGruposCarro = r.gs.map(function (g) { return { v: g.v, g: g }; });
+    o += '<div class="bcr-bar"><div class="bcr-sum"><span>Total</span><b>' + (r.total ? rd(r.total) : "A convenir") + "</b></div>" +
+      (r.gs.length === 1
+        ? '<button type="button" class="bcr-b bcr-wa" style="margin-top:0" data-bcar="pedir" data-g="0">' + WA + "Pedir por WhatsApp</button>"
+        : (r.gs.length > 1 ? '<p class="bcr-hint">Tienes productos de ' + r.gs.length + " vendedores. Haz un pedido a cada uno.</p>" : "")) +
+      '<p class="bcr-hint">El pago y la entrega se acuerdan directamente con el vendedor.</p></div></div>';
+    return o;
+  }
+  function html() { return "<h3>Mi carrito</h3>" + cuerpo(datos()); }
+  function pintar() { var sh = d.getElementById("sht"), z = sh && sh.querySelector(".bec-car"); if (z) z.outerHTML = cuerpo(datos()); }
+
+  function quitar(id) {
+    var c = leer(), q = c[id]; if (!q) return;
+    delete c[id]; guardar(c); pintar(); refrescar();
+    var a = pub(id);
+    snack("Quitaste «" + (a && a.t ? a.t : "el producto") + "»", "Deshacer", function () { var k = leer(); k[id] = q; guardar(k); pintar(); refrescar(); });
+  }
+  function vaciar() {
+    var c = leer(); if (!Object.keys(c).length) return;
+    guardar({}); pintar(); refrescar();
+    snack("Carrito vaciado", "Deshacer", function () { guardar(c); pintar(); refrescar(); });
+  }
+  window.becRefrescarCarro = function () { pintar(); refrescar(); };   // lo usa carrito-sync.js cuando llegan cambios del servidor
   window.becCarMas = function (id, n) {
-    var c = leer(); c[id] = (c[id] || 0) + n; if (c[id] <= 0) delete c[id]; guardar(c); pintar();
+    var c = leer(), q = (c[id] || 0) + n;
+    if (q <= 0) return quitar(id);
+    c[id] = Math.min(q, 99); guardar(c); pintar(); refrescar();
   };
   window.becPedir = function (i) {
     var x = (window.becGruposCarro || [])[i]; if (!x) return;
     var tel = String(x.g.tel || "").replace(/\D/g, "");
     if (tel.length < 10) return aviso("Este vendedor no tiene WhatsApp registrado.");
     if (tel.length === 10) tel = "1" + tel;
-    var total = 0, lineas = x.g.xs.map(function (y) { total += precio(y.a) * y.n; return "• " + y.n + " x " + y.a.t + (precio(y.a) ? " (" + rd(precio(y.a)) + ")" : ""); });
-    var msg = "Hola, quiero pedir desde BEC:\n" + lineas.join("\n") + (total ? "\nTotal: " + rd(total) : "");
-    window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    var u = usuario() || {}, nom = u.nombre || u.name || "";
+    var total = 0, lineas = x.g.xs.map(function (y) { total += precio(y.a) * y.n; return "• " + y.n + " × " + y.a.t + (precio(y.a) ? " — " + rd(precio(y.a) * y.n) : ""); });
+    var msg = "Hola, quiero hacer este pedido que vi en BEC:\n\n" + lineas.join("\n") + (total ? "\n\nTotal: " + rd(total) : "") + (nom ? "\n\nMi nombre: " + nom : "");
+    var url = "https://wa.me/" + tel + "?text=" + encodeURIComponent(msg);
+    if (!window.open(url, "_blank", "noopener")) location.href = url;
+    var ids = x.g.xs.map(function (y) { return y.id; });
+    snack("Pedido abierto en WhatsApp", "Quitar del carrito", function () {
+      var k = leer(); ids.forEach(function (id) { delete k[id]; }); guardar(k); pintar(); refrescar();
+    });
   };
+  d.addEventListener("click", function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest("[data-bcar]") : null; if (!t) return;
+    var acc = t.getAttribute("data-bcar"), f = t.closest(".bcr-i"), id = f && f.getAttribute("data-id");
+    if (acc === "mas") window.becCarMas(id, 1);
+    else if (acc === "menos") window.becCarMas(id, -1);
+    else if (acc === "quitar") quitar(id);
+    else if (acc === "pedir") window.becPedir(parseInt(t.getAttribute("data-g"), 10));
+    else if (acc === "vaciar") vaciar();
+    else if (acc === "cerrar") { if (typeof cl === "function") cl(); }
+  });
   window.becVerCarrito = function () {
     if (!usuario()) return pedirCuenta();
     var suyo = existente(ABRIR);
