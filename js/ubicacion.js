@@ -107,17 +107,24 @@
   function texto() { var a = actual(); return a ? a.m + ", " + a.p : ""; }
   function poner(el, html) { if (el.getAttribute("data-h") !== html) { el.innerHTML = html; el.setAttribute("data-h", html); } }
 
+  /* Encabezado propio: otros estilos de la app no lo tocan, así no se corre a un lado */
   function pintarInicio() {
-    /* se busca el título por su texto, para no caer en otra sección (por ejemplo, "Recientes") */
-    var h = [].filter.call(d.querySelectorAll("#hom h1,#hom h2,#hom h3,#hom h4"), function (x) { return /^\s*destacados\s*$/i.test(x.textContent); })[0];
-    if (!h) return;
-    h.classList.add("bec-dest-t");
-    if (h.parentNode.id !== "hom") h.parentNode.classList.add("bec-dest");
-    var e = d.getElementById("bec-ubi"), t = texto();
-    if (!t) { if (e) e.remove(); return; }
-    if (!e) { e = d.createElement("p"); e.id = "bec-ubi"; e.className = "bec-ubi"; }
-    if (h.nextSibling !== e) h.parentNode.insertBefore(e, h.nextSibling);
-    poner(e, PIN + "<span>" + E(t) + "</span>");
+    var hom = d.getElementById("hom"); if (!hom) return;
+    var cab = d.getElementById("bec-cab");
+    if (!cab) {
+      cab = d.createElement("div"); cab.id = "bec-cab";
+      cab.innerHTML = '<div class="bec-tit" role="heading" aria-level="2">Destacados</div><div class="bec-ubi" id="bec-ubi"></div>';
+    }
+    /* se oculta el título original y el encabezado ocupa su lugar */
+    var viejo = [].filter.call(hom.querySelectorAll("h1,h2,h3,h4"), function (x) { return /^\s*destacados\s*$/i.test(x.textContent); })[0];
+    if (viejo) {
+      var caja = viejo.parentNode !== hom && viejo.parentNode.children.length === 1 ? viejo.parentNode : viejo;
+      if (cab.nextSibling !== caja) caja.parentNode.insertBefore(cab, caja);
+      caja.style.setProperty("display", "none", "important");
+    } else if (!cab.parentNode) hom.insertBefore(cab, hom.firstChild);
+    var u = d.getElementById("bec-ubi"), t = texto();
+    u.style.display = t ? "" : "none";
+    if (t) poner(u, PIN + "<span>" + E(t) + "</span>");
   }
 
   /* ---- Mi cuenta: opción para cambiar provincia y municipio ---- */
@@ -136,14 +143,67 @@
     poner(b, PIN + "<span>Provincia y municipio<small>" + E(texto() || "Sin elegir") + "</small></span><b>Cambiar</b>");
   }
 
-  function pintar() { pintarInicio(); pintarCuenta(); }
+  /* ---- solo se muestra lo publicado en la ubicación elegida ---- */
+  function nz(x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim(); }
+  function deAqui(lugar) {
+    var a = actual(); if (!a) return true;                       /* sin ubicación elegida se muestra todo */
+    var l = nz(lugar), m = nz(a.m), p = nz(a.p);
+    var par = PROVS.some(function (pr) { return DATA[pr].some(function (mu) { return l === nz(mu + ", " + pr); }); });
+    if (par) return l === m + ", " + p;
+    if (PROVS.some(function (pr) { return l === nz(pr); })) return l === p;   /* publicaciones antiguas: solo provincia */
+    return (" " + l.replace(/[.,;()-]/g, " ") + " ").indexOf(" " + m + " ") >= 0;   /* lugar escrito a mano */
+  }
+  window.becEsDeAqui = function (x) { return deAqui(x && x.l); };
+  window.becPersonaAqui = function (u) {
+    if (!u) return false;
+    if (valida(u.provincia, u.municipio)) return deAqui(u.municipio + ", " + u.provincia);
+    return deAqui((u.perfil || {}).ciudad);
+  };
+
+  var TABS = /^#\/(empleos|servicios|tienda)$/, visto = null;
+  function redibujar() {
+    try { if (TABS.test(location.hash) && typeof drawV === "function") drawV(); else if (typeof drawL === "function" && location.hash === "#/buscar") drawL(); } catch (e) { console.warn("BEC ubicación", e); }
+    try { if (typeof drawHome === "function") drawHome(); } catch (e) {}
+  }
+  function filtrar() {
+    var enTab = TABS.test(location.hash);
+    d.documentElement.classList.toggle("bec-solo-ubi", enTab);
+    if (enTab) { try { vf.c = vf.l = vf.o = vf.r = ""; vf.v = false; } catch (e) {} }
+    var clave = texto();
+    if (clave !== visto) { visto = clave; redibujar(); }          /* cambió la ubicación */
+    /* por si otra parte de la app dibuja tarjetas por su cuenta */
+    if (/^#\/?(inicio)?$|^$|^#\/(empleos|servicios|tienda|buscar)$/.test(location.hash)) {
+      [].forEach.call(d.querySelectorAll('#hom [onclick^="det("],#vw [onclick^="det("]'), function (c) {
+        var id = (/det\('([^']+)'/.exec(c.getAttribute("onclick")) || [])[1], x = null;
+        try { x = jobBy(id); } catch (e) {}
+        if (x && !deAqui(x.l)) c.style.setProperty("display", "none", "important");
+      });
+    }
+  }
+
+  /* al publicar, la localidad se elige por municipio y sale puesta la de la persona */
+  function selectorPublicar() {
+    var s = d.getElementById("pl"); if (!s || s.getAttribute("data-mun")) return;
+    var a = actual();
+    s.setAttribute("data-mun", "1");
+    s.innerHTML = PROVS.map(function (p) {
+      return '<optgroup label="' + E(p) + '">' + DATA[p].map(function (m) {
+        return '<option value="' + E(m + ", " + p) + '"' + (a && a.p === p && a.m === m ? " selected" : "") + ">" + E(m + ", " + p) + "</option>";
+      }).join("") + "</optgroup>";
+    }).join("");
+  }
+  var hoja = d.getElementById("sht");
+  if (hoja) new MutationObserver(selectorPublicar).observe(hoja, { childList: true, subtree: true });
+
+  function pintar() { pintarInicio(); pintarCuenta(); filtrar(); }
 
   var st = d.createElement("style");
   st.textContent =
-    "html body main#hom#hom .bec-dest{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;text-align:center!important}" +
-    "html body main#hom#hom .bec-dest-t{display:block!important;width:100%!important;margin:0!important;padding-left:0!important;padding-right:0!important;text-align:center!important;position:static!important;transform:none!important}" +
-    "html body main#hom#hom .bec-dest-t:before,html body main#hom#hom .bec-dest-t:after{display:none!important}" +
-    ".bec-ubi{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin:0 0 6px;font-size:13.5px;font-weight:600;opacity:.7}" +
+    "#hf:empty:after{content:'Aún no hay publicaciones en tu ubicación.';grid-column:1/-1;display:block;width:100%;text-align:center;opacity:.65;padding:30px 12px}" +
+    "#bec-cab{display:block;width:100%;grid-column:1/-1;text-align:center;margin:14px 0 16px}" +
+    ".bec-tit{font-size:22px;font-weight:800;text-align:center}" +
+    "html.bec-solo-ubi #vw .chips,html.bec-solo-ubi #vw .rf-chips,html.bec-solo-ubi #vw .fr,html.bec-solo-ubi #bec-filtro-talla{display:none!important}" +
+    ".bec-ubi{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin:4px 0 0;font-size:13.5px;font-weight:600;opacity:.7}" +
     ".bec-ubi svg,.bec-ubi-cta svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
     ".bec-ubi-cta{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:10px 0;padding:12px 16px;border:1px solid rgba(127,127,127,.3);border-radius:16px;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}" +
     ".bec-ubi-cta span{flex:1;min-width:0}.bec-ubi-cta small{display:block;font-size:13px;font-weight:500;opacity:.65}.bec-ubi-cta b{font-size:13px}" +

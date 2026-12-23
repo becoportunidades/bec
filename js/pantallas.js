@@ -695,15 +695,21 @@
   setTimeout(pintar, 0);
 })();
 
-/* ===== Menú de abajo: la pestaña activa conserva la forma de su icono ===== */
+/* ===== Menú de abajo: la pestaña activa muestra su icono pintado ===== */
 (function () {
   "use strict";
   var s = document.createElement("style");
   s.textContent =
+    "html body #bar#bar a svg.i{fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round;overflow:visible;background:none!important}" +
     "html body #bar#bar a svg.i use.o{display:inline!important;opacity:1!important;visibility:visible!important}" +
     "html body #bar#bar a svg.i use.f{display:none!important}" +
-    "html body #bar#bar a svg.i{fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round;overflow:visible}" +
-    "html body #bar#bar a.on svg.i{stroke-width:2.3!important;background:rgba(127,127,127,.18);border-radius:999px;box-sizing:content-box;padding:3px 13px;margin-top:-3px;margin-bottom:-3px}";
+    /* pestaña activa: solo el icono pintado, sin óvalo ni rayas */
+    "html body #bar#bar a.on svg.i{fill:currentColor!important}" +
+    "html body #bar#bar a.on svg.i use.o{display:none!important}" +
+    "html body #bar#bar a.on svg.i use.f{display:inline!important;opacity:1!important;visibility:visible!important}" +
+    "html body #bar#bar a,html body #bar#bar a.on{background:none!important;box-shadow:none!important}" +
+    "html body #bar#bar a.on:before,html body #bar#bar a.on:after{display:none!important}" +
+    "html body #bar#bar a.on span{font-weight:800!important}";
   document.head.appendChild(s);
 })();
 
