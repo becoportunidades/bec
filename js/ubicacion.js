@@ -44,7 +44,11 @@
   var PROVS = Object.keys(DATA).sort(function (a, b) { return a.localeCompare(b, "es"); });
 
   function E(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function yo() { try { return me(); } catch (e) { return null; } }
+  function yo() {
+    try { return me(); } catch (e) {}
+    /* la app aún está cargando: se lee la cuenta guardada */
+    try { return JSON.parse(localStorage.getItem("bec_u") || "{}")[localStorage.getItem("bec_s")] || null; } catch (e) { return null; }
+  }
   function valida(p, m) { return !!(p && DATA[p] && m && DATA[p].indexOf(m) >= 0); }
 
   /* ---- guardar y leer ---- */
@@ -197,8 +201,23 @@
 
   function pintar() { pintarInicio(); pintarCuenta(); filtrar(); }
 
+  /* tarjetas nuevas: se filtran antes de que lleguen a verse */
+  ["hom", "vw"].forEach(function (id) {
+    var n = d.getElementById(id);
+    if (n) new MutationObserver(filtrar).observe(n, { childList: true, subtree: true });
+  });
+
+  /* al cambiar de pestaña, el pie de página espera a que la pantalla esté lista (así no parpadea) */
+  var espera = 0;
+  window.addEventListener("hashchange", function () {
+    d.documentElement.classList.add("bec-cambiando");
+    clearTimeout(espera);
+    espera = setTimeout(function () { d.documentElement.classList.remove("bec-cambiando"); }, 500);
+  });
+
   var st = d.createElement("style");
   st.textContent =
+    "html.bec-cambiando body footer{visibility:hidden!important}" +
     "#hf:empty:after{content:'Aún no hay publicaciones en tu ubicación.';grid-column:1/-1;display:block;width:100%;text-align:center;opacity:.65;padding:30px 12px}" +
     "#bec-cab{display:block;width:100%;grid-column:1/-1;text-align:center;margin:14px 0 16px}" +
     ".bec-tit{font-size:22px;font-weight:800;text-align:center}" +
