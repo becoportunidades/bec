@@ -1,5 +1,6 @@
 /* ===== Ubicación: provincia y municipio =====
-   - Muestra la ubicación de la persona debajo de "Destacados" en el inicio (se puede cambiar tocándola).
+   - Muestra la ubicación de la persona junto a "Destacados" en el inicio (solo se muestra).
+   - Se cambia desde Mi cuenta o desde el menú lateral.
    - En "Crear cuenta" obliga a elegir provincia y municipio (el registro lo valida app.js).
    - Se guarda en la cuenta (provincia, municipio) y en el dispositivo (bec_ubi) para quien aún no tiene cuenta. */
 (function () {
@@ -101,33 +102,55 @@
     try { soon2("Ubicación: " + m + ", " + p); } catch (e) {}
   };
 
-  /* ---- etiqueta en el inicio, debajo de "Destacados" ---- */
+  /* ---- inicio: "Destacados" centrado y la ubicación junto a la palabra (solo informativa) ---- */
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
-  var FLE = '<svg class="bu-f" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
-  function pintar() {
-    var h2 = d.querySelector("#hom .sec h2"); if (!h2) return;
-    var sec = h2.parentNode, b = sec.querySelector(".bec-ubi"), a = actual();
-    var txt = a ? E(a.m) + ", " + E(a.p) : "Elige tu ubicación";
-    if (!b) {
-      b = d.createElement("button"); b.type = "button"; b.className = "bec-ubi";
-      b.setAttribute("aria-label", "Cambiar ubicación"); b.onclick = function () { window.becElegirUbicacion(); };
-      sec.appendChild(b);
-    }
-    var html = PIN + "<span>" + txt + "</span>" + FLE;
-    if (b.getAttribute("data-h") !== html) { b.innerHTML = html; b.setAttribute("data-h", html); }
+  function texto() { var a = actual(); return a ? a.m + ", " + a.p : ""; }
+  function poner(el, html) { if (el.getAttribute("data-h") !== html) { el.innerHTML = html; el.setAttribute("data-h", html); } }
+
+  function pintarInicio() {
+    /* se busca el título por su texto, para no caer en otra sección (por ejemplo, "Recientes") */
+    var h = [].filter.call(d.querySelectorAll("#hom h1,#hom h2,#hom h3,#hom h4"), function (x) { return /^\s*destacados\s*$/i.test(x.textContent); })[0];
+    if (!h) return;
+    h.classList.add("bec-dest-t");
+    if (h.parentNode.id !== "hom") h.parentNode.classList.add("bec-dest");
+    var e = d.getElementById("bec-ubi"), t = texto();
+    if (!t) { if (e) e.remove(); return; }
+    if (!e) { e = d.createElement("p"); e.id = "bec-ubi"; e.className = "bec-ubi"; }
+    if (h.nextSibling !== e) h.parentNode.insertBefore(e, h.nextSibling);
+    poner(e, PIN + "<span>" + E(t) + "</span>");
   }
+
+  /* ---- Mi cuenta: opción para cambiar provincia y municipio ---- */
+  function pintarCuenta() {
+    var b = d.getElementById("bec-ubi-cta");
+    var caja = [d.getElementById("vw"), d.getElementById("mv")].filter(function (x) { return x && !x.hidden && x.children.length; })[0];
+    if (!/^#\/cuenta/.test(location.hash) || !yo() || !caja) { if (b) b.remove(); return; }
+    if (!b || !caja.contains(b)) {
+      if (b) b.remove();
+      b = d.createElement("button"); b.type = "button"; b.id = "bec-ubi-cta"; b.className = "bec-ubi-cta";
+      b.onclick = function () { window.becElegirUbicacion(); };
+      /* antes de las opciones de seguridad o de salida; si no aparecen, al final */
+      var ref = [].filter.call(caja.querySelectorAll("button,a"), function (x) { return /cambiar contraseña|cerrar sesión|eliminar (mi )?cuenta/i.test(x.textContent); })[0];
+      if (ref) ref.parentNode.insertBefore(b, ref); else caja.appendChild(b);
+    }
+    poner(b, PIN + "<span>Provincia y municipio<small>" + E(texto() || "Sin elegir") + "</small></span><b>Cambiar</b>");
+  }
+
+  function pintar() { pintarInicio(); pintarCuenta(); }
+
   var st = d.createElement("style");
   st.textContent =
-    "html body #hom .sec{flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;margin:14px 0 16px}" +
-    "html body #hom .sec h2{justify-content:center;width:100%;text-align:center}" +
-    "html body #hom .sec h2:before{display:none}" +
-    ".bec-ubi{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:8px 14px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card,rgba(127,127,127,.08));color:var(--ink,inherit);font:600 13.5px/1.2 inherit;font-family:inherit;cursor:pointer}" +
-    ".bec-ubi svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
-    ".bec-ubi span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-    ".bec-ubi .bu-f{width:14px;height:14px;opacity:.6}" +
-    ".bec-ubi:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}";
+    "html body main#hom#hom .bec-dest{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;text-align:center!important}" +
+    "html body main#hom#hom .bec-dest-t{display:block!important;width:100%!important;margin:0!important;padding-left:0!important;padding-right:0!important;text-align:center!important;position:static!important;transform:none!important}" +
+    "html body main#hom#hom .bec-dest-t:before,html body main#hom#hom .bec-dest-t:after{display:none!important}" +
+    ".bec-ubi{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin:0 0 6px;font-size:13.5px;font-weight:600;opacity:.7}" +
+    ".bec-ubi svg,.bec-ubi-cta svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    ".bec-ubi-cta{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:10px 0;padding:12px 16px;border:1px solid rgba(127,127,127,.3);border-radius:16px;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}" +
+    ".bec-ubi-cta span{flex:1;min-width:0}.bec-ubi-cta small{display:block;font-size:13px;font-weight:500;opacity:.65}.bec-ubi-cta b{font-size:13px}" +
+    ".bec-ubi-cta:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}";
   d.head.appendChild(st);
   setInterval(pintar, 1000);
   window.addEventListener("storage", pintar);
+  window.addEventListener("hashchange", function () { setTimeout(pintar, 50); });
   if (d.readyState !== "loading") pintar(); else d.addEventListener("DOMContentLoaded", pintar);
 })();
