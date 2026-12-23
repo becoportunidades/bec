@@ -1665,6 +1665,10 @@
     "html body #sht .bec-car .bcr-b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:999px;background:var(--rf-btn,#111);color:var(--rf-btnt,#fff);font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:transform .12s ease,opacity .12s ease}" +
     "html body #sht .bec-car .bcr-b:active{transform:scale(.98)}" +
     "html body #sht .bec-car .bcr-wa{background:#1f8f4e;color:#fff;margin-top:10px}" +
+    "html body #sht .bec-car .bcr-ord{margin-top:10px}" +
+    "html body #sht .bcr-res{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}" +
+    "html body #sht .bcr-res li{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}" +
+    "html body #sht .bcr-res li span{min-width:0}" +
     "html body #sht .bec-car .bcr-b svg{width:20px;height:20px;fill:currentColor;flex:none}" +
     "html body #sht .bec-car .bcr-bar{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:10px;background:var(--rf-bg,#f6f6f7);border-top:1px solid var(--rf-line,#e3e3e6);border-radius:24px 24px 0 0;padding:14px 4px calc(12px + env(safe-area-inset-bottom,0px))}" +
     "html body #sht .bec-car .bcr-sum{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--rf-mu,#6b6f76)}" +
@@ -1816,14 +1820,14 @@
     r.gs.forEach(function (g, i) {
       o += '<section class="bcr-g"><div class="bcr-gh"><b>' + esc(g.v) + "</b><span>" + (g.total ? rd(g.total) : "A convenir") + "</span></div>" +
         g.xs.map(fila).join("") +
-        (r.gs.length > 1 ? '<button type="button" class="bcr-b bcr-wa" data-bcar="pedir" data-g="' + i + '">' + WA + "Pedir a " + esc(g.v) + "</button>" : "") +
+        (r.gs.length > 1 ? '<button type="button" class="bcr-b bcr-ord" data-bcar="orden" data-g="' + i + '">Hacer pedido a ' + esc(g.v) + '</button><button type="button" class="bcr-b bcr-wa" data-bcar="pedir" data-g="' + i + '">' + WA + "Pedir por WhatsApp</button>" : "") +
         "</section>";
     });
     if (r.fuera.length) o += '<section class="bcr-g"><div class="bcr-gh"><b>No disponibles</b></div>' + r.fuera.map(filaFuera).join("") + "</section>";
     window.becGruposCarro = r.gs.map(function (g) { return { v: g.v, g: g }; });
     o += '<div class="bcr-bar"><div class="bcr-sum"><span>Total</span><b>' + (r.total ? rd(r.total) : "A convenir") + "</b></div>" +
       (r.gs.length === 1
-        ? '<button type="button" class="bcr-b bcr-wa" style="margin-top:0" data-bcar="pedir" data-g="0">' + WA + "Pedir por WhatsApp</button>"
+        ? '<button type="button" class="bcr-b" data-bcar="orden" data-g="0">Hacer pedido</button><button type="button" class="bcr-b bcr-wa" style="margin-top:0" data-bcar="pedir" data-g="0">' + WA + "Pedir por WhatsApp</button>"
         : (r.gs.length > 1 ? '<p class="bcr-hint">Tienes productos de ' + r.gs.length + " vendedores. Haz un pedido a cada uno.</p>" : "")) +
       '<p class="bcr-hint">El pago y la entrega se acuerdan directamente con el vendedor.</p></div></div>';
     return o;
@@ -1870,9 +1874,58 @@
     else if (acc === "menos") window.becCarMas(id, -1);
     else if (acc === "quitar") quitar(id);
     else if (acc === "pedir") window.becPedir(parseInt(t.getAttribute("data-g"), 10));
+    else if (acc === "orden") window.becPedidoCarrito(parseInt(t.getAttribute("data-g"), 10));
     else if (acc === "vaciar") vaciar();
     else if (acc === "cerrar") { if (typeof cl === "function") cl(); }
   });
+  function val(id) { var e = d.getElementById(id); return e ? e.value : ""; }
+  function pedibles(x, u) {                      // productos de este vendedor que sí se pueden pedir
+    return x.g.xs.filter(function (y) { return !(y.a.own && u && y.a.own == u.email) && !((u.pe || {})[y.id]); });
+  }
+  window.becPedidoCarrito = function (i) {
+    var x = (window.becGruposCarro || [])[i]; if (!x) return;
+    var u = okRole(1); if (!u) return;
+    var xs = pedibles(x, u), omitidos = x.g.xs.length - xs.length;
+    if (!xs.length) return aviso("No hay productos para pedir: ya los pediste o son tuyos.");
+    var total = 0, lista = xs.map(function (y) {
+      total += precio(y.a) * y.n;
+      return '<li><span>' + y.n + " × " + esc(y.a.t) + "</span><b>" + (precio(y.a) ? rd(precio(y.a) * y.n) : "A convenir") + "</b></li>";
+    }).join("");
+    window.open_('<h3>Hacer pedido</h3><p class="sub">' + esc(x.v) + "</p>" +
+      '<ul class="bcr-res">' + lista + "</ul>" +
+      '<p class="note">Total estimado: <b>' + (total ? rd(total) : "A convenir") + "</b> (sin envío)" +
+      (omitidos ? "<br>" + omitidos + " producto(s) no se incluyen porque ya los pediste." : "") + "</p>" +
+      '<form onsubmit="event.preventDefault();becEnviarPedidoCarrito(' + i + ')">' +
+      '<label class="fl" for="be">Entrega</label><select class="in" id="be" onchange="document.getElementById(\'ad\').style.display=this.value==\'Envío a domicilio\'?\'\':\'none\'"><option>Envío a domicilio</option><option>Retiro con el vendedor</option></select>' +
+      domF(dom0(u)) +
+      '<label class="fl" for="bd">Notas para el vendedor</label><textarea class="in" id="bd" maxlength="300" placeholder="Opcional: color, talla, hora preferida…"></textarea>' +
+      payF() + '<p class="er" id="er" role="alert"></p><button class="btn" type="submit">Enviar pedido</button>' +
+      '<button class="btn o" type="button" onclick="becVerCarrito()">Volver al carrito</button></form>');
+  };
+  window.becEnviarPedidoCarrito = function (i) {
+    var x = (window.becGruposCarro || [])[i]; if (!x) return;
+    var u = me(); if (!u) return;
+    var xs = pedibles(x, u); if (!xs.length) return err("No hay productos para pedir.");
+    var ent = val("be"), dom = readDom(ent == "Envío a domicilio"); if (!dom) return;
+    var largo = xs.filter(function (y) { return y.n > 20; })[0];
+    if (largo) return err("La cantidad máxima por pedido es 20. Baja la cantidad de «" + largo.a.t + "» en el carrito.");
+    var guardarDom = !!(d.getElementById("bg") && d.getElementById("bg").checked), nota = val("bd").trim(), pago = val("by"), recs = [];
+    mod(function (z) {
+      if (guardarDom) z.dom = dom;
+      z.pe = z.pe || {}; z.acts = z.acts || {};
+      xs.forEach(function (y) {
+        var p = precio(y.a), rec = { t: y.a.t, w: y.a.w, q: y.n, ent: ent, dom: dom, nota: nota, pago: pago,
+          total: p ? "RD$ " + (p * y.n).toLocaleString("en-US") : "", estado: "Pendiente", creado: new Date().toISOString().slice(0, 10) };
+        z.pe[y.id] = rec; z.acts[y.id] = 1; recs.push([y.id, rec]);
+      });
+    });
+    var c = leer(); xs.forEach(function (y) { delete c[y.id]; }); guardar(c);
+    var yo = me();
+    recs.forEach(function (r) { try { window.BECX && window.BECX.request("pe", r[0], yo, r[1]); } catch (e) { console.warn("BEC pedido", e); } });
+    cl(); refrescar();
+    soon2(recs.length > 1 ? "Pedidos enviados. El vendedor los verá en sus notificaciones." : "Pedido enviado. El vendedor lo verá en sus notificaciones.");
+    try { drawL(); } catch (e) {}
+  };
   window.becVerCarrito = function () {
     if (!usuario()) return pedirCuenta();
     var suyo = existente(ABRIR);

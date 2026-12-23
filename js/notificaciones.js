@@ -49,7 +49,7 @@
       .sort(function (a, b) { return (b.m.ts || 0) - (a.m.ts || 0); });
     var filas = lista.map(function (x) {
       var c = x.c, quien = c.a == u.email ? c.bn : c.an;
-      return '<button type="button" class="nti" data-c="' + esc(c.id) + '" onclick="abrirNotif(this.dataset.c)">' +
+      return '<button type="button" class="nti" data-c="' + esc(c.id) + '" data-r="' + esc(x.m.card && x.m.card.t == "pe" ? x.m.card.rid : "") + '" onclick="abrirNotif(this.dataset.c,this.dataset.r)">' +
         (nuevos(c, u, v) ? '<i aria-label="Nueva"></i>' : "") +
         "<div><b>" + esc(quien || "BEC") + " · " + esc(c.t || "") + "</b><small>" + esc(String(x.m.x || "Nueva solicitud").split("\n")[0]) + "</small></div>" +
         (x.m.ts ? "<time>" + esc(fT(x.m.ts)) + "</time>" : "") + "</button>";
@@ -60,9 +60,10 @@
     pintarPunto();
   };
 
-  window.abrirNotif = function (id) {
+  window.abrirNotif = function (id, rid) {
     cl();
-    setTimeout(function () { chat(id); }, 120);
+    /* un pedido nuevo se abre como tarjeta (con aceptar / rechazar); lo demás, como conversación */
+    setTimeout(function () { if (rid && window.becPedidoCard) window.becPedidoCard(id, rid); else chat(id); }, 120);
   };
 
   window.addEventListener("storage", pintarPunto);

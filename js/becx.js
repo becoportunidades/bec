@@ -6,7 +6,7 @@
   if (window.BECX) return;
   var X = (window.BECX = {});
   var DK = "bec_dead";
-  var FINAL = { Completado: 1, Cancelado: 1, Contratado: 1, Rechazada: 1, Retirada: 1 };
+  var FINAL = { Completado: 1, Cancelado: 1, Contratado: 1, Rechazada: 1, Rechazado: 1, Retirada: 1 };
   var REVEAL = { Preseleccionado: 1, Entrevista: 1, Contratado: 1 };
 
   /* ───────── utilidades ───────── */
@@ -109,16 +109,17 @@
       card = { t: "sv", rid: rid, lid: lid, title: l.t, who: u.nombre, fecha: rec.fecha, hora: rec.hora, desc: rec.desc, pago: rec.pago, dom: rec.dom || {}, price: l.p || "" };
       text = "Nueva cita solicitada: «" + l.t + "» · " + rec.fecha;
     } else {
-      card = { t: "pe", rid: rid, lid: lid, title: l.t, who: u.nombre, q: rec.q, ent: rec.ent, total: rec.total || "", nota: rec.nota || "", pago: rec.pago, dom: rec.ent === "Envío a domicilio" ? (rec.dom || {}) : {}, price: l.p || "" };
+      card = { t: "pe", rid: rid, lid: lid, title: l.t, who: u.nombre, loc: [u.municipio, u.provincia].filter(Boolean).join(", "), q: rec.q, ent: rec.ent, total: rec.total || "", nota: rec.nota || "", pago: rec.pago, dom: rec.ent === "Envío a domicilio" ? (rec.dom || {}) : {}, price: l.p || "" };
       text = "Nuevo pedido: " + rec.q + " × «" + l.t + "»" + (rec.total ? " · " + rec.total : "");
     }
     post(c, u.email, text, card);
     save(ms);
     X.refresh();
   }
+  X.request = request;   // lo usa el carrito para crear pedidos
   function estText(tipo, estado, title, byReq) {
     if (byReq) return tipo === "app" ? "Retiró su postulación a «" + title + "»" : tipo === "pe" ? "Canceló su pedido «" + title + "»" : "Canceló su cita «" + title + "»";
-    return tipo === "app" ? "Tu postulación a «" + title + "» pasó a: " + estado : tipo === "pe" ? "Tu pedido «" + title + "» ahora está: " + estado : "Tu cita «" + title + "» ahora está: " + estado;
+    return tipo === "app" ? "Tu postulación a «" + title + "» pasó a: " + estado : tipo === "pe" ? (estado === "Confirmado" ? "El vendedor aceptó tu pedido «" + title + "»" : estado === "Rechazado" ? "El vendedor rechazó tu pedido «" + title + "»" : "Tu pedido «" + title + "» ahora está: " + estado) : "Tu cita «" + title + "» ahora está: " + estado;
   }
   var FORCE_RID = null;
   function postEst(kind, email, lid, estado, prev, byReq) {
