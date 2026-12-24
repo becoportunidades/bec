@@ -212,3 +212,5 @@ html body .rf-job .rf-sal .rf-p,html body .rf-job .rf-sal .rf-p *{white-space:no
 /* el precio y el botón no se enciman */
 html body .hc.hv .hv-foot{flex-wrap:wrap;row-gap:10px}
 html body .hc.hv .hv-pm{white-space:nowrap}
+/* en todas las ventanas, la letra de cada botón usa el color propio del botón (nunca uno fijo igual al fondo) */
+html[data-theme] body #sht#sht :is(button,a[href],[role=button]):not(.bec-ld),html[data-theme] body #sht#sht :is(button,a[href],[role=button]):not(.bec-ld) *{-webkit-text-fill-color:currentColor!important}
