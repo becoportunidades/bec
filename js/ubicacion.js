@@ -174,7 +174,7 @@
   function filtrar() {
     var enTab = TABS.test(location.hash);
     d.documentElement.classList.toggle("bec-solo-ubi", enTab);
-    if (enTab) { try { vf.c = vf.l = vf.o = vf.r = ""; vf.v = false; } catch (e) {} }
+    if (enTab) { try { vf.l = "";   /* la provincia la manda la configuración; los demás filtros quedan libres */ } catch (e) {} }
     var clave = texto();
     if (clave !== visto) { visto = clave; redibujar(); }          /* cambió la ubicación */
     /* por si otra parte de la app dibuja tarjetas por su cuenta */
@@ -223,7 +223,7 @@
     "#hf:empty:after{content:'Aún no hay publicaciones en tu ubicación.';grid-column:1/-1;display:block;width:100%;text-align:center;opacity:.65;padding:30px 12px}" +
     "#bec-cab{display:block;width:100%;grid-column:1/-1;text-align:center;margin:14px 0 16px}" +
     ".bec-tit{font-size:22px;font-weight:800;text-align:center}" +
-    "html.bec-solo-ubi #vw .chips,html.bec-solo-ubi #vw .rf-chips,html.bec-solo-ubi #vw .fr,html.bec-solo-ubi #bec-filtro-talla{display:none!important}" +
+    "html.bec-solo-ubi #vw select[aria-label*='rovincia'],html.bec-solo-ubi #vw select[aria-label*='ocalidad'],html.bec-solo-ubi #vw select[aria-label*='bicaci']{display:none!important}" +
     ".bec-ubi{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin:4px 0 0;font-size:13.5px;font-weight:600;opacity:.7}" +
     ".bec-ubi svg,#bec-ubi-cta svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
     "#bec-ubi-cta{margin-top:12px;margin-bottom:12px}#bec-ubi-cta .mrow{width:100%;text-align:left}#bec-ubi-cta small{display:block}";
