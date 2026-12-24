@@ -195,3 +195,20 @@ html body #sht .rf-act .btn.rf-wa{background:#25d366!important;color:#06351a!imp
 html[data-theme][data-theme] body :is(.btn,.hv-go,.chp,.chip,.fvb,.lgx,.eye,.seg3,.seg3 button,.bdr-seg,.bdr-seg button),
 html[data-theme][data-theme] body #lgp .lgf .lgc :is(.btn,.lgx),
 html[data-theme][data-theme] body #sht form .btn{border-radius:999px!important}
+
+/* ===== Arreglos de apariencia ===== */
+/* botones del carrito y de la tarjeta de pedido: la letra contrasta con su fondo */
+html[data-theme] body #sht#sht :is(.bcr-b,.pt-b,.pt-st),html[data-theme] body #sht#sht :is(.bcr-b,.pt-b,.pt-st) *{-webkit-text-fill-color:currentColor!important}
+/* inicial del avatar en el menú de abajo */
+html[data-theme] body #bar#bar #barAcc .rf-avt:not(.out){color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* el precio no queda debajo del botón + */
+html body .rf-card:has(.rf-cart) .rf-ov .rf-p{padding-right:34px}
+@media (max-width:420px){html body .rf-card .rf-ov .rf-p{font-size:16px}}
+/* empleos: el sueldo no se parte; si no cabe, el botón baja */
+html body .rf-job .rf-jf{flex-wrap:wrap;row-gap:10px}
+html body .rf-job .rf-sal .rf-p,html body .rf-job .rf-sal .rf-p *{white-space:nowrap}
+/* búsqueda: ninguna tarjeta se estira a lo ancho en tableta o computadora */
+@media (min-width:600px){html body #vw #vl.feat{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}html body #vw #vl.feat>article{grid-column:auto!important;grid-row:auto!important;width:100%;max-width:340px}}
+/* el precio y el botón no se enciman */
+html body .hc.hv .hv-foot{flex-wrap:wrap;row-gap:10px}
+html body .hc.hv .hv-pm{white-space:nowrap}
