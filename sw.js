@@ -6,7 +6,7 @@
    - No toca Supabase ni ninguna otra dirección externa, ni el panel admin.html.
    - Recibe notificaciones push y abre BEC al tocarlas.
    Para forzar que todos reciban una versión nueva, cambia el número de VERSION. */
-var VERSION = 'bec-v28';
+var VERSION = 'bec-v29';
 var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'badge-96.png'];
 
 

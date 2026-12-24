@@ -109,7 +109,7 @@
 <script>(function(){var d=document,done=0;function q(){if(done)return;done=1;try{sessionStorage.removeItem("bec_t0")}catch(e){}var s=d.getElementById("splash");if(!s)return;s.classList.add("out");setTimeout(function(){s.remove()},420)}function go(){var w=Math.max(0,1000-(Date.now()-(window.__t0||Date.now())));setTimeout(function(){(window.__becUpdP||Promise.resolve(0)).then(function(r){if(!r)q()},q)},w)}if(d.readyState==="complete")go();else window.addEventListener("load",go);setTimeout(q,6000)})()</script>
 <script>/* Sin sesión (modo exploración) no se muestra el botón de publicar. */(function(){var h=document.documentElement;function y(){try{var s=localStorage.getItem("bec_s"),u=JSON.parse(localStorage.getItem("bec_u")||"{}");h.classList.toggle("nolog",!(s&&u[s]))}catch(e){}}var a=Storage.prototype.setItem,b=Storage.prototype.removeItem;Storage.prototype.setItem=function(k){var r=a.apply(this,arguments);if(k==="bec_s"||k==="bec_u")y();return r};Storage.prototype.removeItem=function(k){var r=b.apply(this,arguments);if(k==="bec_s"||k==="bec_u")y();return r};y();window.addEventListener("hashchange",y)})()</script>
 <script src="js/eventos.js?v=19"></script>
-<script src="js/ubicacion.js?v=5"></script><script src="js/app.js?v=22"></script><script src="js/modulos-ui.js?v=19"></script>
+<script src="js/ubicacion.js?v=6"></script><script src="js/app.js?v=22"></script><script src="js/modulos-ui.js?v=19"></script>
 <script src="js/modulos-fab.js?v=20"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/supabase-respaldo-a.js?v=19"></script>
 <script src="js/supabase-respaldo-b.js?v=19"></script>
