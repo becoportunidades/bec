@@ -66,6 +66,7 @@
     try { if (typeof drawL === "function") drawL(); } catch (e) {}
   }
   window.becUbicacion = actual;
+  window.becLugar = function () { var a = actual(); return a ? a.m + ", " + a.p : ""; };
 
   /* ---- selectores ---- */
   function opcionesProv(sel) {
@@ -136,15 +137,16 @@
     var b = d.getElementById("bec-ubi-cta");
     var caja = [d.getElementById("vw"), d.getElementById("mv")].filter(function (x) { return x && !x.hidden && x.children.length; })[0];
     if (!/^#\/cuenta/.test(location.hash) || !yo() || !caja) { if (b) b.remove(); return; }
+    var seg = caja.querySelector("section.acs");
     if (!b || !caja.contains(b)) {
       if (b) b.remove();
-      b = d.createElement("button"); b.type = "button"; b.id = "bec-ubi-cta"; b.className = "bec-ubi-cta";
-      b.onclick = function () { window.becElegirUbicacion(); };
-      /* antes de las opciones de seguridad o de salida; si no aparecen, al final */
-      var ref = [].filter.call(caja.querySelectorAll("button,a"), function (x) { return /cambiar contraseña|cerrar sesión|eliminar (mi )?cuenta/i.test(x.textContent); })[0];
-      if (ref) ref.parentNode.insertBefore(b, ref); else caja.appendChild(b);
+      /* misma forma que las demás filas de Mi cuenta, en su propio grupo antes de "Seguridad" */
+      b = d.createElement("div"); b.id = "bec-ubi-cta"; b.className = "mgrp";
+      b.innerHTML = '<button type="button" class="mrow"></button>';
+      b.firstChild.onclick = function () { window.becElegirUbicacion(); };
+      if (seg) seg.parentNode.insertBefore(b, seg); else caja.appendChild(b);
     }
-    poner(b, PIN + "<span>Provincia y municipio<small>" + E(texto() || "Sin elegir") + "</small></span><b>Cambiar</b>");
+    poner(b.firstChild, PIN + "<div>Provincia y municipio<small>" + E(texto() || "Sin elegir") + '</small></div><span class="mch" aria-hidden="true"></span>');
   }
 
   /* ---- solo se muestra lo publicado en la ubicación elegida ---- */
@@ -223,10 +225,8 @@
     ".bec-tit{font-size:22px;font-weight:800;text-align:center}" +
     "html.bec-solo-ubi #vw .chips,html.bec-solo-ubi #vw .rf-chips,html.bec-solo-ubi #vw .fr,html.bec-solo-ubi #bec-filtro-talla{display:none!important}" +
     ".bec-ubi{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin:4px 0 0;font-size:13.5px;font-weight:600;opacity:.7}" +
-    ".bec-ubi svg,.bec-ubi-cta svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
-    ".bec-ubi-cta{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:10px 0;padding:12px 16px;border:1px solid rgba(127,127,127,.3);border-radius:16px;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}" +
-    ".bec-ubi-cta span{flex:1;min-width:0}.bec-ubi-cta small{display:block;font-size:13px;font-weight:500;opacity:.65}.bec-ubi-cta b{font-size:13px}" +
-    ".bec-ubi-cta:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}";
+    ".bec-ubi svg,#bec-ubi-cta svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    "#bec-ubi-cta{margin-top:12px;margin-bottom:12px}#bec-ubi-cta .mrow{width:100%;text-align:left}#bec-ubi-cta small{display:block}";
   d.head.appendChild(st);
   setInterval(pintar, 1000);
   window.addEventListener("storage", pintar);
